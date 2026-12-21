@@ -1,8 +1,8 @@
-KTools 1.4.0    /    Kalipso 23346
+KTools 1.4.1    /    Kalipso 23346
 Fusion add-in for Windows and macOS
 
 1   Review
-Open KTools-Review-1.4.0.html in a browser. Tabs: Tools, Screens, Icons.
+Open KTools-Review-1.4.1.html in a browser. Tabs: Tools, Screens, Icons.
 
 2   Install or update
 Stop the running KTools in Scripts and Add-Ins. Keep a copy of any edited
@@ -44,6 +44,15 @@ solver, and all hole fits and bolt presets. Simulated dialogs open and
 update for all eight commands. Real Fusion features (sweep with twist,
 mirror, hole features, sketch text) have not run. Hole sizes and bolt
 presets marked "check" are starting values: print a test card first.
+
+New in 1.4.1 - quick checks
+- Lighten on a flat plate, Result = Sketch + through cut, OK: it must cut the
+  pockets. 1.4.0 stopped with "Select a flat part" here. Also try with a key
+  hole picked.
+- Centre Distance: pick an existing centre-distance line, change the belt,
+  pick a Direction line, OK: it must update.
+- Errors in KTools.log now say KTools 1.4.1.
+- An agent with Fusion control can run every test: FUSION-TEST-HANDOFF.md.
 
 New in 1.4.0 - quick checks (the new pictures)
 - Hover over each KTools button on the Solid tab and wait: a picture of what it

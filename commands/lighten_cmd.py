@@ -279,6 +279,19 @@ class LightenCommand(common.Command):
         body, face = self._target(inputs)
         if not body or not face:
             raise ValueError('Pick a flat part, or the flat face you want pocketed.')
+        # Read and check every pick before the model changes: Fusion can drop the dialog's selections
+        # once the sketch below exists (1.4.0 failed on OK with "Select a flat part").
+        if not self.valid(inputs):
+            raise ValueError(self._issue(inputs) or 'Select a flat part.')
+        key_centres = []
+        ks = inputs.itemById('keys')
+        for i in range(ks.selectionCount):
+            g = _native(ks.selection(i).entity).geometry
+            c = getattr(g, 'center', None) or getattr(g, 'origin', None)
+            if not c:
+                raise ValueError('A key hole could not be read. Select its circular edge on this part instead.')
+            key_centres.append(c)
+        mode = dd_value(inputs.itemById('mode'))
         comp = body.parentComponent
         # Never cut all profiles from a sketch that also projects the source face.
         sk = comp.sketches.addWithoutEdges(face)
@@ -295,19 +308,7 @@ class LightenCommand(common.Command):
         if not outer:
             raise ValueError('Could not read the outline of this face.')
 
-        key_pts = []
-        ks = inputs.itemById('keys')
-        for i in range(ks.selectionCount):
-            ent = _native(ks.selection(i).entity)
-            g = ent.geometry
-            c = getattr(g, 'center', None) or getattr(g, 'origin', None)
-            if c:
-                key_pts.append(to2d(c))
-        mode = dd_value(inputs.itemById('mode'))
-        if len(key_pts) != ks.selectionCount:
-            raise ValueError('A key hole could not be read. Select its circular edge on this part instead.')
-        if not self.valid(inputs):
-            raise ValueError(self._issue(inputs) or 'Select a flat part.')
+        key_pts = [to2d(c) for c in key_centres]
         P = lighten.make_params(self.cfg, dd_value(inputs.itemById('material')), dd_value(inputs.itemById('level')),
                                 self.thickness, int(inputs.itemById('g_tune').children.itemById('seed').value) if mode == 'Voronoi' else 0)
         tune = inputs.itemById('g_tune').children

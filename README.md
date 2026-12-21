@@ -3,6 +3,10 @@
 A Fusion add-in with eight commands. On the Solid tab: **Pulley**, **Belt**, **Herringbone Gear**, **Lighten**, **Smart Hole** and **Standoff**.
 In the Sketch tab under Create > KTools (and the Solid panel's dropdown): **Centre Distance** and **Bolt Pattern**.
 
+## Version 1.4.1
+
+Fixes Lighten stopping on OK with "Select a flat part" (and the same risk in Centre Distance when editing a line).
+
 ## Version 1.4.0
 
 KTools now looks like part of Fusion. Hover over a KTools button for a picture of what it makes. Dropdowns such as

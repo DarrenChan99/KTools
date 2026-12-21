@@ -7,7 +7,11 @@ import uuid
 from html import escape
 
 LOG = Path.home() / 'KTools' / 'KTools.log'
-VERSION = '1.3.0'
+try:   # the add-in's version, from KTools.manifest next to this folder
+    import json
+    VERSION = json.loads((Path(__file__).resolve().parent.parent / 'KTools.manifest').read_text())['version']
+except Exception:
+    VERSION = '?'
 GUIDE = {
     'Lighten': 'Select one flat face, try Sketch only and inspect the outline. If it still fails, try Voronoi with Default settings.',
     'Belt': 'Check that the pulleys are aligned and separated. Try two pulleys with Model the teeth off.',

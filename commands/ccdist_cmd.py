@@ -125,6 +125,8 @@ class CCDistanceCommand(common.Command):
         c = self._solve(a)
         gear = a['kind'] == 'Gear'
         sel = inputs.itemById('start').selection(0).entity
+        dsel = inputs.itemById('dir')     # read picks before deleting anything: Fusion can drop them after edits
+        ent = dsel.selection(0).entity if dsel.selectionCount else None
         if self.edit:
             line, old = self.edit
             sketch = line.parentSketch
@@ -143,10 +145,8 @@ class CCDistanceCommand(common.Command):
             sketch = p1.parentSketch
             u = (1.0, 0.0)
             tag = uuid.uuid4().hex[:12]
-        dsel = inputs.itemById('dir')
         dline = None
-        if dsel.selectionCount:
-            ent = dsel.selection(0).entity
+        if ent is not None:
             dline = adsk.fusion.SketchLine.cast(ent)
             if dline:
                 if dline.parentSketch != sketch:

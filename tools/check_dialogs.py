@@ -219,6 +219,14 @@ def main():
     cmd.changed(inputs,inputs['output'])
     cmd.execute(inputs,True)
     assert 'OK cuts' in inputs['info'].text, inputs['info'].text
+    # Fusion can drop the dialog's picks once the sketch is made (seen in 1.4.0: "Select a flat part" on OK),
+    # so every pick must be read and checked before the model changes
+    def drop_picks(f):
+        inputs['part'].selectionCount=0
+        return sketch
+    body.parentComponent.sketches.addWithoutEdges=drop_picks
+    cmd.execute(inputs,True)
+    inputs['part'].selectionCount=1
 
 if __name__=='__main__':
     main()

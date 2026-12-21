@@ -93,6 +93,14 @@ PLA/PETG; plates mostly 3.175 mm, some 2.6 mm. goBILDA hardware first, REV secon
   - Not delivered yet: per-setting hover pictures (ST), priority-2 glyphs (belt profile, material, set spacing
     by, gear mounting), Wheel Mold icon variants, TC9 and DG10.
 
+- **After 1.4.0 (first Fusion run, 2026-12-21)**: Lighten failed on OK with "Select a flat part" (help code
+  182419C1). `_generate` re-checked the part pick after creating its sketch, and by then Fusion had dropped
+  the dialog's selection. Every pick is now read and checked before the model changes (Lighten, and Centre
+  Distance's Direction pick when editing a line); `check_dialogs.py` simulates the dropped pick. Rule for new
+  commands: read all selections at the top of `execute`. The log's version now comes from `KTools.manifest`
+  (it said 1.3.0 in 1.4.0). Released as 1.4.1. Fusion test plan for an MCP agent: `design/FUSION-TEST-HANDOFF.md`;
+  its reports land in `design/test-reports/`.
+
 ## Not verified
 
 Nothing from 1.1.0, 1.2.0 or 1.3.0 has run inside Fusion. For 1.3.0 check first: the Update preview push button
