@@ -141,6 +141,7 @@ class GearCommand(common.Command):
                                                                width=a['width'], hand=hand)))
         except Exception as exc:
             common.support.record(self.NAME, 'Gear data', 'Could not store the gear settings.', str(exc))
+        common.opaque(occ)
         if offset:
             m = adsk.core.Matrix3D.create()
             m.translation = adsk.core.Vector3D.create(offset * MM, 0, 0)

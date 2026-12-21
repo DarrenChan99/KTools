@@ -12,6 +12,7 @@ MM = 0.1                      # mm -> cm
 handlers = []                 # keeps event handlers alive
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STALE = 'Settings changed. Press Update preview to see them.'
+MIN_DIALOG = (300, 200)       # px: wide enough for labels such as "Auto preview" and the 240 px preset picture
 
 
 def app():
@@ -162,9 +163,10 @@ def all_profiles(sketch):
 def add_footer(inputs, text='', rows=3):
     """Auto preview (off), the Update preview button and the info line, at the bottom of every dialog."""
     add_bool(inputs, 'preview', 'Auto preview', False)
-    b = inputs.addBoolValueInput('update', 'Update preview', False, os.path.join(ROOT, 'resources', 'options', 'footer', 'update-preview'), False)
+    # No label (it was cut off to "Update p..."): the words go on the button itself, next to the glyph.
+    b = inputs.addBoolValueInput('update', '', False, os.path.join(ROOT, 'resources', 'options', 'footer', 'update-preview'), False)
     try:
-        b.text = 'Update preview'     # keep the words next to the glyph
+        b.text = 'Update preview'
     except Exception:
         pass
     inputs.addTextBoxCommandInput('info', '', text, rows, True)
@@ -241,15 +243,43 @@ def cut_loops(comp, body, loops, z=None, depth=None, label='Cut', taper=None):
         raise ValueError('The ' + label.lower() + ' sketch did not close. Check the dimensions.')
     ext = comp.features.extrudeFeatures
     ci = ext.createInput(all_profiles(s), adsk.fusion.FeatureOperations.CutFeatureOperation)
-    if depth is None:
-        ci.setTwoSidesExtent(adsk.fusion.ThroughAllExtentDefinition.create(),
-                             adsk.fusion.ThroughAllExtentDefinition.create())
+    if depth is None:   # past the whole body both ways; Through All can fail with "No target body"
+        bb = body.boundingBox
+        reach = adsk.fusion.DistanceExtentDefinition.create(
+            adsk.core.ValueInput.createByReal(bb.minPoint.distanceTo(bb.maxPoint) + 0.1))
+        ci.setTwoSidesExtent(reach, reach)
     else:
         extent = adsk.fusion.DistanceExtentDefinition.create(vreal(depth))
         angle = adsk.core.ValueInput.createByString('%g deg' % (taper or 0))
         ci.setOneSideExtent(extent, adsk.fusion.ExtentDirections.PositiveExtentDirection, angle)
     ci.participantBodies = [body]
-    return ext.add(ci)
+    return check_health(ext.add(ci), 'The ' + label.lower())
+
+
+def check_health(feature, what='The cut'):
+    """Raise if Fusion made the feature with an error or warning, e.g. "No target body", instead of reporting success."""
+    try:
+        healthy = feature.healthState == adsk.fusion.FeatureHealthStates.HealthyFeatureHealthState
+        message = feature.errorOrWarningMessage
+    except Exception:
+        return feature
+    if not healthy:
+        raise ValueError('%s did not work in Fusion: %s' % (what, message or 'the feature has a warning'))
+    return feature
+
+
+def opaque(occ):
+    """Undo any opacity override on a new component and its bodies (gears sometimes came out see-through)."""
+    try:
+        comp = occ.component
+        was = [comp.opacity] + [b.opacity for b in comp.bRepBodies]
+        if min(was) < 1.0:
+            support.record('KTools', 'Opacity', 'A new part was see-through; set it back to opaque.', str(was))
+        comp.opacity = 1.0
+        for b in comp.bRepBodies:
+            b.opacity = 1.0
+    except Exception as err:
+        support.record('KTools', 'Opacity', 'Could not set the part to fully opaque.', str(err))
 
 
 def bore_loop(bore_type, size):
@@ -284,11 +314,12 @@ class _Created(adsk.core.CommandCreatedEventHandler):
     def notify(self, args):
         try:
             command = args.command
-            if self.cmd.DIALOG:
-                try:
+            try:   # Fusion's default width cut labels off ("Auto pre...", test report 2026-12-21)
+                command.setDialogMinimumSize(*MIN_DIALOG)
+                if self.cmd.DIALOG:
                     command.setDialogInitialSize(*self.cmd.DIALOG)
-                except Exception as err:
-                    support.record(self.cmd.NAME, 'Layout', 'Using the standard Fusion dialog size.', str(err))
+            except Exception as err:
+                support.record(self.cmd.NAME, 'Layout', 'Using the standard Fusion dialog size.', str(err))
             self.cmd.shutdown()
             try:
                 from .live import PreviewQueue
@@ -434,7 +465,7 @@ class Command(object):
     def note(self, inputs, text):
         box = inputs.itemById('info')
         if box:
-            box.text = text
+            box.formattedText = text      # .text shows <br> and <b> as raw tags
 
     def definition(self):
         defs = ui().commandDefinitions

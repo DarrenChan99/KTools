@@ -193,9 +193,11 @@ class LightenCommand(common.Command):
         cid = ci.id if ci else ''
         if cid=='info':
             return
+        extra = ''
         if cid == 'part':
             body, face = self._target(inputs)
             self.thickness = None
+            self.body_rho = None
             try:
                 choices = _rank_face(face) if face else lighten.MODES
             except Exception as exc:
@@ -209,11 +211,19 @@ class LightenCommand(common.Command):
             if body and face:
                 self.thickness = _thickness(body, face)
                 try:
-                    guess = lighten.guess_material(self.cfg, body.material.name)
+                    fusion_name = body.material.name
+                    guess = lighten.guess_material(self.cfg, fusion_name)
                     for it in inputs.itemById('material').listItems:
                         it.isSelected = it.name == guess
+                    if lighten.match_material(self.cfg, fusion_name) is None:
+                        extra = '<br>%s is not in the material list, so sizes use %s. Pick the closest material.' % (fusion_name, guess)
                 except Exception as exc:
                     common.support.record(self.NAME,'Material','The material was not recognized. Check the material list.',str(exc))
+                try:   # the weight saving uses the part's real density from Fusion (g/cm³)
+                    pp = body.physicalProperties
+                    self.body_rho = pp.mass * 1000.0 / pp.volume if pp.volume > 0 and pp.mass > 0 else None
+                except Exception:
+                    self.body_rho = None
                 t = ('%.2f mm thick' % self.thickness) if self.thickness else 'thickness not detected'
                 if choices == [lighten.GEAR]:
                     self.note(inputs, 'Gear found: %s. Gears are pocketed with thick spokes between a solid rim and the hub.' % t)
@@ -230,7 +240,8 @@ class LightenCommand(common.Command):
         if cid in ('','part','material'):
             material = dd_value(inputs.itemById('material'))
             row = next(m for m in self.cfg['materials'] if m['name']==material)
-            tune.itemById('rho').value = str(row.get('density_g_cm3',''))
+            rho = getattr(self, 'body_rho', None) if cid == 'part' else None
+            tune.itemById('rho').value = ('%.2f' % rho) if rho else str(row.get('density_g_cm3',''))
         if cid == 'mode':
             preset = lighten.make_params(self.cfg, dd_value(inputs.itemById('material')), dd_value(inputs.itemById('level')), self.thickness)
             factor = 0.6 if mode=='Voronoi' else 0.32 if mode=='Honeycomb' else 0.5
@@ -248,7 +259,11 @@ class LightenCommand(common.Command):
                     'Staggered':'Try 40 or 42 mm spacing on an aluminum arm.',
                     'Bearing anchors':'Large holes receive short supports to nearby walls.'}.get(mode,'Spacing sets grid pitch. Angle rotates the grid.')
             if cid=='part' and body and face:
-                hint = t+'<br>'+('Truss is hidden for L-arms. ' if 'Truss' not in choices else 'Styles are ordered by shape. ')+hint
+                if choices == [lighten.GEAR]:
+                    hint = 'Gear spokes: thick straight spokes from the hub to a solid rim.'
+                else:
+                    hint = ('Truss is hidden for L-arms. ' if 'Truss' not in choices else 'Styles are ordered by shape. ') + hint
+                hint = t + '<br>' + hint + extra
             if cid!='part' or (body and face):
                 self.note(inputs,self._issue(inputs) or hint)
         inputs.itemById('depth').isVisible = dd_value(inputs.itemById('output')) == OUTPUTS[1]
@@ -326,12 +341,9 @@ class LightenCommand(common.Command):
         P.min_pocket = tune.itemById('min_area').value or None
         P.angle = math.degrees(tune.itemById('angle').value) if mode in lighten.LATTICES else 0
 
-        bar = None
-        if not preview:
-            bar = common.ui().createProgressDialog()
-            bar.isCancelButtonShown = False
-            bar.show('KTools Lighten', 'Working...', 0, 10, 0)
-
+        # No progress dialog or adsk.doEvents() here: this runs inside Fusion's execute event, and letting
+        # Fusion process events mid-command is the suspect for the crash on OK (test report 2026-12-21).
+        # The pocket layout takes well under a second.
         def say(msg):
             if indicator:
                 try:
@@ -340,14 +352,7 @@ class LightenCommand(common.Command):
                     pass
             if preview:
                 self.note(inputs,msg+'…')
-            if bar:
-                bar.message = msg
-                adsk.doEvents()
-        try:
-            res = lighten.run(outer, inner, P, mode, key_pts, say)
-        finally:
-            if bar:
-                bar.hide()
+        res = lighten.run(outer, inner, P, mode, key_pts, say)
 
         if not res['pockets']:
             common.support.record(self.NAME, mode, 'No usable pockets found. Try Voronoi on Default.', str(res['stats']))
@@ -387,12 +392,16 @@ class LightenCommand(common.Command):
             into = adsk.fusion.ExtentDirections.NegativeExtentDirection if n_sk.dotProduct(_normal(face)) > 0 \
                 else adsk.fusion.ExtentDirections.PositiveExtentDirection
             if out == OUTPUTS[0]:
-                ci.setOneSideExtent(adsk.fusion.ThroughAllExtentDefinition.create(), into)
+                # A fixed distance longer than the whole part, not Through All: Through All failed with
+                # "No target body" on gears and in some multi-part designs.
+                bb = body.boundingBox
+                reach = bb.minPoint.distanceTo(bb.maxPoint) + 0.1
+                ci.setOneSideExtent(adsk.fusion.DistanceExtentDefinition.create(adsk.core.ValueInput.createByReal(reach)), into)
             else:
                 depth = adsk.fusion.DistanceExtentDefinition.create(adsk.core.ValueInput.createByReal(inputs.itemById('depth').value))
                 ci.setOneSideExtent(depth, into)
             ci.participantBodies = [body]
-            ext.add(ci)
+            common.check_health(ext.add(ci), 'The pocket cut')
         if res['warnings'] and not preview:
             common.ui().messageBox(text.replace('<br>', '\n').replace('<b>', '').replace('</b>', ''), 'KTools Lighten')
 

@@ -140,6 +140,8 @@ class CCDistanceCommand(common.Command):
                         e.deleteMe()
                     except Exception:
                         pass
+            if not p1.isValid:   # a free start point goes with its line: put it back where it was
+                p1 = sketch.sketchPoints.add(g0)
         else:
             p1 = adsk.fusion.SketchPoint.cast(sel)
             sketch = p1.parentSketch

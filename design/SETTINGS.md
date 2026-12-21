@@ -213,25 +213,17 @@ Pick sketch points, choose the fastener and fit. KTools sizes the hole for 3D pr
 
 ## Standoff
 
-Place goBILDA standoffs or square beam between two plates, with screws and a shim where needed.
-
-![Standoff stack-up: gap, part length, shim and thread depth](img/dg7.png)
+Place goBILDA standoffs or square beam between two plates and joint them in place.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
 | **Holes** |  | Click the round edge of each hole on one plate. KTools looks straight out from each hole to the next plate and measures the gap there. |
-| **Part** | 1501 Standoff (6 mm, M4) | goBILDA 1501 standoffs (6 mm round, M4 thread in each end) or 1106 square beam (8 mm). Lengths come from config/hardware.json. |
+| **Part** | 1501 Standoff (6 mm, M4) | goBILDA 1501 standoffs (6 mm round) or 1106 square beam (8 mm, 4 mm holes every 8 mm), M4 thread in each end. Shaped like goBILDA's own CAD files and named by part number. Standoffs of 24 mm and longer have 8 mm of thread in each end. |
 | **Flip direction** | Off | KTools uses the nearer plate. Turn this on if the hole has a plate on both sides and you want the other one. |
+| **Allow two parts** | Off | Lets KTools put two parts end to end (joined with an M4 set screw) when one part is too short or a pair fits better. |
+| **Joint to the plates** | On | Adds rigid joints from each part to the plate you picked, and one to the far plate if a part reaches it, so everything moves together. If the plate is a loose body, not a component, the parts are grounded instead. |
 | **Auto preview** | Off | Rebuilds the preview by itself after you pause typing. Off by default: on a slow computer, change everything first and press Update preview. OK always builds the full part either way. |
 | **Update preview** |  | Shows a quick preview of the current settings. Gears preview with straight teeth, belts without teeth, and Lighten as pocket outlines; OK builds the full part. |
-
-### Fit (collapsed at first)
-
-| Setting | Default | What it does |
-| --- | --- | --- |
-| **Shim when short by more than** | 0.5 mm | A part is never longer than the gap. If it is short by less than this, the screw pulls the plates together. Short by more, KTools adds a printed shim to fill the rest. |
-| **Allow two parts end to end** | Off | Lets KTools put two parts end to end (joined with an M4 set screw) when one part is too short or a pair fits better. |
-| **Thread into each end** | 6 mm | How far each screw goes into the end of the part. KTools picks the longest stock screw that does not go deeper; on short parts it stops before the two screws meet. |
 
 ## Wheel Mold
 

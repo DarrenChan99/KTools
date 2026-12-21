@@ -54,14 +54,19 @@ def load_config(path=None):
         return json.load(f)
 
 
-def guess_material(cfg, fusion_material_name):
+def match_material(cfg, fusion_material_name):
+    """The KTools material whose keywords match a Fusion material name, or None."""
     import re
     name = (fusion_material_name or '').lower()
     words = set(re.split(r'[^a-z0-9]+', name))
     for m in cfg['materials']:
         if any((k in words) if len(k) <= 3 else (k in name) for k in m['match']):
             return m['name']
-    return cfg['defaults']['material']
+    return None
+
+
+def guess_material(cfg, fusion_material_name):
+    return match_material(cfg, fusion_material_name) or cfg['defaults']['material']
 
 
 def make_params(cfg, material, level, thickness=None, seed=0):

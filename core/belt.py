@@ -172,8 +172,9 @@ def validate_wheels(profile, wheels):
         seen.append((x,y,r))
 
 
-def build(profile, wheels, teeth=None, with_teeth=True):
+def build(profile, wheels, teeth=None, with_teeth=True, groove=math.pi / 2):
     """wheels: list of ('P', x, y, teeth) or ('I', x, y, diameter), clockwise.
+    groove: direction (radians) of any tooth groove on wheel 1; a belt tooth is put there. KTools pulleys have one at +Y.
     Returns a dict with the band loops, the tooth outlines and a length report."""
     P = PROFILES[profile]
     validate_wheels(profile, wheels)
@@ -188,13 +189,16 @@ def build(profile, wheels, teeth=None, with_teeth=True):
     spacing = length / n
     land = _offset_loop(pieces, P['po'])
     back = _offset_loop(pieces, P['po'] - P['bd'])
+    _, _, R0, start, sweep = pieces[0]
+    # arc length from the path start to the groove nearest the middle of the wrap, so a spacing error splits evenly
+    first, mid = (groove - start) * R0 * (1.0 if sweep > 0 else -1.0), abs(R0 * sweep) / 2.0
+    first = mid + (first - mid + P['pitch'] / 2.0) % P['pitch'] - P['pitch'] / 2.0
     tooth_list = []
     if with_teeth:
         base = tooth_profile(profile)
-        first_arc = abs(pieces[0][2] * pieces[0][4])
         shift = P['bd'] - P['po']
         for k in range(n):
-            (px, py), (tx, ty) = _point_at(pieces, (first_arc + spacing / 2.0 + k * spacing) % length)
+            (px, py), (tx, ty) = _point_at(pieces, (first + k * spacing) % length)
             nx, ny = ty, -tx                                             # pulley side is right of travel
             fn = lambda q, px=px, py=py, tx=tx, ty=ty, nx=nx, ny=ny: (
                 px + q[0] * tx + (q[1] - shift) * nx, py + q[0] * ty + (q[1] - shift) * ny)
@@ -205,7 +209,18 @@ def build(profile, wheels, teeth=None, with_teeth=True):
         warnings.append('Tooth spacing is %.3f mm, not the %.2f mm pitch: this path is %.2f teeth long. '
                         'Change the centre distance or use "Fit centre distance".' % (spacing, P['pitch'], exact))
     return dict(back=back, land=land, teeth=tooth_list, pieces=pieces, length=length,
-                exact_teeth=exact, teeth_count=n, spacing=spacing, warnings=warnings)
+                exact_teeth=exact, teeth_count=n, spacing=spacing, first=first, warnings=warnings)
+
+
+def mesh_turn(result, wheel, teeth, groove):
+    """Smallest turn (radians, anticlockwise positive) that brings a groove of a toothed wheel under the belt teeth.
+    wheel: its position in the wheel list. groove: direction of any of its grooves."""
+    s = sum(abs(p[2] * p[4]) if p[0] == 'arc' else dist(p[1], p[2]) for p in result['pieces'][:2 * wheel])
+    _, _, R, start, sweep = result['pieces'][2 * wheel]
+    k = round((s + abs(R * sweep) / 2.0 - result['first']) / result['spacing'])   # belt tooth nearest mid-wrap
+    tooth = start + (result['first'] + k * result['spacing'] - s) / R * (1.0 if sweep > 0 else -1.0)
+    step = TAU / teeth
+    return (tooth - groove + step / 2.0) % step - step / 2.0
 
 
 def fit_c2c(profile, make_wheels, teeth, lo, hi):

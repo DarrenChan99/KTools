@@ -71,3 +71,38 @@ def test_pulley_outline():
     close(2 * pulley.flange_radii(info['od'], 0.5, 1, 55)[1], 37.727, 1e-3)
     _, i3 = pulley.outline('HTD 3mm', 22)
     close(i3['od'], 3 * 22 / math.pi - 0.762, 1e-9)
+
+
+def _inside(poly, x, y):
+    r = False
+    for (a, b), (c, d) in zip(poly, poly[1:] + poly[:1]):
+        if (b > y) != (d > y) and x < (c - a) * (y - b) / (d - b) + a:
+            r = not r
+    return r
+
+
+def _clash(r, profile, wheel, teeth, turn):
+    """Deepest a belt tooth tip corner reaches into a pulley turned by `turn` (a groove starts at +Y), in mm."""
+    segs, info = pulley.outline(profile, teeth)
+    c, s = math.cos(turn), math.sin(turn)
+    poly = [(wheel[1] + x * c - y * s, wheel[2] + x * s + y * c) for x, y in segs_to_poly(segs, 0.1)]
+    worst = 0.0
+    for tooth in r['teeth']:
+        for x, y in segs_to_poly(tooth, 0.2):
+            if math.hypot(x - wheel[1], y - wheel[2]) < info['od'] / 2 and _inside(poly, x, y):
+                worst = max(worst, min(math.hypot(x - a, y - b) for a, b in poly))
+    return worst
+
+
+def test_belt_teeth_sit_in_the_pulley_grooves():
+    """Fusion test B1: the belt was half a pitch off and cut into both pulleys."""
+    for prof, t1, t2, belt_t in (('HTD 5mm', 16, 16, 54), ('HTD 5mm', 18, 40, 104), ('HTD 3mm', 20, 33, 90)):
+        c = belt.fit_c2c(prof, lambda c: belt.layout('2 Pulleys', False, c, t1, t2), belt_t, 30, 1000)
+        ws = belt.layout('2 Pulleys', False, c, t1, t2)
+        for groove in (math.pi / 2, 0.3):                     # as made, and with pulley 1 turned by hand
+            r = belt.build(prof, ws, belt_t, True, groove)
+            assert _clash(r, prof, ws[0], t1, groove - math.pi / 2) < 0.12
+            turn = belt.mesh_turn(r, 1, t2, math.pi / 2)
+            assert abs(turn) <= math.pi / t2 + 1e-9
+            assert _clash(r, prof, ws[1], t2, turn) < 0.12
+            assert _clash(r, prof, ws[1], t2, turn + math.pi / t2) > 0.3      # half a tooth off does clash

@@ -14,7 +14,7 @@ A Fusion (Autodesk Fusion 360) Python add-in for FTC team 23346 (Kalipso). Eight
 | Herringbone Gear | Solid tab > KTools | Whole herringbone gear in one command, optional mating gear placed in mesh |
 | Lighten | Solid tab > KTools | Automatic pockets on a flat part, by material and strength level, several pattern styles |
 | Smart Hole | Solid tab > KTools | Hole sized by fastener, fit and process; remembers each user's sizes |
-| Standoff | Solid tab > KTools | goBILDA 1501 standoffs or 1106 square beam between two plates, with screws and shims |
+| Standoff | Solid tab > KTools | goBILDA 1501 standoffs or 1106 square beam between two plates, by part number, jointed in place |
 | Wheel Mold | Solid tab > KTools | Two-part (screwed ring) or peel-off mold around any wheel body, with a cast-in gear insert (unreleased) |
 | Centre Distance | Sketch > Create > KTools | Exact centre distance for belts, chain or gears, drawn as an editable sketch line |
 | Bolt Pattern | Sketch > Create > KTools | goBILDA, motor, servo and custom patterns, cut as Smart Holes |
@@ -72,7 +72,7 @@ PLA/PETG; plates mostly 3.175 mm, some 2.6 mm. goBILDA hardware first, REV secon
     Icon: the approved "Drilled beam" card (`resources/icons_src/art/standoff-card.png`), cut with the
     `tools/icons_from_art.py` matte; not drawn by `tools/icons.py`.
 
-- **1.4.0** (not released, not run in Fusion): the art pack (`~/Downloads/KTools-art.zip`, brief
+- **1.4.0** (released 2026-12-21): the art pack (`~/Downloads/KTools-art.zip`, brief
   `design/art-brief/KTools-art-brief.md`; the art agent's notes and SVG/Blender sources are in `design/art-src/`).
   - Tool clips `resources/<icon>/toolclip.png` (+ `@2x`) for the eight released commands. `Command.TIP_IMAGE`
     now defaults to `toolclip.png` and is used only if the file exists (Wheel Mold has none yet).
@@ -101,9 +101,41 @@ PLA/PETG; plates mostly 3.175 mm, some 2.6 mm. goBILDA hardware first, REV secon
   (it said 1.3.0 in 1.4.0). Released as 1.4.1. Fusion test plan for an MCP agent: `design/FUSION-TEST-HANDOFF.md`;
   its reports land in `design/test-reports/`.
 
+- **Fixes from the first Fusion test report** (`design/test-reports/fusion-2026-12-21.md`, released as 1.4.2, not run in Fusion):
+  - Lighten: no progress dialog or `adsk.doEvents()` inside execute (suspected cause of the crash on OK).
+    Through cut is a fixed distance past the body's bounding box, not Through All ("No target body" on gears).
+    `common.check_health()` raises when a feature comes out unhealthy; `cut_loops` uses it and the same
+    bounding-box distance. Gear hint text fixed. Savings use the body's real density; unknown materials say so
+    (`lighten.match_material`).
+  - Smart Hole / Bolt Pattern: `body_of_sketch(sketch, point)` falls back to `findBRepUsingPoint` when
+    `referencePlane` throws "need to roll timeline back".
+  - Centre Distance edit: re-creates a free start point deleted with its old line.
+  - Info line uses `formattedText` (raw `<br>` showed). Update preview has no label, its words are on the button.
+    Dialogs get a 300 x 200 minimum size (`common.MIN_DIALOG`).
+  - `fits.guess_process` matches short codes as whole words ("Plated" is not PLA).
+  - Gears sometimes rendered see-through: cause unknown (KTools sets no opacity). `common.opaque()` forces the
+    component and bodies to opacity 1 and logs any override it finds. Ask the tester to read
+    `body.opacity`, `visibleOpacity`, appearance, and whether Preferences > Active Component Visibility is on.
+  - Lighten Bearing anchors kept fewer bolt-hole-to-hub ribs at higher Strength (4/3/2): `delaunay_styles.ribs()`
+    now tries hole-to-hole ribs before rim-anchor ribs, so the angle filter drops the rim rib instead
+    (test `test_bearing_anchors_keep_hole_to_hub_ribs_at_every_strength`). Staggered and Voronoi may have the same
+    load-path loss at higher strength; not yet judged (needs a connectivity check that follows ribs via junctions).
+  - Staggered and Voronoi checked for the same loss (120 x 60 plate, ribs leaving each corner hole): Voronoi leaves
+    one of four without a rib at Competition only. Staggered at Reinforced and Competition, and Truss at Default and Reinforced, leave some
+    corner holes held only by the solid plate corner. Not changed: it is a pattern choice, and Bearing anchors is the
+    style for bolted plates. No strength analysis was run.
+  - Belt teeth were half a pitch off the pulley grooves. `belt.build(groove=)` now puts a tooth in a groove of pulley 1,
+    using the real rotation of picked pulleys; the result line gives the turn that meshes pulley 2
+    (`belt.mesh_turn`). A belt on a Centre Distance line assumes the pulley groove is square to the line.
+  - **Standoff rebuilt** (top of `design/standoff-spec.md`): real goBILDA shapes named by part number, one component per
+    length, rigid as-built joints; no screws or shim. `check_dialogs.py` runs the build against a stand-in scene.
+    Not run in Fusion; check first: `asBuiltJoints.createInput(occ, plate, None)`, `isGroundToParent`, the 0.001 mm
+    drill-tip cone, and build time of long square beams (two booleans per 8 mm).
+    `design/img/dg7.png` still shows the old shim stack-up, so it is no longer shown in SETTINGS; needs a redraw.
+
 ## Not verified
 
-Nothing from 1.1.0, 1.2.0 or 1.3.0 has run inside Fusion. For 1.3.0 check first: the Update preview push button
+1.4.1 had one test run inside Fusion (`design/test-reports/`), mostly without real dialogs. The 1.4.2 fixes have not run in Fusion. For 1.3.0 check first: the Update preview push button
 (`addBoolValueInput(..., False, ...)`) fires a preview; the gear straight-extrude preview; and that
 `TextBoxCommandInput.formattedText` reads back the info line. Agents cannot run Fusion; everything here is tested
 with plain Python and a stand-in for Fusion's input API. Expect first-run fixes. Riskiest Fusion calls:
@@ -114,11 +146,10 @@ the `@2x` file; the 240 px Bolt Pattern picture fits the default dialog width (a
 `imageFile` swaps it; the `LabeledIconDropDownStyle` lists show their glyphs on both themes; the Update preview
 button still shows its words next to its glyph. Standoff: `findBRepUsingRay` (hit order and hit points), circular edge
 `geometry.center/normal` on proxies, `TemporaryBRepManager` bodies added through a base feature, and the
-square beam's rotation (set to an arbitrary perpendicular; rotate by hand if needed).
+square beam's rotation (follows the plate's longest straight edge).
 
 Values not confirmed against real parts (marked `check` in `config/hardware.json`): goBILDA channel row
-counts, Sonic Hub centre hole, Yellow Jacket / REV / servo presets, flat-head and insert sizes, 1501 and 1106 thread depth (6 mm assumed),
-1106 end thread size (M4 assumed), 1501 19 mm SKU.
+counts, Sonic Hub centre hole, Yellow Jacket / REV / servo presets, flat-head and insert sizes.
 
 ## Planned next (plan first, no code until approved)
 

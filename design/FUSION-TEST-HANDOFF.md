@@ -1,12 +1,12 @@
 # KTools: Fusion test handoff (for an agent that can drive Fusion)
 
-You are testing **KTools 1.4.1**, a Fusion add-in made by FTC team 23346 (Kalipso). You control the user's Fusion through
+You are testing **KTools 1.4.2**, a Fusion add-in made by FTC team 23346 (Kalipso). You control the user's Fusion through
 an MCP connection. The code was only ever tested outside Fusion. Your job is to run every test below inside real
 Fusion, measure the results and write one report. **Lighten matters most:** do section L first and do it thoroughly.
 
 ## Rules
 
-- Work only in **new, unsaved designs** you create (File > New Design). Never open, edit or save the user's own designs.
+- Work only in **new, unsaved designs** you create (File > New Design). Never open, edit or save the user's own designs, not even to restore them afterwards.
 - Do not edit any file in `/Users/darren/KTools` except your report. Do not commit anything.
 - A failure is a finding, not a blocker: record it and move to the next test.
 - Units are mm. Fusion's API works in cm: divide API lengths by 0.1 to get mm.
@@ -32,7 +32,7 @@ Fusion, measure the results and write one report. **Lighten matters most:** do s
 |---|---|
 | F1 | Plate 120 x 60 x 3.175 on XY. Material: Aluminum 6061 (Physical Material). Holes all the way through: Ø4.5 at (10,10), (110,10), (10,50), (110,50); Ø14 at (60,30). |
 | F2 | Same as F1, but Physical Material PLA. |
-| F3 | Cylinder Ø30 x 20. It has no plate face to pocket. |
+| F3 | Sphere Ø30. It has no flat face at all. |
 | F4 | Two parallel plates 80 x 80 x 3.175. Gap between them 32 mm. The bottom plate has Ø4.5 through holes at (20,20) and (60,20). |
 | F5 | Sketch on the top face of F1 with three sketch points at (30,15), (60,45) and (90,15). |
 
@@ -69,7 +69,7 @@ Corner radius 1.8. Reinforced: 4.31 / 4.48 / 4.95. Competition: 4.88 / 5.0 / 5.4
 | L7 | F1 fresh: Strength = Competition, through cut | The Fine tune numbers change to the Competition values above. The ribs are visibly thicker than in L2. |
 | L8 | F2 (PLA): pick it | Material changes to a PLA entry by itself. Note the new Fine tune numbers. |
 | L9 | Herringbone Gear 48 teeth, module 1 (defaults otherwise), then Lighten on its face | The Style list shows only Gear spokes, with its icon. The info line says "Gear found". OK gives spokes between a solid rim and the hub. |
-| L10 | F3: pick it | The message says the part has no flat face to pocket. OK stays disabled. No crash. |
+| L10 | F3: pick it | The message says the part has no flat face to pocket. OK stays disabled. No crash. (A flat-ended cylinder is fine to pocket: its end is flat.) |
 | L11 | F1: Fine tune > Rib width = 2 | The message says Rib width must be at least 3.75. OK is disabled. |
 | L12 | F1: change a value with Auto preview off | Nothing rebuilds. The line says to press Update preview. Press it: outlines appear and the line ends "Preview x.x s". Tick Auto preview, change a value: it rebuilds after a pause. |
 | L13 | After L2: Ctrl+Z | Note how many undo steps remove the whole Lighten result |
@@ -79,13 +79,17 @@ Corner radius 1.8. Reinforced: 4.31 / 4.48 / 4.95. Competition: 4.88 / 5.0 / 5.4
 | id | command | steps | expect |
 |---|---|---|---|
 | P1 | Pulley | Defaults (22 T, HTD 5 mm, 10 mm, 12 mm round bore). OK | One body with teeth and both flanges. Outside diameter matches the info line. |
-| B1 | Belt | Make two pulleys with Pulley, 80 mm apart. Belt, pick both, Model the teeth on. OK | A toothed belt wraps both pulleys. The preview was a plain band. |
+| B1 | Belt | Make two pulleys with Pulley, 80 mm apart. Belt, pick both, Model the teeth on. OK | A toothed belt wraps both pulleys. The preview was a plain band. Belt teeth sit in pulley 1's grooves; the result line gives the turn that meshes pulley 2. Turn pulley 1 by 5 degrees first and repeat: still meshed. Measure the interference on both |
 | G1 | Herringbone Gear | Module 1, 24 T, 12 mm, 30°, Hex 8 mm, Add mating gear on. OK | Two bodies, with a V on every tooth. In a section view at mid-face the teeth mesh without overlap. Note if the log says "Twist sweep" (loft fallback). |
 | H1 | Smart Hole | F5 points, M3, Heat-set insert, 3D print. OK | Three holes into the plate, with the diameter and depth the info line showed. Then repeat with M4 Counterbore and M4 Countersink. |
 | H2 | Smart Hole | Change Hole to 5.5 mm, OK, then reopen Smart Hole | It opens at 5.5. "Use KTools sizes" puts it back. |
-| S1 | Standoff | F4: pick both hole edges on the bottom plate | It finds the 32 mm gap and places a 1501 standoff, with M4 screws at both ends (and a shim if needed), in a new "Standoffs" component |
+| S1 | Standoff | F4: pick both hole edges on the bottom plate | It finds the 32 mm gap and places two copies of one component `1501-0006-0320` (OD 5.95, hole 10.1 mm deep in each end, solid between), no screws or shim. F4's plates must be components: each standoff has a rigid as-built joint to the bottom plate, one also to the top plate. Drag the bottom plate: everything moves together. Nothing is see-through or out of place |
+| S2 | Standoff | F4 with Part = 1106 Square Beam | Two copies of `1106-0004-0032`, 8 mm square, Ø4 cross holes at 4, 12, 20 and 28 mm on both side axes, sides parallel to the plate edges |
+| S3 | Standoff | F4 again, but with the plates as loose bodies in the top level | Same parts, grounded (pin icon) instead of jointed. No error |
+| S4 | Standoff | Run S1 twice in one design on different holes | Still one `1501-0006-0320` component; the second run adds copies |
+| S5 | Standoff | F4 with a 33 mm gap | A 32 mm part; the result line says 1 mm short; no joint to the far plate |
 | C1 | Centre Distance | A sketch point. HTD 5 mm, 16 T and 36 T, 104 T belt. OK | Line length 194.35 mm, two circles and a label |
-| C2 | Centre Distance | **Fixed in 1.4.1:** pick the C1 line again, change the belt to 120 T, pick a Direction line in the same sketch. OK | The line updates with no error |
+| C2 | Centre Distance | **Fixed in 1.4.2:** pick the C1 line again, change the belt to 120 T, pick a Direction line in the same sketch. OK | The line updates with no error |
 | BP1 | Bolt Pattern | A sketch point on F1's face, preset goBILDA Sonic Hub. OK | Four Ø4.5 holes on a 16 mm square, plus a Ø14 centre hole |
 | R1 | All | Stop KTools and Run it again | One KTools panel and one sketch menu, no duplicates |
 

@@ -135,3 +135,9 @@ def test_laser_shares_cnc_sizes(tmp_path, monkeypatch):
     fits.save_sizes(hw, 'M4', 'Clearance', 'Laser', None, dict(dia=4.2))
     assert fits.hole(fits.load(), 'M4', 'Clearance', 'CNC')['dia'] == 4.2
     assert fits.hole(fits.load(), 'M4', 'Clearance', '3D print')['dia'] != 4.2
+
+
+def test_process_guess_matches_whole_words():
+    assert fits.guess_process('PLA') == '3D print' and fits.guess_process('PETG Plastic') == '3D print'
+    for name in ('Steel, Chrome Plated', 'Poplar', 'Platinum', 'Aluminum 6061'):
+        assert fits.guess_process(name) == 'CNC', name

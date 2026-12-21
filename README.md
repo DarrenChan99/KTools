@@ -3,6 +3,16 @@
 A Fusion add-in with eight commands. On the Solid tab: **Pulley**, **Belt**, **Herringbone Gear**, **Lighten**, **Smart Hole** and **Standoff**.
 In the Sketch tab under Create > KTools (and the Solid panel's dropdown): **Centre Distance** and **Bolt Pattern**.
 
+## Version 1.4.2
+
+Fixes from the first test inside Fusion, and a rebuilt Standoff. The fixes themselves have not been run in Fusion yet.
+
+- **Standoff** places parts shaped like goBILDA's own CAD files, named by part number and jointed to the plates. No screws or shims.
+- **Lighten**: removed the likely cause of the crash on OK; through cuts now work on gears; failed cuts say so; Bearing anchors keeps every bolt-hole rib at higher Strength; savings use the part's real density.
+- **Belt** teeth sit in the pulley grooves; the result line says how far to turn pulley 2.
+- **Smart Hole** and **Bolt Pattern** find the part under the picked point. **Centre Distance** lines from a free point can be edited.
+- Result lines no longer show raw tags, dialogs open wide enough for their labels, and new gears are forced opaque.
+
 ## Version 1.4.1
 
 Fixes Lighten stopping on OK with "Select a flat part" (and the same risk in Centre Distance when editing a line).
@@ -80,9 +90,12 @@ Bolt Pattern uses the same saved sizes. Base sizes come from `config/hardware.js
 ## Standoff
 
 Pick the round edges of holes on one plate. KTools looks straight out from each hole to the next plate, measures the gap and
-places the goBILDA 1501 standoff (or 1106 square beam) that fits, with M4 screws at both ends, in a new Standoffs component.
-A part is never longer than the gap. If it is short by more than 0.5 mm (Fit > Shim when short by more than), a printed shim
-fills the rest. Allow two parts end to end for long gaps. Lengths are goBILDA's stock list in `config/hardware.json`.
+places the goBILDA 1501 standoff (or 1106 square beam) that fits. Parts are shaped like goBILDA's own CAD files and named by
+part number (`1501-0006-0320`), one component per length, so the parts list counts them. They are rigidly jointed to the
+plates; if the plate is a loose body instead of a component, they are grounded in place. No screws are added.
+A part is never longer than the gap; when it is more than 0.5 mm short, the result line says how much is left. Turn on Allow
+two parts to stack a pair end to end in long gaps. Standoffs of 24 mm and longer have 8 mm of thread in each end, so check screw lengths.
+Stock lengths and part numbers are in `config/hardware.json`.
 
 ## Centre Distance
 

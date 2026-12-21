@@ -2,6 +2,19 @@
 
 Status: approved in chat 2026-12-20. Plan: `design/standoff-plan.md`.
 
+**Changed 2026-12-21 by the team; this section wins over the rest of the file.**
+
+- No screws and no shim. Only the real goBILDA part, jointed in the design. Leftover gap over 0.5 mm is reported.
+- Shape: parametric, copied from goBILDA's STEP files (`core/standoff.shape`, sizes in `hardware.json`), so it works
+  offline. Measured from the files: 1501 is 5.95 mm OD, tapped right through up to 22 mm, and from 24 mm drilled
+  10.1 mm deep per end (8 mm of thread) with a solid middle. 1106 has 4 mm holes every 8 mm on both side axes and
+  is tapped from each end to the second cross hole. Volumes fall between an M4 minor and major diameter bore on 12
+  files, from 3 to 60 mm. The thread itself is a plain 3.3 mm hole, so mass reads 1 to 9 % high.
+- One component per part number in the top level, reused by later runs, so the parts list counts copies.
+- Rigid as-built joints: every part to the picked plate, one to the far plate if a part reaches it. A plate that is a
+  loose body in the top level cannot be jointed, so the part is grounded.
+- Square beam sides follow the longest straight edge of the plate face around the hole.
+
 ## Goal
 
 Pick round hole edges on one plate. For each hole KTools measures the gap straight out to the next plate,

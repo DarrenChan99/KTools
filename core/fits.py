@@ -1,5 +1,6 @@
 """Smart Hole and Bolt Pattern sizing from config/hardware.json."""
 import json
+import re
 import math
 import os
 
@@ -258,4 +259,6 @@ def check_pattern(points, hole_dia, centre_dia):
 
 def guess_process(material_name):
     n = (material_name or '').lower()
-    return '3D print' if any(k in n for k in ('pla', 'petg', 'abs', 'asa', 'nylon', 'tpu', 'print', 'cf')) else 'CNC'
+    words = set(re.split(r'[^a-z0-9]+', n))     # whole words for short codes: "Plated" and "Poplar" are not PLA
+    short = any(k in words for k in ('pla', 'abs', 'asa', 'tpu', 'cf'))
+    return '3D print' if short or any(k in n for k in ('petg', 'nylon', 'print')) else 'CNC'

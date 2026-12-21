@@ -123,7 +123,8 @@ class BoltPatternCommand(common.Command):
             f(k).isVisible = on
         sel = inputs.itemById('centre')
         if cid == 'centre' and sel.selectionCount:
-            body, face = body_of_sketch(adsk.fusion.SketchPoint.cast(sel.selection(0).entity).parentSketch)
+            pick = adsk.fusion.SketchPoint.cast(sel.selection(0).entity)
+            body, face = body_of_sketch(pick.parentSketch, pick)
             self.thick = thickness(body, face)
             if body:
                 try:

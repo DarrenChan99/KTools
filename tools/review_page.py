@@ -17,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from core import gear, geom, fits  # noqa: E402
 
-VERSION = '1.3.0'
+VERSION = json.load(open(os.path.join(ROOT, 'KTools.manifest')))['version']
 
 TOOLS = [
     # name, icon, status, where, what, notes
@@ -31,8 +31,8 @@ TOOLS = [
      'Logo removed. Strength replaces Material retention. Result sits next to Style. Fine tune is ordered pattern first, then sizes.'),
     ('Smart Hole', 'hole', 'New', 'Solid > KTools', 'Pick sketch points, choose fastener and fit, get the right size for printing or CNC.',
      'Clearance, tap, heat-set insert, counterbore and bearing press fit. Uses Fusion\'s own Hole feature, so it stays editable.'),
-    ('Standoff', 'standoff', 'New', 'Solid > KTools', 'Pick hole edges on one plate: goBILDA standoffs or square beam fill the gap to the next plate, with screws.',
-     'Never longer than the gap. Short by more than 0.5 mm: a printed shim fills the rest. Lengths are goBILDA\'s real stock.'),
+    ('Standoff', 'standoff', 'New', 'Solid > KTools', 'Pick hole edges on one plate: real goBILDA standoffs or square beam fill the gap to the next plate, jointed in place.',
+     'Shaped like goBILDA\'s own CAD files and named by part number, so the parts list counts them. Never longer than the gap; any gap left over is shown.'),
     ('Wheel Mold', 'mold', 'New', 'Solid > KTools', 'Pick a wheel body: a printable two-part or peel-off mold around it, with a cast-in gear insert for the shaft.',
      'Works from the body itself, so any wheel design works. Checks whether the wheel lifts out, twists out or needs a peel-off mold.'),
     ('Centre Distance', 'ccdist', 'New', 'Sketch > Create > KTools', 'Exact spacing for HTD, GT2, #25 chain and gear pairs, drawn and dimensioned in your sketch.',
@@ -343,7 +343,7 @@ h3{font-size:18px;margin:0 0 2px}
 </style></head><body>
 <header class="band"><div class="wrap">
 <h1>KTools %VERSION% review</h1>
-<p class="lede">Eight tools on one panel. Three are cleaned up, five are new. Comment on any tab; I change it and regenerate. Nothing here has run in Fusion yet.</p>
+<p class="lede">Eight tools on one panel. Three are cleaned up, five are new. Comment on any tab; I change it and regenerate. Drawn outside Fusion.</p>
 <div class="toolbar" aria-label="KTools panel on the Solid tab">%TOOLBAR%<div class="tbl">KTools ▾</div></div>
 <div class="theme" role="group" aria-label="Theme"><span>Theme</span><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button><button type="button" data-t="">Auto</button></div>
 <nav aria-label="Review tabs"><a href="#tools">Tools</a><a href="#screens">Screens</a><a href="#icons">Icons</a></nav>
@@ -351,7 +351,7 @@ h3{font-size:18px;margin:0 0 2px}
 <main class="band"><div class="wrap">
 
 <section class="view" id="v-tools" data-view="tools">
-<h2>What is in 1.3</h2>
+<h2>What is in KTools</h2>
 <p class="lede">The first six sit on the Solid tab. Centre Distance and Bolt Pattern sit in the Sketch tab under Create &gt; KTools, and on the Solid panel's dropdown.</p>
 <div class="grid">%CARDS%</div>
 <div class="gbox pats"><h3>goBILDA bolt patterns, drawn from the presets at the same scale</h3><p class="note">4 mm holes on the 8 mm grid, 14 mm bearing holes every 24 mm, and the Sonic Hub's 16 mm pattern. Channel row counts are marked check in hardware.json: compare with a real channel before cutting.</p><div class="patrow">%PATTERNS%</div></div>

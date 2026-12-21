@@ -78,7 +78,7 @@ class PreviewQueue(adsk.core.CustomEventHandler):
                 common.support.record(self.name,'Preview','Press Update preview to retry.',str(err))
                 info = cmd.commandInputs.itemById('info')
                 if info:
-                    info.text = 'Press Update preview to try again.'
+                    info.formattedText = 'Press Update preview to try again.'
 
     def close(self):
         self.cancel()

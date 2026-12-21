@@ -117,11 +117,10 @@ HELP = {
     },
     'KToolsStandoff': {
         'holes': 'Click the round edge of each hole on one plate. KTools looks straight out from each hole to the next plate and measures the gap there.',
-        'part': 'goBILDA 1501 standoffs (6 mm round, M4 thread in each end) or 1106 square beam (8 mm). Lengths come from config/hardware.json.',
+        'part': 'goBILDA 1501 standoffs (6 mm round) or 1106 square beam (8 mm, 4 mm holes every 8 mm), M4 thread in each end. Shaped like goBILDA\'s own CAD files and named by part number. Standoffs of 24 mm and longer have 8 mm of thread in each end.',
         'flip': 'KTools uses the nearer plate. Turn this on if the hole has a plate on both sides and you want the other one.',
-        'shim_at': 'A part is never longer than the gap. If it is short by less than this, the screw pulls the plates together. Short by more, KTools adds a printed shim to fill the rest.',
         'stack': 'Lets KTools put two parts end to end (joined with an M4 set screw) when one part is too short or a pair fits better.',
-        'engage': 'How far each screw goes into the end of the part. KTools picks the longest stock screw that does not go deeper; on short parts it stops before the two screws meet.',
+        'joint': 'Adds rigid joints from each part to the plate you picked, and one to the far plate if a part reaches it, so everything moves together. If the plate is a loose body, not a component, the parts are grounded instead.',
     },
     'KToolsMold': {
         'wheel': 'The wheel body to cast. Any shape: KTools finds the axis from the largest flat face and checks how the wheel comes out of the mold.',

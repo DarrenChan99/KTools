@@ -98,7 +98,7 @@ def ribs(dom, P, style):
     edges=tri_edges(delaunay(pts)) | forced
     depth=[dom.nearest_boundary(q)[0] for q in pts]
     keep=[]
-    for i,j in sorted(edges,key=lambda e:(e not in forced,dist(pts[e[0]],pts[e[1]]),e)):
+    for i,j in sorted(edges,key=lambda e:(e not in forced,e[1]>=nh,dist(pts[e[0]],pts[e[1]]),e)):
         a,b=pts[i],pts[j]
         length=dist(a,b)
         if length<1e-6 or not dom.seg_ok(a,b,skip=(i,j),clearance=P.ring*0.5,

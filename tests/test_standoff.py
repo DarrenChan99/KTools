@@ -7,31 +7,26 @@ import pytest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from core import standoff  # noqa: E402
-from core.standoff import StandoffError, choose, measure, screw  # noqa: E402
+from core.standoff import StandoffError, choose, measure  # noqa: E402
 
 HW = json.load(open(os.path.join(ROOT, 'config', 'hardware.json')))
-S1501 = HW['standoffs']['1501 Standoff (6 mm, M4)']['lengths']
-BEAM = HW['standoffs']['1106 Square Beam (8 mm)']['lengths']
-M4 = HW['screws']['M4']
+P1501 = HW['standoffs']['1501 Standoff (6 mm, M4)']
+PBEAM = HW['standoffs']['1106 Square Beam (8 mm)']
+S1501, BEAM = P1501['lengths'], PBEAM['lengths']
 
 
 def test_exact_fit():
     c = choose(30.0, S1501)
-    assert c['parts'] == [30] and c['shim'] == 0
+    assert c['parts'] == [30] and c['short'] == 0
 
 
 def test_float_noise_still_exact():
     assert choose(29.9999999, S1501)['parts'] == [30]
 
 
-def test_short_under_threshold_no_shim():
-    c = choose(30.4, S1501)
-    assert c['parts'] == [30] and c['shim'] == 0 and abs(c['short'] - 0.4) < 1e-9
-
-
-def test_short_over_threshold_gets_shim():
+def test_short_gap_reports_leftover():
     c = choose(31.4, S1501)
-    assert c['parts'] == [30] and abs(c['shim'] - 1.4) < 1e-9
+    assert c['parts'] == [30] and abs(c['short'] - 1.4) < 1e-9
 
 
 def test_never_longer_than_gap():
@@ -49,7 +44,7 @@ def test_single_preferred_on_tie():
 
 
 def test_gap_too_small():
-    with pytest.raises(StandoffError, match='shim'):
+    with pytest.raises(StandoffError, match='shortest'):
         choose(2.0, S1501)
 
 
@@ -58,29 +53,34 @@ def test_gap_too_large_names_longest():
         choose(100.0, S1501)
 
 
-def test_beam_with_shim():
-    c = choose(100.0, BEAM)
-    assert c['parts'] == [96] and abs(c['shim'] - 4.0) < 1e-9
+def test_beam_gap_in_stock_jump_places_nearest_shorter():
+    c = choose(115.0, BEAM)
+    assert c['parts'] == [104] and abs(c['short'] - 11.0) < 1e-9
+    assert choose(115.0, BEAM, stack=True)['length'] == 112
 
 
-def test_screw_normal():
-    length, warn = screw(M4, 3.175, 0.0, 6.0, 30)
-    assert length == 9 and warn is None
+def test_every_length_has_a_gobilda_part_number():
+    for part, prefix in ((P1501, '1501-0006-'), (PBEAM, '1106-')):
+        for L in part['lengths']:
+            assert standoff.sku(part, L).startswith(prefix)
+    assert standoff.sku(P1501, 32) == '1501-0006-0320' and standoff.sku(PBEAM, 32) == '1106-0004-0032'
+    with pytest.raises(StandoffError):
+        standoff.sku(P1501, 33)
 
 
-def test_screw_includes_shim():
-    assert screw(M4, 3.175, 1.4, 6.0, 30)[0] == 10
+def _depth_on_axis(part, length):
+    """Deepest point the hole reaches from the z = 0 end, along the axis."""
+    add, cut = standoff.shape(part, length)
+    zs = [z for op in cut for z in (op[1][2], op[3][2]) if op[1][:2] == op[3][:2] == (0, 0)]
+    return max(z for z in zs if z < length / 2) if length > part['through_to'] else max(zs)
 
 
-def test_screw_capped_on_short_part():
-    # 3 mm standoff: each screw may go 1 mm in, so no stock M4 (shortest 5 mm) fits
-    length, warn = screw(M4, 3.175, 0.0, 6.0, 3)
-    assert length is None and 'too short' in warn
-
-
-def test_screw_warns_on_shallow_bite():
-    length, warn = screw(M4, 3.175, 0.0, 6.0, 6)    # cap 2.5 mm in
-    assert length == 5 and 'only' in warn
+def test_shape_matches_goBILDA_step_files():
+    # measured from goBILDA's STEP files: through-tapped up to 22 mm, then 10.1 mm drilled plus the drill tip
+    assert _depth_on_axis(P1501, 22) > 22 and 11.0 < _depth_on_axis(P1501, 24) < 11.2
+    assert _depth_on_axis(PBEAM, 24) > 24 and 12.9 < _depth_on_axis(PBEAM, 32) < 13.1
+    holes = [op for op in standoff.shape(PBEAM, 32)[1] if op[1][2] == op[3][2]]
+    assert sorted({op[1][2] for op in holes}) == [4, 12, 20, 28] and len(holes) == 8
 
 
 def _ray(*spans):
@@ -118,25 +118,12 @@ def test_measure_ignores_behind():
     assert m['gap'] == 20
 
 
-def test_summary_counts_and_skips():
-    good = dict(choice=choose(31.4, S1501), screws=(9, 10), gap=31.4)
-    ok = dict(choice=choose(30.0, S1501), screws=(9, 9), gap=30.0)
-    text = standoff.summary([ok, ok, good, dict(error='hole 4: no facing plate')])
-    assert '3 holes' in text and '1.4 mm shim' in text and 'no facing plate' in text
-
-
-def test_beam_gap_in_stock_jump_says_how_short():
-    for gap, near in ((115.0, 104), (220.0, 184)):
-        with pytest.raises(StandoffError) as e:
-            choose(gap, BEAM)
-        msg = str(e.value)
-        assert 'nearest shorter part is %d mm' % near in msg and 'Allow two parts' in msg
-        assert 'longest' not in msg and 'beam' not in msg
-
-
-def test_beam_jump_with_stack_uses_pair():
-    c = choose(115.0, BEAM, stack=True)
-    assert c['length'] == 112 and abs(c['shim'] - 3.0) < 1e-9
+def test_summary_counts_parts_and_leftover_gap():
+    short = dict(choice=choose(31.4, S1501), gap=31.4, hole=3)
+    ok = dict(choice=choose(30.0, S1501), gap=30.0, hole=1)
+    text = standoff.summary([ok, ok, short, dict(error='Hole 4: no facing plate.')], P1501)
+    assert '3 holes' in text and '3 × 1501-0006-0300 (30 mm)' in text and 'no facing plate' in text
+    assert 'Hole 3: 1.4 mm short' in text and 'shim' not in text and 'M4 ×' not in text
 
 
 def test_too_long_with_stack_names_longest_pair():
@@ -147,4 +134,4 @@ def test_too_long_with_stack_names_longest_pair():
 def test_measure_two_walls_of_one_body():
     # a printed U-bracket: both walls are the same body
     m = measure([[(-3, 'U'), (0, 'U'), (30, 'U'), (33, 'U')]] * 4)
-    assert m['gap'] == 30 and m['b'] == (30, 33)
+    assert m['gap'] == 30 and m['b'] == (30, 33) and m['b_body'] == 'U'

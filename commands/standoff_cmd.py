@@ -1,13 +1,14 @@
 """KTools Standoff: goBILDA standoffs or square beam between two plates, from hole edges on one plate.
 
-For each picked hole, rays beside the hole run along its axis to find the facing plate. core.standoff picks
-the part that is never longer than the gap, the screws, and a printed shim when the part is well short.
+For each picked hole, rays beside the hole run along its axis to find the facing plate. core.standoff picks the
+goBILDA part that is never longer than the gap and gives its shape. Every part number is one component, copied to
+each hole (so the parts list counts them) and rigidly jointed to the plates.
 """
 import math
 import adsk.core
 import adsk.fusion
 from . import common
-from .common import MM, add_dd, add_len, dd_value
+from .common import MM, add_dd, dd_value
 from ..core import fits, standoff
 
 RAYS = 4
@@ -61,8 +62,26 @@ def _axis(edge):
     return _v(g.center), _unit((g.normal.x, g.normal.y, g.normal.z)), g.radius / MM
 
 
-def _hits(centre, n, radius):
-    """Hits (t mm along n from the hole centre, body key) for RAYS rays just outside the hole."""
+def _along(edge, n):
+    """Direction for a square beam's sides: the longest straight edge of the plate face around the hole."""
+    best = None
+    try:
+        for face in edge.faces:
+            if not adsk.core.Plane.cast(face.geometry):
+                continue
+            for e in face.edges:
+                if adsk.core.Line3D.cast(e.geometry) and (best is None or e.length > best[0]):
+                    d = _add(_v(e.endVertex.geometry), _v(e.startVertex.geometry), -1)
+                    if abs(_dot(_unit(d), n)) < 0.01:
+                        best = (e.length, _unit(d))
+    except Exception as err:
+        common.support.record('Standoff', 'Lining up', 'Could not line the part up with the plate.', str(err))
+    return best[1] if best else _perp(n)
+
+
+def _hits(centre, n, radius, bodies):
+    """Hits (t mm along n from the hole centre, body key) for RAYS rays just outside the hole.
+    Fills bodies with body key -> body."""
     root = common.design().rootComponent
     u = _perp(n)
     w = _cross(n, u)
@@ -80,16 +99,78 @@ def _hits(centre, n, radius):
             body = adsk.fusion.BRepFace.cast(faces.item(i)).body
             if _ours(body):
                 continue
-            p = _v(pts.item(i))
-            hits.append((_dot(_add(p, start, -1), n) - back, body.entityToken))
+            key = body.entityToken
+            bodies[key] = body
+            hits.append((_dot(_add(_v(pts.item(i)), start, -1), n) - back, key))
         rays.append(sorted(hits))
     return rays
+
+
+def _solid(part, length):
+    """core.standoff.shape as one temporary body, standing on the origin along +Z."""
+    tb = adsk.fusion.TemporaryBRepManager.get()
+    kind = adsk.fusion.BooleanTypes
+
+    def make(op):
+        if op[0] == 'box':
+            side, high = op[1] * MM, op[2] * MM
+            return tb.createBox(adsk.core.OrientedBoundingBox3D.create(
+                _pt((0, 0, op[2] / 2.0)), _vec((1, 0, 0)), _vec((0, 1, 0)), side, side, high))
+        _, p0, r0, p1, r1 = op
+        return tb.createCylinderOrCone(_pt(p0), r0 * MM, _pt(p1), r1 * MM)
+
+    add, cut = standoff.shape(part, length)
+    body = make(add[0])
+    for ops, how in ((add[1:], kind.UnionBooleanType), (cut, kind.DifferenceBooleanType)):
+        for op in ops:
+            if not tb.booleanOperation(body, make(op), how):
+                raise ValueError('Fusion could not build the %g mm part.' % length)
+    return body
+
+
+def _place(root, number, title, part, length, matrix):
+    """One copy of a goBILDA part. The component is made once per design and reused, so the parts list counts copies."""
+    for comp in common.design().allComponents:
+        at = comp.attributes.itemByName('KTools', 'standoff')
+        if at and at.value == number:
+            return root.occurrences.addExistingComponent(comp, matrix)
+    occ = root.occurrences.addNewComponent(matrix)
+    comp = occ.component
+    comp.name = number
+    comp.partNumber = number
+    comp.description = 'goBILDA %s, %g mm' % (title, length)
+    body = _solid(part, length)
+    if common.design().designType == adsk.fusion.DesignTypes.ParametricDesignType:
+        base = comp.features.baseFeatures.add()
+        base.startEdit()
+        try:
+            comp.bRepBodies.add(body, base).name = number
+        finally:
+            base.finishEdit()
+    else:
+        comp.bRepBodies.add(body).name = number
+    comp.attributes.add('KTools', 'standoff', number)
+    return occ
+
+
+def _join(root, occ, other):
+    """Rigid as-built joint: nothing moves. A plate that is a loose body in the top level has no occurrence to
+    joint to, so the part is grounded there instead."""
+    if other is None:
+        occ.isGrounded = True
+        return
+    try:
+        occ.isGroundToParent = False     # newer Fusion pins new parts to their parent, which would fight the joint
+    except Exception:
+        pass
+    joints = root.asBuiltJoints
+    joints.add(joints.createInput(occ, other, None))
 
 
 class StandoffCommand(common.Command):
     ID, NAME, ICON = 'KToolsStandoff', 'Standoff', 'standoff'
     DELAY = 0.30
-    TIP = 'Place goBILDA standoffs or square beam between two plates, with screws and a shim where needed.'
+    TIP = 'Place goBILDA standoffs or square beam between two plates and joint them in place.'
 
     def build(self, command, inputs):
         tip = common.tip
@@ -100,22 +181,19 @@ class StandoffCommand(common.Command):
         sel.setSelectionLimits(1, 0)
         tip(add_dd(inputs, 'part', 'Part', list(self.parts), next(iter(self.parts)), icons='part'), 'Lengths come from config/hardware.json.')
         common.add_bool(inputs, 'flip', 'Flip direction', False)
-        g = common.group(inputs, 'g_fit', 'Fit', expanded=False)
-        add_len(g, 'shim_at', 'Shim when short by more than', 0.5)
-        common.add_bool(g, 'stack', 'Allow two parts end to end', False)
-        add_len(g, 'engage', 'Thread into each end', 6)
+        common.add_bool(inputs, 'stack', 'Allow two parts', False)
+        common.add_bool(inputs, 'joint', 'Joint to the plates', True)
         common.add_footer(inputs, '', 3)
         self.changed(inputs, None)
 
     def _read(self, inputs):
         f = lambda k: common.find_input(inputs, k)
         name = dd_value(f('part'))
-        return dict(name=name, part=self.parts[name], flip=bool(f('flip').value), shim_at=f('shim_at').value / MM,
-                    stack=bool(f('stack').value), engage=f('engage').value / MM)
+        return dict(name=name, part=self.parts[name], flip=bool(f('flip').value), stack=bool(f('stack').value),
+                    joint=bool(f('joint').value))
 
     def valid(self, inputs):
-        a = self._read(inputs)
-        return common.find_input(inputs, 'holes').selectionCount > 0 and a['shim_at'] >= 0 and a['engage'] > 0
+        return common.find_input(inputs, 'holes').selectionCount > 0
 
     def _edges(self, inputs):
         """Picked circular edges, one per hole axis (top and bottom edges of one hole count once)."""
@@ -124,18 +202,17 @@ class StandoffCommand(common.Command):
         for i in range(sel.selectionCount):
             edge = sel.selection(i).entity
             c, n, r = _axis(edge)
-            if any(abs(_dot(_cross(_add(c, c0, -1), n0), _cross(_add(c, c0, -1), n0))) < 0.25 for c0, n0, _ in out):
+            if any(abs(_dot(_cross(_add(c, c0, -1), n0), _cross(_add(c, c0, -1), n0))) < 0.25 for c0, n0, _, _ in out):
                 continue
-            out.append((c, n, r))
+            out.append((c, n, r, edge))
         return out
 
     def _results(self, inputs):
         a = self._read(inputs)
-        part = a['part']
-        stock = self.hw['screws'][part['thread']]
         out = []
-        for k, (c, n, r) in enumerate(self._edges(inputs), 1):
-            rays = _hits(c, n, r)
+        for k, (c, n, r, edge) in enumerate(self._edges(inputs), 1):
+            bodies = {}
+            rays = _hits(c, n, r, bodies)
             ahead = standoff.measure(rays)
             behind = standoff.measure([[(-t, b) for t, b in reversed(ray)] for ray in rays])
             opts = [(m, d) for m, d in ((ahead, n), (behind, tuple(-x for x in n))) if m]
@@ -150,16 +227,12 @@ class StandoffCommand(common.Command):
                 opts.reverse()
             m, d = opts[0]
             try:
-                ch = standoff.choose(m['gap'], part['lengths'], a['shim_at'], a['stack'])
+                ch = standoff.choose(m['gap'], a['part']['lengths'], a['stack'])
             except standoff.StandoffError as e:
                 out.append(dict(error='Hole %d: %s.' % (k, e)))
                 continue
-            first = ch['parts'][0]
-            last = ch['parts'][-1]
-            near, w1 = standoff.screw(stock, m['a'][1] - m['a'][0], 0.0, a['engage'], first)
-            far, w2 = standoff.screw(stock, m['b'][1] - m['b'][0], ch['shim'], a['engage'], last)
-            warns = ['Hole %d: %s.' % (k, w) for w in {w1, w2} if w]
-            out.append(dict(choice=ch, screws=(near, far), gap=m['gap'], centre=c, dir=d, m=m, warnings=warns))
+            out.append(dict(hole=k, choice=ch, gap=m['gap'], start=_add(c, d, m['a'][1]), dir=d, side=_along(edge, d),
+                            near=edge.body.assemblyContext, far=bodies[m['b_body']].assemblyContext))
         return out
 
     def changed(self, inputs, changed_input):
@@ -167,67 +240,40 @@ class StandoffCommand(common.Command):
             self.note(inputs, 'Pick the hole edges on one plate.')
             return
         try:
-            self.note(inputs, standoff.summary(self._results(inputs)))
+            self.note(inputs, standoff.summary(self._results(inputs), self._read(inputs)['part']))
         except Exception as e:
             self.note(inputs, common.support.inline(self.NAME, 'measuring the gaps', e))
 
     def execute(self, inputs, preview):
         a = self._read(inputs)
-        results = self._results(inputs)
+        results = self._results(inputs)          # every pick is read here, before the model changes
         good = [r for r in results if 'choice' in r]
         if not good:
             raise ValueError(' '.join(r['error'] for r in results) or 'Pick the hole edges on one plate.')
-        part = a['part']
-        head = self.hw['fasteners'][part['thread']]['head']
-        thread = float(part['thread'][1:])
-        clear = fits.sizes(self.hw, part['thread'], 'Clearance', '3D print')[0]['dia']
-        tb = adsk.fusion.TemporaryBRepManager.get()
-        union = adsk.fusion.BooleanTypes.UnionBooleanType
-        minus = adsk.fusion.BooleanTypes.DifferenceBooleanType
-        made = []
-
-        def cyl(p0, p1, dia):
-            return tb.createCylinderOrCone(_pt(p0), dia * MM / 2, _pt(p1), dia * MM / 2)
-
-        def prism(p0, p1, d, u):
-            mid = _add(p0, p1)
-            mid = tuple(x / 2 for x in mid)
-            length = math.sqrt(_dot(_add(p1, p0, -1), _add(p1, p0, -1)))
-            box = adsk.core.OrientedBoundingBox3D.create(_pt(mid), _vec(d), _vec(u), length * MM, part['size'] * MM, part['size'] * MM)
-            return tb.createBox(box)
-
-        def outline(p0, p1, d, u):
-            return cyl(p0, p1, part['size']) if part['shape'] == 'round' else prism(p0, p1, d, u)
-
+        part, title = a['part'], a['name'].split(' (')[0]
+        root = common.design().rootComponent
+        joints = []
+        tied = []                                # paths of far plates already held by one standoff
         for r in good:
-            c, d, m, ch = r['centre'], r['dir'], r['m'], r['choice']
-            u = _perp(d)
-            at = lambda t: _add(c, d, t)
-            t = m['a'][1]
-            for L in ch['parts']:
-                made.append((outline(at(t), at(t + L), d, u), '%s %g mm' % (a['name'].split()[0], L)))
-                t += L
-            if ch['shim']:
-                s = outline(at(t), at(m['b'][0]), d, u)
-                tb.booleanOperation(s, cyl(at(t - 1), at(m['b'][0] + 1), clear), minus)
-                made.append((s, 'Shim %s mm' % standoff._mm(ch['shim'])))
-            for length, face, sign in ((r['screws'][0], m['a'][0], 1), (r['screws'][1], m['b'][1], -1)):
-                if not length:
-                    continue
-                body = cyl(at(face), at(face + sign * length), thread)
-                tb.booleanOperation(body, cyl(at(face - sign * head['height']), at(face), head['dia']), union)
-                made.append((body, '%s x %g' % (part['thread'], length)))
-
-        occ = common.new_component('Standoffs')
-        comp = occ.component
-        comp.attributes.add('KTools', 'standoff', a['name'])
-        if common.design().designType == adsk.fusion.DesignTypes.ParametricDesignType:
-            base = comp.features.baseFeatures.add()
-            base.startEdit()
-            for body, name in made:
-                comp.bRepBodies.add(body, base).name = name
-            base.finishEdit()
-        else:
-            for body, name in made:
-                comp.bRepBodies.add(body).name = name
-        self.note(inputs, standoff.summary(results))
+            x, z, at, prev = r['side'], r['dir'], r['start'], r['near']
+            for L in r['choice']['parts']:
+                m = adsk.core.Matrix3D.create()
+                m.setWithCoordinateSystem(_pt(at), _vec(x), _vec(_cross(z, x)), _vec(z))
+                occ = _place(root, standoff.sku(part, L), title, part, L, m)
+                joints.append((occ, prev))
+                at, prev = _add(at, z, L), occ
+            # One joint holds the far plate; more would only repeat it. Not across a leftover gap.
+            far, near = r['far'], r['near']
+            path = far.fullPathName if far else ''
+            if far and path != (near.fullPathName if near else '') and path not in tied and r['choice']['short'] <= standoff.SHORT_WARN:
+                joints.append((prev, far))
+                tied.append(path)
+        if a['joint'] and not preview:
+            try:
+                for occ, other in joints:
+                    _join(root, occ, other)
+            except Exception as err:
+                common.support.record(self.NAME, 'Joints', 'The parts are in place but not all are jointed.', str(err))
+                common.ui().messageBox('The parts are in place, but Fusion refused a joint: %s\nJoint or ground them yourself.' % err,
+                                       'KTools Standoff')
+        self.note(inputs, standoff.summary(results, part))

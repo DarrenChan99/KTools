@@ -111,6 +111,25 @@ class BeltCommand(common.Command):
         flat = math.sqrt(max(d.length ** 2 - along ** 2, 0.0))
         return o[0], o[1], t[0], t[1], flat / MM
 
+    @staticmethod
+    def _axes(picked):
+        """(first centre, x, y, z) of the belt on the picked pulleys or centre distance line, in model space."""
+        if picked[1] is None:
+            line = picked[0]
+            pa, pb = line.startSketchPoint.worldGeometry, line.endSketchPoint.worldGeometry
+            a = adsk.core.Vector3D.create(pa.x, pa.y, pa.z)
+            b = adsk.core.Vector3D.create(pb.x, pb.y, pb.z)
+            (_, _, _, z) = line.parentSketch.transform.getAsCoordinateSystem()
+        else:
+            m1 = picked[0].transform2
+            a, b = m1.translation, picked[1].transform2.translation
+            (_, _, _, z) = m1.getAsCoordinateSystem()
+        d = adsk.core.Vector3D.create(b.x - a.x, b.y - a.y, b.z - a.z)
+        along = d.dotProduct(z)
+        x = adsk.core.Vector3D.create(d.x - z.x * along, d.y - z.y * along, d.z - z.z * along)
+        x.normalize()
+        return a, x, z.crossProduct(x), z
+
     def _solve(self, inputs, report_only=False, preview=False):
         v = lambda i: common.find_input(inputs, i).value
         prof = dd_value(common.find_input(inputs, 'profile'))
@@ -133,7 +152,13 @@ class BeltCommand(common.Command):
             teeth = int(v('belt_teeth'))
             pitch = belt.PROFILES[prof]['pitch']
             c2c = belt.fit_c2c(prof, make, teeth, (p1 + p2) * pitch / 6.283 + 1.0, teeth * pitch)
-        r = belt.build(prof, make(c2c), teeth, v('teeth_on') and not report_only and not preview)
+        grooves = [math.pi / 2] * 2          # a KTools pulley has a groove on its own +Y
+        if picked and picked[1]:             # real pulleys can be turned: follow where that groove points now
+            _, x, y, _ = self._axes(picked)
+            up = [o.transform2.getAsCoordinateSystem()[2] for o in picked[:2]]
+            grooves = [math.atan2(u.dotProduct(y), u.dotProduct(x)) for u in up]
+        r = belt.build(prof, make(c2c), teeth, v('teeth_on') and not report_only and not preview, grooves[0])
+        r['turn'] = math.degrees(belt.mesh_turn(r, 1, p2, grooves[1])) if picked and picked[1] else 0.0
         return r, c2c, prof, picked
 
     def changed(self, inputs, changed_input):
@@ -150,6 +175,9 @@ class BeltCommand(common.Command):
                 r['teeth_count'], r['length'], r['exact_teeth'], c2c)
             if r['warnings']:
                 text += '<br><b>Check:</b> ' + ' '.join(r['warnings'])
+            if abs(r['turn']) >= 0.1:
+                text += '<br>The belt meshes with pulley 1. Turn pulley 2 by %.1f° %s (seen from the +Z side of pulley 1) to mesh it too.' % (
+                    abs(r['turn']), 'anticlockwise' if r['turn'] > 0 else 'clockwise')
             self.note(inputs, text)
         except Exception as e:
             self.note(inputs, common.support.inline(self.NAME,'checking the layout',e))
@@ -195,21 +223,7 @@ class BeltCommand(common.Command):
             ext.add(ti)
         if picked:
             try:
-                if picked[1] is None:
-                    line = picked[0]
-                    pa, pb = line.startSketchPoint.worldGeometry, line.endSketchPoint.worldGeometry
-                    a = adsk.core.Vector3D.create(pa.x, pa.y, pa.z)
-                    b = adsk.core.Vector3D.create(pb.x, pb.y, pb.z)
-                    (_, _, _, z) = line.parentSketch.transform.getAsCoordinateSystem()
-                else:
-                    m1 = picked[0].transform2
-                    a, b = m1.translation, picked[1].transform2.translation
-                    (_, _, _, z) = m1.getAsCoordinateSystem()
-                d = adsk.core.Vector3D.create(b.x - a.x, b.y - a.y, b.z - a.z)
-                along = d.dotProduct(z)
-                x = adsk.core.Vector3D.create(d.x - z.x * along, d.y - z.y * along, d.z - z.z * along)
-                x.normalize()
-                y = z.crossProduct(x)
+                a, x, y, z = self._axes(picked)
                 h = c2c * MM / 2.0
                 org = adsk.core.Point3D.create(a.x + x.x * h, a.y + x.y * h, a.z + x.z * h)
                 m = adsk.core.Matrix3D.create()

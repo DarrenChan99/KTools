@@ -11,11 +11,29 @@ from .common import MM, vreal, add_dd, add_len, dd_value
 from ..core import fits
 
 
-def body_of_sketch(sketch):
-    """Body and face a sketch sits on, or (None, None) for a sketch on a construction plane."""
-    face = adsk.fusion.BRepFace.cast(sketch.referencePlane)
-    if face:
-        return face.body, face
+def body_of_sketch(sketch, point=None):
+    """Body and face a sketch sits on, or (None, None) for a sketch on a construction plane.
+
+    Fusion refuses sketch.referencePlane once the face has changed after the sketch ("need to roll timeline
+    back before sketch"), so fall back to the flat face under the picked point."""
+    try:
+        face = adsk.fusion.BRepFace.cast(sketch.referencePlane)
+        if face:
+            return face.body, face
+        return None, None
+    except RuntimeError:
+        pass
+    if point is None:
+        return None, None
+    try:
+        hits = common.design().rootComponent.findBRepUsingPoint(
+            point.worldGeometry, adsk.fusion.BRepEntityTypes.BRepFaceEntityType, 0.001, True)
+        for k in range(hits.count):
+            face = adsk.fusion.BRepFace.cast(hits.item(k))
+            if face and adsk.core.Plane.cast(face.geometry):
+                return face.body, face
+    except Exception as err:
+        common.support.record('Smart Hole', 'Finding the part', 'Could not find the face under the point.', str(err))
     return None, None
 
 
@@ -172,7 +190,8 @@ class SmartHoleCommand(common.Command):
         inputs.itemById('fastener').isVisible = fit != 'Press fit'
         sel = inputs.itemById('points')
         if cid == 'points' and sel.selectionCount:
-            body, face = body_of_sketch(adsk.fusion.SketchPoint.cast(sel.selection(0).entity).parentSketch)
+            pick = adsk.fusion.SketchPoint.cast(sel.selection(0).entity)
+            body, face = body_of_sketch(pick.parentSketch, pick)
             self.thick = thickness(body, face)
             if body:
                 try:

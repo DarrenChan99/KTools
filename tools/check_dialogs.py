@@ -24,6 +24,10 @@ class Items(list):
 
 class Input(NS):
     @property
+    def formattedText(self): return self.text
+    @formattedText.setter
+    def formattedText(self,v): self.text=v
+    @property
     def selectedItem(self):
         return next(x for x in self.listItems if x.isSelected)
 
@@ -85,6 +89,112 @@ def tool_clips():
             assert os.path.isfile(os.path.join(common.ROOT,'resources',c.ICON,f)), (c.NAME,f)
     for i in range(8):
         assert os.path.isfile(os.path.join(common.ROOT,'resources','patterns',str(i),'16x16.png')), i
+
+class Vec(NS):
+    def __init__(self,x,y,z): super().__init__(x=x,y=y,z=z)
+    def dotProduct(self,o): return self.x*o.x+self.y*o.y+self.z*o.z
+    def crossProduct(self,o): return Vec(self.y*o.z-self.z*o.y,self.z*o.x-self.x*o.z,self.x*o.y-self.y*o.x)
+    @property
+    def length(self): return self.dotProduct(self)**.5
+    def normalize(self):
+        n=self.length; self.x/=n; self.y/=n; self.z/=n
+
+class Bag(list):
+    count=property(len)
+    def item(self,i): return self[i]
+    def add(self,x):
+        self.append(x)
+        return x
+
+class Matrix:
+    @staticmethod
+    def create(): return Matrix()
+    def setWithCoordinateSystem(self,*axes): self.axes=axes
+    @property
+    def translation(self): return self.axes[0]
+    def getAsCoordinateSystem(self): return self.axes
+
+def standoff_build(cmd):
+    """Two plates 32 mm apart (cm in the API), two holes picked: real parts, one component, jointed."""
+    fusion=sys.modules['adsk.fusion']
+    core.Vector3D=NS(create=Vec); core.Matrix3D=Matrix; core.ObjectCollection=NS(create=Bag)
+    core.OrientedBoundingBox3D=NS(create=lambda *a:a)
+    core.Plane=core.Line3D=NS(cast=lambda g:g)
+    fusion.BRepFace=NS(cast=lambda f:f)
+    fusion.BRepEntityTypes=NS(BRepFaceEntityType=1)
+    fusion.BooleanTypes=NS(UnionBooleanType=0,DifferenceBooleanType=1)
+    fusion.DesignTypes=NS(ParametricDesignType=1)
+    solids=[]
+    tb=NS(createCylinderOrCone=lambda *a:solids.append(a) or NS(),createBox=lambda b:solids.append(b) or NS(),booleanOperation=lambda *a:True)
+    fusion.TemporaryBRepManager=NS(get=lambda:tb)
+    class Attr(dict):
+        def itemByName(self,g,n): return self.get(n)
+        def add(self,g,n,v): self[n]=NS(value=v)
+    def component():
+        return NS(attributes=Attr(),bRepBodies=NS(add=lambda b,base=None:b),
+                  features=NS(baseFeatures=NS(add=lambda:NS(startEdit=lambda:None,finishEdit=lambda:None))))
+    comps,occs,joints=[],[],[]
+    class Occs:
+        def addNewComponent(self,m):
+            comps.append(component())
+            return self.addExistingComponent(comps[-1],m)
+        def addExistingComponent(self,c,m):
+            occs.append(NS(component=c,at=m.axes))
+            return occs[-1]
+    def plates(contexts):
+        return [NS(entityToken=str(i),parentComponent=component(),assemblyContext=o) for i,o in enumerate(contexts)]
+    def scene(contexts):
+        a,b=plates(contexts)
+        def ray(start,d,kind,tol,visible,pts):
+            faces=Bag()
+            for z,body in ((-.3175,a),(0,a),(3.2,b),(3.5175,b)):
+                pts.add(NS(x=start.x,y=start.y,z=z)); faces.add(NS(body=body))
+            return faces
+        root=NS(findBRepUsingRay=ray,occurrences=Occs(),asBuiltJoints=NS(createInput=lambda *x:x,add=joints.append))
+        common.design=lambda:NS(rootComponent=root,designType=1,allComponents=list(comps))
+        corner=NS(length=5,geometry=1,startVertex=NS(geometry=NS(x=0,y=0,z=0)),endVertex=NS(geometry=NS(x=3,y=4,z=0)))
+        edges=[NS(geometry=NS(center=NS(x=x,y=2,z=0),normal=NS(x=0,y=0,z=1),radius=.225),body=a,
+                  faces=[NS(geometry=1,edges=[corner])]) for x in (2,6)]
+        inputs=Inputs()
+        cmd.build(None,inputs)
+        inputs['holes'].selectionCount=2
+        inputs['holes'].selection=lambda i:NS(entity=edges[i])
+        cmd.changed(inputs,inputs['holes'])
+        assert '2 × 1501-0006-0320 (32 mm)' in inputs['info'].text, inputs['info'].text
+        cmd.execute(inputs,False)
+        return inputs
+    keep=common.design
+    A,B=NS(fullPathName='A:1'),NS(fullPathName='B:1')
+    scene((A,B))
+    assert len(comps)==1 and comps[0].partNumber=='1501-0006-0320' and [round(o.at[0].x,3) for o in occs]==[2,6]
+    assert all(abs(o.at[0].z)<1e-9 and o.at[3].z==1 and round(o.at[1].x,3)==.6 for o in occs)      # on the plate, square to it
+    assert [(j[0],j[1]) for j in joints]==[(occs[0],A),(occs[0],B),(occs[1],A)], joints
+    # a second run reuses the component; loose plates in the top level ground the parts instead
+    joints.clear()
+    scene((None,None))
+    assert len(comps)==1 and len(occs)==4 and not joints and occs[2].isGrounded and occs[3].isGrounded
+    common.design=keep
+
+def belt_on_turned_pulleys(cmd):
+    """Picked pulleys: the belt follows pulley 1's rotation and the info line says how far to turn pulley 2."""
+    import json,math
+    def pulley(x,turn):
+        c,s=math.cos(turn),math.sin(turn)
+        m=Matrix(); m.setWithCoordinateSystem(Vec(x,0,0),Vec(c,s,0),Vec(-s,c,0),Vec(0,0,1))
+        meta=NS(value=json.dumps(dict(profile='HTD 5mm',teeth=16)))
+        return NS(transform2=m,component=NS(attributes=NS(itemByName=lambda g,n:meta)))
+    core.Vector3D=NS(create=Vec)
+    fusion=sys.modules['adsk.fusion']
+    fusion.SketchLine=NS(cast=lambda e:None); fusion.Occurrence=NS(cast=lambda e:e)
+    for turns,want in (((0,0),None),((.1,.1),None),((0,.1),'Turn pulley 2 by 5.7° clockwise'),((.1,0),'Turn pulley 2 by 5.7° anticlockwise')):
+        occ=[pulley(0,turns[0]),pulley(22,turns[1])]           # 220 mm: a whole number of teeth between them
+        inputs=Inputs()
+        cmd.build(None,inputs)
+        inputs['pick'].selectionCount=2
+        inputs['pick'].selection=lambda i:NS(entity=occ[i])
+        cmd.changed(inputs,None)
+        text=inputs['info'].text
+        assert '104 T' in text and (want in text if want else 'Turn pulley' not in text), (turns,text)
 
 def main():
     import tempfile
@@ -227,6 +337,9 @@ def main():
     body.parentComponent.sketches.addWithoutEdges=drop_picks
     cmd.execute(inputs,True)
     inputs['part'].selectionCount=1
+
+    standoff_build(by['Standoff'])
+    belt_on_turned_pulleys(by['Belt'])
 
 if __name__=='__main__':
     main()

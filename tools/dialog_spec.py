@@ -49,6 +49,14 @@ class Items(list):
 
 class Input(NS):
     @property
+    def formattedText(self):
+        return self.text
+
+    @formattedText.setter
+    def formattedText(self, v):
+        self.text = v
+
+    @property
     def selectedItem(self):
         return next((x for x in self.listItems if x.isSelected), None)
 
@@ -206,6 +214,8 @@ def structure(inputs, icons):
             e['children'] = structure(inp.children, icons)
         if inp.kind == 'bool':
             e['check'] = bool(inp.isCheckBox)
+            if not inp.isCheckBox and getattr(inp, 'text', ''):
+                e['label'] = inp.text          # push buttons carry their words on the button
         if inp.kind == 'sel':
             e['prompt'] = getattr(inp, 'prompt', '')
         if inp.kind == 'dd':

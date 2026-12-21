@@ -1,8 +1,8 @@
-KTools 1.4.1    /    Kalipso 23346
+KTools 1.4.2    /    Kalipso 23346
 Fusion add-in for Windows and macOS
 
 1   Review
-Open KTools-Review-1.4.1.html in a browser. Tabs: Tools, Screens, Icons.
+Open KTools-Review-1.4.2.html in a browser. Tabs: Tools, Screens, Icons.
 
 2   Install or update
 Stop the running KTools in Scripts and Add-Ins. Keep a copy of any edited
@@ -45,6 +45,15 @@ update for all eight commands. Real Fusion features (sweep with twist,
 mirror, hole features, sketch text) have not run. Hole sizes and bolt
 presets marked "check" are starting values: print a test card first.
 
+New in 1.4.2 - quick checks (use a throwaway design)
+- Lighten a plate with Sketch + through cut, OK: Fusion must not close.
+- Lighten a herringbone gear with a through cut: the pockets really go through.
+- Standoff: pick two holes on a plate facing another plate, OK. Parts are named
+  by goBILDA number; drag the plate and they move with it. Try 1106 beam too.
+- Belt on two pulleys, Model the teeth on: teeth sit in pulley 1's grooves.
+- Smart Hole on an aluminium plate: Made by changes to CNC, no error.
+- Centre Distance: pick a line you made, change the belt teeth, OK: no error.
+
 New in 1.4.1 - quick checks
 - Lighten on a flat plate, Result = Sketch + through cut, OK: it must cut the
   pockets. 1.4.0 stopped with "Select a flat part" here. Also try with a key
@@ -79,8 +88,7 @@ New in 1.3.0 - quick checks
 - Smart Hole: change a size, press Update preview, then OK. The size must still
   be saved (1.2.0 lost it when a preview was shown first).
 - Standoff: pick two hole edges on one plate facing another plate. Check the
-  standoff length and screws, and that a shim appears when the gap is between
-  stock lengths.
+  goBILDA part number and length, and that the parts move with the plate.
 
 New in 1.2.0 - quick checks
 - Smart Hole: pick a point, Fit = Heat-set insert, change Hole to 5.5 mm, OK. Run Smart Hole again: it should open at 5.5.

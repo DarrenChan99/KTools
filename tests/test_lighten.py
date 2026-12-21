@@ -110,6 +110,8 @@ def test_thin_stock_gets_wider_ribs_and_material_guess():
     assert lighten.make_params(CFG, 'Aluminum', 'Default', 2.6).web > lighten.make_params(CFG, 'Aluminum', 'Default', 3.175).web
     assert lighten.guess_material(CFG, 'Aluminum 6061') == 'Aluminum'
     assert lighten.guess_material(CFG, 'PETG Plastic') == 'PETG (3D print)'
+    assert lighten.match_material(CFG, 'Steel') is None          # not silently treated as Aluminum
+    assert lighten.guess_material(CFG, 'Steel') == 'Aluminum'      # still the default, but the dialog says so
 
 
 
@@ -166,3 +168,21 @@ def test_plain_disc_is_not_a_gear():
     outer, inner = [('C', (0.0, 0.0), 40.0)], [[('C', (0.0, 0.0), 6.0)]]
     res = lighten.run(outer, inner, lighten.make_params(CFG, 'Aluminum', 'Default', 3.175), 'Voronoi')
     assert res['domain'].ring is None and 'round' not in res['stats']
+
+
+def test_bearing_anchors_keep_hole_to_hub_ribs_at_every_strength():
+    """Fusion test L7: higher strength dropped corner-hole-to-hub ribs because a rim-anchor rib won the acute-angle test."""
+    outer = [('L', (0, 0), (120, 0)), ('L', (120, 0), (120, 60)), ('L', (120, 60), (0, 60)), ('L', (0, 60), (0, 0))]
+    corners = [(10, 10), (110, 10), (10, 50), (110, 50)]
+    inner = [[('C', c, 2.25)] for c in corners] + [[('C', (60, 30), 7.0)]]
+    counts = []
+    for level in lighten.LEVELS:
+        res = lighten.run(outer, inner, lighten.make_params(CFG, 'Aluminum', level, 3.175), 'Bearing anchors')
+        polys = [segs_to_poly(s, 0.3) for s in res['pockets']]
+        n = 0
+        for c in corners:
+            pts = [(c[0] + (60 - c[0]) * t / 200, c[1] + (30 - c[1]) * t / 200) for t in range(1, 200)]
+            pts = [p for p in pts if math.hypot(p[0] - c[0], p[1] - c[1]) > 3.25 and math.hypot(p[0] - 60, p[1] - 30) > 8]
+            n += not any(_inpoly(poly, *p) for poly in polys for p in pts)
+        counts.append(n)
+    assert counts == [4, 4, 4], counts
