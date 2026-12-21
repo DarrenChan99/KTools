@@ -1,0 +1,84 @@
+"""KTools: pulleys, belts, herringbone gears, lightening, holes and sketch layout tools for Fusion.
+
+Install: Utilities > Add-Ins > Scripts and Add-Ins > Add-Ins > the plus, pick this folder, then Run.
+A KTools panel appears on the Solid tab. Centre Distance and Bolt Pattern also appear in the
+Sketch tab under Create > KTools.
+"""
+import os
+import sys
+import adsk.core
+import adsk.fusion
+
+from .commands import common
+from .commands.pulley_cmd import PulleyCommand
+from .commands.belt_cmd import BeltCommand
+from .commands.gear_cmd import GearCommand
+from .commands.lighten_cmd import LightenCommand
+from .commands.hole_cmd import SmartHoleCommand
+from .commands.standoff_cmd import StandoffCommand
+from .commands.ccdist_cmd import CCDistanceCommand
+from .commands.bolt_cmd import BoltPatternCommand
+
+PANEL_ID = 'KToolsPanel'
+SKETCH_DROP = 'KToolsSketchDrop'
+COMMANDS = [PulleyCommand(), BeltCommand(), GearCommand(), LightenCommand(), SmartHoleCommand(), StandoffCommand(),
+            CCDistanceCommand(), BoltPatternCommand()]
+SKETCH_TOOLS = ('KToolsCCDistance', 'KToolsBolt')
+
+
+def _panel(create):
+    ui = common.ui()
+    ws = ui.workspaces.itemById('FusionSolidEnvironment')
+    tab = ws.toolbarTabs.itemById('SolidTab')
+    panel = tab.toolbarPanels.itemById(PANEL_ID)
+    if panel is None and create:
+        panel = tab.toolbarPanels.add(PANEL_ID, 'KTools', 'SolidScriptsAddinsPanel', False)
+    return panel
+
+
+def _sketch_drop(create):
+    """KTools dropdown in the sketch Create panel, or None if Fusion names it differently."""
+    try:
+        panel = common.ui().allToolbarPanels.itemById('SketchCreatePanel')
+        drop = panel.controls.itemById(SKETCH_DROP)
+        if drop is None and create:
+            drop = panel.controls.addDropDown('KTools', os.path.join(common.ROOT, 'resources', 'ccdist'), SKETCH_DROP)
+        return drop
+    except Exception:
+        return None
+
+
+def run(context):
+    try:
+        panel = _panel(True)
+        for i, c in enumerate(COMMANDS):
+            if c.ID == SKETCH_TOOLS[0]:
+                panel.controls.addSeparator('KToolsSep')
+            c.register(panel)
+        drop = _sketch_drop(True)
+        if drop:
+            for c in COMMANDS:
+                if c.ID in SKETCH_TOOLS:
+                    drop.controls.addCommand(c.definition())
+    except Exception:
+        adsk.core.Application.get().userInterface.messageBox(common.support.explain('KTools', 'starting', sys.exc_info()[1]))
+
+
+def stop(context):
+    try:
+        for command in COMMANDS:
+            if hasattr(command, 'shutdown'):
+                command.shutdown()
+        drop = _sketch_drop(False)
+        if drop:
+            drop.deleteMe()
+        panel = _panel(False)
+        if panel:
+            for c in COMMANDS:
+                c.unregister(panel)
+            panel.deleteMe()
+        for c in COMMANDS:
+            c.undefine()
+        common.handlers.clear()
+    except Exception:
+        adsk.core.Application.get().userInterface.messageBox(common.support.explain('KTools', 'closing', sys.exc_info()[1]))

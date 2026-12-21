@@ -1,0 +1,296 @@
+{
+  "_help": "Hole sizes in mm. 'print' values allow for printed holes coming out small; 'cnc' values are drilled or routed sizes. Every value is a starting point: print the test card, then edit this file. KTools reads it each time a command opens. countersink = flat-head (ISO 10642 / 82° inch) head diameter and angle. Sizes you change in Smart Hole are saved per user in my_sizes.json (Windows: %APPDATA%\\KTools, Mac: ~/Library/Application Support/KTools) and override this file; updates to KTools never touch them.",
+  "fasteners": {
+    "M2.5": {
+      "clearance": {
+        "print": 2.9,
+        "cnc": 2.75
+      },
+      "tap": {
+        "print": 2.3,
+        "cnc": 2.05
+      },
+      "insert": {
+        "hole": 3.6,
+        "depth": 5.0
+      },
+      "head": {
+        "dia": 4.5,
+        "height": 2.5
+      },
+      "countersink": {
+        "dia": 4.7,
+        "angle": 90
+      }
+    },
+    "M3": {
+      "clearance": {
+        "print": 3.4,
+        "cnc": 3.3
+      },
+      "tap": {
+        "print": 2.8,
+        "cnc": 2.5
+      },
+      "insert": {
+        "hole": 4.0,
+        "depth": 6.7
+      },
+      "head": {
+        "dia": 5.5,
+        "height": 3.0
+      },
+      "countersink": {
+        "dia": 6.72,
+        "angle": 90
+      }
+    },
+    "M4": {
+      "clearance": {
+        "print": 4.5,
+        "cnc": 4.3
+      },
+      "tap": {
+        "print": 3.7,
+        "cnc": 3.3
+      },
+      "insert": {
+        "hole": 5.6,
+        "depth": 9.1
+      },
+      "head": {
+        "dia": 7.0,
+        "height": 4.0
+      },
+      "countersink": {
+        "dia": 8.96,
+        "angle": 90
+      }
+    },
+    "M5": {
+      "clearance": {
+        "print": 5.5,
+        "cnc": 5.3
+      },
+      "tap": {
+        "print": 4.6,
+        "cnc": 4.2
+      },
+      "insert": {
+        "hole": 6.4,
+        "depth": 10.5
+      },
+      "head": {
+        "dia": 8.5,
+        "height": 5.0
+      },
+      "countersink": {
+        "dia": 11.2,
+        "angle": 90
+      }
+    },
+    "#10": {
+      "clearance": {
+        "print": 5.2,
+        "cnc": 5.0
+      },
+      "tap": {
+        "print": 4.3,
+        "cnc": 4.0
+      },
+      "insert": {
+        "hole": 6.4,
+        "depth": 10.5
+      },
+      "head": {
+        "dia": 8.0,
+        "height": 4.8
+      },
+      "countersink": {
+        "dia": 9.78,
+        "angle": 82
+      }
+    }
+  },
+  "fits": {
+    "Clearance": "Bolt passes through freely.",
+    "Tap": "Screw threads straight into the part (tap drill for CNC, thread-forming for prints).",
+    "Heat-set insert": "Blind hole sized for a brass insert. Check your insert brand.",
+    "Counterbore": "Clearance hole with a pocket for a socket head.",
+    "Countersink": "Clearance hole with a cone for a flat-head screw (90° metric, 82° inch).",
+    "Press fit": "Bearing or bushing pressed in. Pick the part under Item."
+  },
+  "head_clearance": {
+    "print": 0.6,
+    "cnc": 0.4
+  },
+  "csk_clearance": {
+    "print": 0.4,
+    "cnc": 0.2
+  },
+  "press": {
+    "_help": "Diameter change for press fits. Prints come out small, so they get a positive allowance.",
+    "print": 0.1,
+    "cnc": -0.02
+  },
+  "bearings": {
+    "608 (8 x 22 x 7)": {
+      "od": 22.0,
+      "width": 7.0
+    },
+    "6801 (12 x 21 x 5)": {
+      "od": 21.0,
+      "width": 5.0
+    },
+    "6802 (15 x 24 x 5)": {
+      "od": 24.0,
+      "width": 5.0
+    },
+    "MR105 (5 x 10 x 4)": {
+      "od": 10.0,
+      "width": 4.0
+    },
+    "8 mm REX flanged (goBILDA 1611-0514)": {
+      "od": 14.0,
+      "width": 5.0,
+      "check": true
+    },
+    "5 mm hex flanged (REV)": {
+      "od": 12.0,
+      "width": 4.0,
+      "check": true
+    }
+  },
+  "patterns": {
+    "_help": "Bolt pattern presets. kind: circle (n holes on dia), square (4 holes, side), rect (w x h), grid (nx x ny at pitch), gobilda (goBILDA structure face: 4 mm holes on an 8 mm grid with 14 mm bearing holes every 24 mm; bores = bearing holes along the length, rows = rows of 4 mm holes across the face). Grid holes closer than 1 mm to a bearing hole are left out. Confirmed by goBILDA: 4 mm holes on an 8 mm grid, 14 mm bearing holes 24 mm apart, Sonic Hub 32 mm OD with M4 on the 16 mm pattern. Entries with check=true have a width or row count that was not confirmed: compare with the goBILDA STEP file before cutting.",
+    "goBILDA Sonic Hub (16 mm pattern)": {
+      "kind": "square",
+      "side": 16,
+      "fastener": "M4",
+      "centre": 14,
+      "check": true
+    },
+    "goBILDA Sonic Hub, shaft clearance only": {
+      "kind": "square",
+      "side": 16,
+      "fastener": "M4",
+      "centre": 9,
+      "check": true
+    },
+    "goBILDA U-Channel face (1120), 2 bearing holes": {
+      "kind": "gobilda",
+      "bores": 2,
+      "rows": 5,
+      "fastener": "M4",
+      "check": true
+    },
+    "goBILDA U-Channel face (1120), 1 bearing hole": {
+      "kind": "gobilda",
+      "bores": 1,
+      "rows": 5,
+      "fastener": "M4",
+      "check": true
+    },
+    "goBILDA Low-Side U-Channel face (1121)": {
+      "kind": "gobilda",
+      "bores": 2,
+      "rows": 5,
+      "fastener": "M4",
+      "check": true
+    },
+    "goBILDA Mini Low-Side U-Channel face (1143)": {
+      "kind": "gobilda",
+      "bores": 2,
+      "rows": 3,
+      "fastener": "M4",
+      "check": true
+    },
+    "goBILDA Square Beam (1106), 3 holes": {
+      "kind": "grid",
+      "nx": 3,
+      "ny": 1,
+      "pitch": 8,
+      "fastener": "M4",
+      "centre": 0
+    },
+    "goBILDA 8 mm grid": {
+      "kind": "grid",
+      "nx": 3,
+      "ny": 3,
+      "pitch": 8,
+      "fastener": "M4",
+      "centre": 0
+    },
+    "goBILDA Yellow Jacket face": {
+      "kind": "circle",
+      "n": 4,
+      "dia": 32,
+      "fastener": "M4",
+      "centre": 22,
+      "angle": 45,
+      "check": true
+    },
+    "REV UltraPlanetary face": {
+      "kind": "circle",
+      "n": 4,
+      "dia": 31,
+      "fastener": "M3",
+      "centre": 22,
+      "angle": 45,
+      "check": true
+    },
+    "REV Core Hex motor": {
+      "kind": "rect",
+      "w": 24,
+      "h": 24,
+      "fastener": "M3",
+      "centre": 12,
+      "check": true
+    },
+    "Standard servo": {
+      "kind": "rect",
+      "w": 49.5,
+      "h": 10.0,
+      "fastener": "M3",
+      "centre": 0,
+      "check": true
+    },
+    "608 bearing seat": {
+      "kind": "circle",
+      "n": 0,
+      "dia": 0,
+      "fastener": "M3",
+      "centre": 22.0
+    },
+    "Custom bolt circle": {
+      "kind": "circle",
+      "n": 6,
+      "dia": 30,
+      "fastener": "M3",
+      "centre": 0
+    }
+  },
+  "standoffs": {
+    "_help": "Standoff command stock. Lengths in mm from gobilda.com (2026-12-20). shape: round (size = outside diameter) or square (size = side). thread_depth: how deep the end threads go. check=true: thread or depth not confirmed, measure a real part.",
+    "1501 Standoff (6 mm, M4)": {
+      "shape": "round",
+      "size": 6,
+      "thread": "M4",
+      "thread_depth": 6,
+      "check": true,
+      "lengths": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 19, 20, 22, 24, 26, 27, 28, 30, 32, 34, 36, 38, 40, 42, 43, 44, 46, 48, 50, 52, 54, 56, 58, 60]
+    },
+    "1106 Square Beam (8 mm)": {
+      "shape": "square",
+      "size": 8,
+      "thread": "M4",
+      "thread_depth": 6,
+      "check": true,
+      "lengths": [16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 120, 136, 152, 168, 184, 232, 264, 280, 328]
+    }
+  },
+  "screws": {
+    "_help": "Socket head screw lengths you can buy (goBILDA 2800 series), in mm.",
+    "M4": [5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 25, 30, 35, 40, 45, 50, 55, 60]
+  }
+}

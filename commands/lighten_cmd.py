@@ -1,0 +1,397 @@
+"""KTools Lighten: click a flat part, pick material, level and style, get filleted pockets."""
+import math
+import os
+from ..core import savings
+import adsk.core
+import adsk.fusion
+from . import common
+from .common import MM, vreal, add_dd, add_len, dd_value
+
+from ..core import lighten  # noqa: E402
+
+OUTPUTS = ['Sketch + through cut', 'Sketch + depth cut', 'Sketch only']
+TUNABLE = (('web', 'Rib width'), ('ring', 'Ring around holes'), ('margin', 'Border width'), ('r', 'Corner radius'))
+
+
+def _native(ent):
+    try:
+        return ent.nativeObject or ent
+    except Exception:
+        return ent
+
+
+def _plate_face(body):
+    """Largest flat face of the body."""
+    best = None
+    for f in body.faces:
+        if f.geometry.surfaceType == adsk.core.SurfaceTypes.PlaneSurfaceType:
+            if best is None or f.area > best.area:
+                best = f
+    return best
+
+
+def _normal(face):
+    ok, n = face.evaluator.getNormalAtPoint(face.pointOnFace)
+    return n
+
+
+def _thickness(body, face):
+    """Distance from the face to the largest flat face that looks back at it."""
+    n = _normal(face)
+    p = face.pointOnFace
+    best, ba = None, 0.0
+    for f in body.faces:
+        if f == face or f.geometry.surfaceType != adsk.core.SurfaceTypes.PlaneSurfaceType:
+            continue
+        m = _normal(f)
+        if m.dotProduct(n) > -0.999:
+            continue
+        q = f.pointOnFace
+        d = abs((q.x - p.x) * n.x + (q.y - p.y) * n.y + (q.z - p.z) * n.z)
+        if d > 1e-6 and f.area > ba:
+            best, ba = d, f.area
+    return best / MM if best else None
+
+
+def _curve_edge(geom, ev, to2d):
+    """A Fusion curve -> one KTools edge in sketch millimetres."""
+    ok, t0, t1 = ev.getParameterExtents()
+    pt = lambda t: to2d(ev.getPointAtParameter(t)[1])
+    cls = geom.objectType
+    if cls == adsk.core.Line3D.classType():
+        return ('L', pt(t0), pt(t1))
+    if cls == adsk.core.Circle3D.classType():
+        return ('C', to2d(geom.center), geom.radius / MM)
+    if cls == adsk.core.Arc3D.classType():
+        return ('A', pt(t0), pt((t0 + t1) / 2.0), pt(t1))
+    ok, pts = ev.getStrokes(t0, t1, 0.002)
+    return ('P', [to2d(p) for p in pts])
+
+
+def _rank_face(face):
+    # Read the BRep directly. Selection changes must not create sketches.
+    n = _normal(face)
+    origin = face.pointOnFace
+    angle = math.atan2(n.y,n.x)
+    c,s = math.cos(angle),math.sin(angle)
+    def project(pt):
+        x,y,z = pt.x-origin.x,pt.y-origin.y,pt.z-origin.z
+        return ((-s*x+c*y)/MM, (-n.z*(c*x+s*y)+math.hypot(n.x,n.y)*z)/MM)
+    outer,inner=[],[]
+    for loop in face.loops:
+        edges=lighten.order_loop([_curve_edge(e.geometry,e.evaluator,project) for e in loop.edges])
+        if loop.isOuter:
+            outer=edges
+        else:
+            inner.append(edges)
+    if not outer:
+        raise ValueError('Select a face with a closed outline.')
+    return lighten.ranked_modes(lighten.Domain(outer,inner))
+
+
+class LightenCommand(common.Command):
+    ID, NAME, ICON = 'KToolsLighten', 'Lighten', 'lighten'
+    TIP = 'Pocket a flat part automatically around its holes, tuned to your material and strength level.'
+
+    DELAY = .30
+
+    def waiting(self, inputs):
+        self.note(inputs, 'Waiting for you to finish editing…')
+
+    def _styles(self, inputs, styles, selected):
+        items = inputs.itemById('mode').listItems
+        items.clear()
+        for style in styles:
+            folder = os.path.join(common.ROOT,'resources','patterns',str(lighten.MODES.index(style) if style in lighten.MODES else 0))
+            items.add(style,style==selected,folder)
+
+    def build(self, command, inputs):
+        self.cfg = lighten.load_config()
+        d = self.cfg['defaults']
+        tip = common.tip
+        sel = inputs.addSelectionInput('part', 'Part', 'Click a flat part, or the face to pocket')
+        sel.addSelectionFilter('SolidBodies')
+        sel.addSelectionFilter('PlanarFaces')
+        sel.setSelectionLimits(1, 1)
+        tip(add_dd(inputs, 'material', 'Material', [m['name'] for m in self.cfg['materials']], d['material']),
+            'Filled in from the body material. Sets minimum rib, ring and border sizes.')
+        tip(add_dd(inputs, 'level', 'Strength', lighten.LEVELS, d['level']),
+            'Higher levels keep more material around holes and between pockets.')
+        inputs.addDropDownCommandInput('mode', 'Style', adsk.core.DropDownStyles.LabeledIconDropDownStyle)
+        self._styles(inputs,lighten.MODES,d['mode'])
+        tip(add_dd(inputs, 'output', 'Result', OUTPUTS, OUTPUTS[2]), 'Sketch only lets you check the pockets before cutting.')
+        add_len(inputs, 'depth', 'Pocket depth', 1.5)
+        keys = inputs.addSelectionInput('keys', 'Key holes', 'Optional: bearing, shaft or main mounting holes')
+        keys.addSelectionFilter('CylindricalFaces')
+        keys.addSelectionFilter('CircularEdges')
+        keys.setSelectionLimits(0, 0)
+        tip(keys, 'Optional. Key holes get a thicker ring and direct ribs to other holes.')
+        g = inputs.addGroupCommandInput('g_tune', 'Fine tune')
+        g.isExpanded = False
+        add_len(g.children, 'span', 'Pattern spacing', 42)
+        g.children.addValueInput('angle', 'Pattern angle', 'deg', adsk.core.ValueInput.createByString('0 deg'))
+        g.children.addIntegerSpinnerCommandInput('seed', 'Variation', 0, 999, 1, 0)
+        for id_, name in TUNABLE:
+            add_len(g.children, id_, name, 3.0)
+        tip(add_len(g.children, 'min_width', 'Extra cutter clearance', 1.5), 'Added to the narrowest pocket width your cutter can reach.')
+        g.children.addIntegerSpinnerCommandInput('min_area', 'Smallest pocket (mm², 0 = auto)', 0, 100000, 1, 0)
+        g.children.addIntegerSpinnerCommandInput('key_extra', 'Key rib width (%)', 100, 300, 5, 135)
+        g.children.addIntegerSpinnerCommandInput('key_ring', 'Key ring width (%)', 100, 300, 5, 150)
+        g.children.addStringValueInput('rho', 'Density (g/cm³)', '2.70')
+        common.add_footer(inputs, 'Choose a flat face. Start with Sketch only to check the pockets before cutting.', 3)
+        self.thickness = None
+        self._defaults(inputs)
+        self.changed(inputs, None)
+
+    def _target(self, inputs):
+        sel = inputs.itemById('part')
+        if sel.selectionCount < 1:
+            return None, None
+        ent = _native(sel.selection(0).entity)
+        face = adsk.fusion.BRepFace.cast(ent)
+        if face:
+            return face.body, face
+        body = adsk.fusion.BRepBody.cast(ent)
+        return body, (_plate_face(body) if body else None)
+
+    def _defaults(self, inputs):
+        P = lighten.make_params(self.cfg, dd_value(inputs.itemById('material')), dd_value(inputs.itemById('level')), self.thickness)
+        tune = inputs.itemById('g_tune').children
+        for id_, _ in TUNABLE:
+            tune.itemById(id_).value = getattr(P, id_) * MM
+
+        pitch = (0.6 if dd_value(inputs.itemById('mode'))=='Voronoi' else 0.32 if dd_value(inputs.itemById('mode'))=='Honeycomb' else 0.5)
+        value = P.span_base * P.cell_scale * pitch if dd_value(inputs.itemById('mode')) in (*lighten.LATTICES,'Voronoi') else P.span
+        tune.itemById('span').value = value * MM
+        tune.itemById('key_extra').value = round(P.key_web*100)
+        tune.itemById('key_ring').value = round(P.key_ring*100)
+
+    def _issue(self, inputs):
+        tune = inputs.itemById('g_tune').children
+        material = dd_value(inputs.itemById('material'))
+        floor = lighten.make_params(self.cfg, material, 'Default', self.thickness)
+        for name, label in TUNABLE:
+            minimum = getattr(floor, name)
+            if tune.itemById(name).value / MM < minimum - 1e-6:
+                return '%s must be at least %.2f mm for this material. Change it under Fine tune.' % (label, minimum)
+        if tune.itemById('min_width').value < 0:
+            return 'Extra cutter clearance cannot be negative.'
+        spacing = tune.itemById('span').value / MM
+        if spacing < max(2 * tune.itemById('r').value / MM, tune.itemById('web').value / MM):
+            return 'Set spacing at least as wide as the larger of the rib and cutter.'
+        if dd_value(inputs.itemById('output')) == OUTPUTS[1]:
+            depth=inputs.itemById('depth').value / MM
+            if depth <= 0 or (self.thickness and depth>=self.thickness):
+                return 'Choose a positive depth below the thickness or select a through cut.'
+        return ''
+
+
+    def changed(self, inputs, ci):
+        if getattr(self,'_sorting',False):
+            return
+        cid = ci.id if ci else ''
+        if cid=='info':
+            return
+        if cid == 'part':
+            body, face = self._target(inputs)
+            self.thickness = None
+            try:
+                choices = _rank_face(face) if face else lighten.MODES
+            except Exception as exc:
+                common.support.record(self.NAME,'Style order','Could not rank this outline. Check the style before cutting.',str(exc))
+                choices = lighten.MODES
+            self._sorting = True
+            try:
+                self._styles(inputs,choices,choices[0])
+            finally:
+                self._sorting = False
+            if body and face:
+                self.thickness = _thickness(body, face)
+                try:
+                    guess = lighten.guess_material(self.cfg, body.material.name)
+                    for it in inputs.itemById('material').listItems:
+                        it.isSelected = it.name == guess
+                except Exception as exc:
+                    common.support.record(self.NAME,'Material','The material was not recognized. Check the material list.',str(exc))
+                t = ('%.2f mm thick' % self.thickness) if self.thickness else 'thickness not detected'
+                if choices == [lighten.GEAR]:
+                    self.note(inputs, 'Gear found: %s. Gears are pocketed with thick spokes between a solid rim and the hub.' % t)
+                else:
+                    self.note(inputs, 'Part found: %s. Settings below are filled in for the material and level.' % t)
+                if self.thickness:
+                    inputs.itemById('depth').value = self.thickness * MM / 2.0
+            elif body:
+                self.note(inputs, 'This part has no flat face to pocket.')
+        if cid in ('part', 'material', 'level'):
+            self._defaults(inputs)
+        mode = dd_value(inputs.itemById('mode'))
+        tune = inputs.itemById('g_tune').children
+        if cid in ('','part','material'):
+            material = dd_value(inputs.itemById('material'))
+            row = next(m for m in self.cfg['materials'] if m['name']==material)
+            tune.itemById('rho').value = str(row.get('density_g_cm3',''))
+        if cid == 'mode':
+            preset = lighten.make_params(self.cfg, dd_value(inputs.itemById('material')), dd_value(inputs.itemById('level')), self.thickness)
+            factor = 0.6 if mode=='Voronoi' else 0.32 if mode=='Honeycomb' else 0.5
+            tune.itemById('span').value = (preset.span_base*preset.cell_scale*factor if mode in (*lighten.LATTICES,'Voronoi') else preset.span)*MM
+        for name in ('span','min_area'):
+            tune.itemById(name).isVisible = True
+        tune.itemById('angle').isVisible = mode in lighten.LATTICES
+        tune.itemById('seed').isVisible = mode == 'Voronoi'
+        for name in ('key_extra','key_ring'):
+            tune.itemById(name).isVisible = inputs.itemById('keys').selectionCount > 0
+        if cid and cid != 'info':
+            hint = {'Honeycomb':'Spacing sets the hexagon side length. Angle rotates the grid.',
+                    'Voronoi':'Spacing sets cell size. Variation 0 selects a layout automatically.',
+                    'Truss':'Long arms receive cross braces between the side rails.',
+                    'Staggered':'Try 40 or 42 mm spacing on an aluminum arm.',
+                    'Bearing anchors':'Large holes receive short supports to nearby walls.'}.get(mode,'Spacing sets grid pitch. Angle rotates the grid.')
+            if cid=='part' and body and face:
+                hint = t+'<br>'+('Truss is hidden for L-arms. ' if 'Truss' not in choices else 'Styles are ordered by shape. ')+hint
+            if cid!='part' or (body and face):
+                self.note(inputs,self._issue(inputs) or hint)
+        inputs.itemById('depth').isVisible = dd_value(inputs.itemById('output')) == OUTPUTS[1]
+
+
+    def valid(self, inputs):
+        return inputs.itemById('part').selectionCount == 1 and not self._issue(inputs)
+
+    def execute(self, inputs, preview):
+        indicator = None
+        if preview:
+            self.note(inputs,'Preparing the pocket preview…')
+            try:
+                indicator = common.ui().progressBar
+                indicator.showBusy('KTools · Preparing the preview', False)
+            except Exception:
+                indicator = None
+        try:
+            self._generate(inputs,preview,indicator)
+        finally:
+            if indicator:
+                try:
+                    indicator.hide()
+                except Exception as exc:
+                    common.support.record(self.NAME,'Preview','Could not hide the progress bar.',str(exc))
+
+    def _generate(self, inputs, preview, indicator):
+        body, face = self._target(inputs)
+        if not body or not face:
+            raise ValueError('Pick a flat part, or the flat face you want pocketed.')
+        comp = body.parentComponent
+        # Never cut all profiles from a sketch that also projects the source face.
+        sk = comp.sketches.addWithoutEdges(face)
+        sk.name = 'KTools Lighten'
+        to2d = lambda p: (lambda q: (q.x / MM, q.y / MM))(sk.modelToSketchSpace(p))
+
+        outer, inner = None, []
+        for lp in face.loops:
+            edges = [_curve_edge(e.geometry, e.evaluator, to2d) for e in lp.edges]
+            if lp.isOuter:
+                outer = edges
+            else:
+                inner.append(edges)
+        if not outer:
+            raise ValueError('Could not read the outline of this face.')
+
+        key_pts = []
+        ks = inputs.itemById('keys')
+        for i in range(ks.selectionCount):
+            ent = _native(ks.selection(i).entity)
+            g = ent.geometry
+            c = getattr(g, 'center', None) or getattr(g, 'origin', None)
+            if c:
+                key_pts.append(to2d(c))
+        mode = dd_value(inputs.itemById('mode'))
+        if len(key_pts) != ks.selectionCount:
+            raise ValueError('A key hole could not be read. Select its circular edge on this part instead.')
+        if not self.valid(inputs):
+            raise ValueError(self._issue(inputs) or 'Select a flat part.')
+        P = lighten.make_params(self.cfg, dd_value(inputs.itemById('material')), dd_value(inputs.itemById('level')),
+                                self.thickness, int(inputs.itemById('g_tune').children.itemById('seed').value) if mode == 'Voronoi' else 0)
+        tune = inputs.itemById('g_tune').children
+        for id_, _ in TUNABLE:
+            setattr(P, id_, tune.itemById(id_).value / MM)
+        spacing = tune.itemById('span').value / MM
+        if mode in (*lighten.LATTICES,'Voronoi'):
+            factor = 0.6 if mode=='Voronoi' else 0.32 if mode=='Honeycomb' else 0.5
+            P.cell_scale = spacing / (P.span_base*factor)
+        else:
+            P.span = spacing
+        P.min_width = tune.itemById('min_width').value / MM
+        P.key_web = tune.itemById('key_extra').value / 100
+        P.key_ring = tune.itemById('key_ring').value / 100
+        P.min_pocket = tune.itemById('min_area').value or None
+        P.angle = math.degrees(tune.itemById('angle').value) if mode in lighten.LATTICES else 0
+
+        bar = None
+        if not preview:
+            bar = common.ui().createProgressDialog()
+            bar.isCancelButtonShown = False
+            bar.show('KTools Lighten', 'Working...', 0, 10, 0)
+
+        def say(msg):
+            if indicator:
+                try:
+                    indicator.message = 'KTools · ' + msg
+                except Exception:
+                    pass
+            if preview:
+                self.note(inputs,msg+'…')
+            if bar:
+                bar.message = msg
+                adsk.doEvents()
+        try:
+            res = lighten.run(outer, inner, P, mode, key_pts, say)
+        finally:
+            if bar:
+                bar.hide()
+
+        if not res['pockets']:
+            common.support.record(self.NAME, mode, 'No usable pockets found. Try Voronoi on Default.', str(res['stats']))
+            raise ValueError('No usable pockets were found. Try Voronoi with Default settings or increase the pattern spacing.')
+        if res['stats']['key_holes'] < len({tuple(round(v,3) for v in p) for p in key_pts}):
+            raise ValueError('A key hole is outside this face. Choose circular hole edges on the same part.')
+        if res['warnings']:
+            common.support.record(self.NAME, mode, ' '.join(res['warnings']), str(res['stats']))
+        say('Drawing pocket outlines')
+        common.draw_loops(sk, res['pockets'])
+        st = res['stats']
+        out = dd_value(inputs.itemById('output'))
+        depth = inputs.itemById('depth').value/MM if out==OUTPUTS[1] else None
+        rho = savings.density(tune.itemById('rho').value)
+        text = savings.summary(st,self.thickness,depth,rho,out==OUTPUTS[2])
+        if 'round' in st:
+            rd = st['round']
+            text += '<br>%s: %.1f mm solid rim under the %s, hub %.1f mm round the bore.' % (
+                'Gear (%d teeth)' % rd['teeth'] if rd['teeth'] else 'Round part', rd['rim'],
+                'teeth' if rd['teeth'] else 'edge', rd['hub'])
+        if 'alternate' in st:
+            text += '<br>Adjusted the pattern to fit the outline.'
+        if res['warnings']:
+            text += '<br><b>Note:</b> ' + ' '.join(res['warnings'])
+        if preview and out != OUTPUTS[2]:
+            text += '<br>Preview shows outlines; OK cuts them.'
+        self.note(inputs, text)
+        if out == OUTPUTS[1] and self.thickness and inputs.itemById('depth').value / MM >= self.thickness:
+            raise ValueError('Depth reaches the far face. Choose a through cut or enter a smaller depth.')
+        if out != OUTPUTS[2] and st['pockets'] and not preview:   # previews stay a sketch: cuts are slow
+            if sk.profiles.count != st['pockets'] or any(
+                    sk.profiles.item(i).profileLoops.count != 1 for i in range(sk.profiles.count)):
+                raise ValueError('Fusion profiles differ from the traced pockets. Use Sketch only to inspect the loops.')
+            ext = comp.features.extrudeFeatures
+            ci = ext.createInput(common.all_profiles(sk), adsk.fusion.FeatureOperations.CutFeatureOperation)
+            n_sk = sk.xDirection.crossProduct(sk.yDirection)
+            into = adsk.fusion.ExtentDirections.NegativeExtentDirection if n_sk.dotProduct(_normal(face)) > 0 \
+                else adsk.fusion.ExtentDirections.PositiveExtentDirection
+            if out == OUTPUTS[0]:
+                ci.setOneSideExtent(adsk.fusion.ThroughAllExtentDefinition.create(), into)
+            else:
+                depth = adsk.fusion.DistanceExtentDefinition.create(adsk.core.ValueInput.createByReal(inputs.itemById('depth').value))
+                ci.setOneSideExtent(depth, into)
+            ci.participantBodies = [body]
+            ext.add(ci)
+        if res['warnings'] and not preview:
+            common.ui().messageBox(text.replace('<br>', '\n').replace('<b>', '').replace('</b>', ''), 'KTools Lighten')
+
+

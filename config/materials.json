@@ -1,0 +1,139 @@
+{
+  "_help": "Dimensions in mm at reference thickness. Default sets the minimum dimensions for retained material. Span controls rib spacing and cell adjusts grid pitch.",
+  "materials": [
+    {
+      "name": "Aluminum",
+      "match": [
+        "alumin",
+        "6061",
+        "5052",
+        "7075"
+      ],
+      "process": "CNC",
+      "thicknesses": [
+        3.175,
+        2.6
+      ],
+      "web": 3.75,
+      "ring": 4,
+      "margin": 4.5,
+      "corner": 1.8,
+      "span": 42,
+      "density_g_cm3": 2.7
+    },
+    {
+      "name": "Delrin",
+      "match": [
+        "delrin",
+        "acetal",
+        "pom"
+      ],
+      "process": "CNC",
+      "thicknesses": [
+        3.175,
+        2.6
+      ],
+      "web": 4.0,
+      "ring": 4.0,
+      "margin": 4.5,
+      "corner": 1.8,
+      "span": 38,
+      "density_g_cm3": 1.41
+    },
+    {
+      "name": "Eucaboard",
+      "match": [
+        "euca",
+        "hardboard",
+        "mdf",
+        "wood"
+      ],
+      "process": "CNC",
+      "thicknesses": [
+        3.175,
+        2.6
+      ],
+      "web": 6.0,
+      "ring": 6.0,
+      "margin": 7.0,
+      "corner": 2.0,
+      "span": 40,
+      "density_g_cm3": 0.85
+    },
+    {
+      "name": "PLA (3D print)",
+      "match": [
+        "pla"
+      ],
+      "process": "Print",
+      "thicknesses": [
+        3.175
+      ],
+      "web": 3.75,
+      "ring": 4,
+      "margin": 4.5,
+      "corner": 1.2,
+      "span": 34,
+      "density_g_cm3": 1.24
+    },
+    {
+      "name": "PETG (3D print)",
+      "match": [
+        "petg",
+        "pet"
+      ],
+      "process": "Print",
+      "thicknesses": [
+        3.175
+      ],
+      "web": 3.75,
+      "ring": 4,
+      "margin": 4.5,
+      "corner": 1.2,
+      "span": 34,
+      "density_g_cm3": 1.27
+    }
+  ],
+  "ref_thickness": 3.175,
+  "levels": {
+    "Default": {
+      "web": 1.0,
+      "ring": 1.0,
+      "margin": 1.0,
+      "span": 1.0,
+      "corner": 1.0,
+      "density": 1,
+      "volume": 0.42,
+      "cell": 1.0
+    },
+    "Reinforced": {
+      "web": 1.15,
+      "ring": 1.12,
+      "margin": 1.1,
+      "span": 0.9,
+      "corner": 1,
+      "density": 1,
+      "volume": 0.48,
+      "cell": 0.94
+    },
+    "Competition": {
+      "web": 1.3,
+      "ring": 1.25,
+      "margin": 1.2,
+      "span": 0.75,
+      "corner": 1.0,
+      "density": 2,
+      "volume": 0.55,
+      "cell": 0.85
+    }
+  },
+  "key_hole": {
+    "ring": 1.5,
+    "web": 1.35
+  },
+  "defaults": {
+    "material": "Aluminum",
+    "level": "Default",
+    "mode": "Voronoi"
+  }
+}

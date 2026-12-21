@@ -1,0 +1,453 @@
+"""Helpers shared by the KTools commands. Fusion works in centimetres; the KTools core works in millimetres."""
+import math
+import os
+import time
+from . import support
+import sys
+import adsk.core
+import adsk.fusion
+
+MM = 0.1                      # mm -> cm
+handlers = []                 # keeps event handlers alive
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STALE = 'Settings changed. Press Update preview to see them.'
+
+
+def app():
+    return adsk.core.Application.get()
+
+
+def ui():
+    return app().userInterface
+
+
+def design():
+    return adsk.fusion.Design.cast(app().activeProduct)
+
+
+def fail(title='KTools'):
+    ui().messageBox(support.explain(title, 'opening', sys.exc_info()[1]), 'KTools')
+
+
+def p3(pt):
+    return adsk.core.Point3D.create(pt[0] * MM, pt[1] * MM, 0)
+
+
+def vreal(mm):
+    return adsk.core.ValueInput.createByReal(mm * MM)
+
+
+def find_input(inputs, name):
+    """Look in top-level inputs and in the one-level option groups used here."""
+    inp = inputs.itemById(name)
+    if inp is None:
+        for k in range(inputs.count):
+            group = adsk.core.GroupCommandInput.cast(inputs.item(k))
+            if group:
+                inp = group.children.itemById(name)
+                if inp is not None:
+                    break
+    return inp
+
+
+def dd_value(inp):
+    return inp.selectedItem.name if inp.selectedItem else None
+
+
+def add_dd(inputs, id_, name, items, selected):
+    d = inputs.addDropDownCommandInput(id_, name, adsk.core.DropDownStyles.TextListDropDownStyle)
+    for it in items:
+        d.listItems.add(it, it == selected, '')
+    return d
+
+
+def add_len(inputs, id_, name, mm):
+    return inputs.addValueInput(id_, name, 'mm', adsk.core.ValueInput.createByReal(mm * MM))
+
+
+def _near(sp, pt):
+    g = sp.geometry
+    return math.hypot(g.x - pt[0] * MM, g.y - pt[1] * MM)
+
+
+def draw_loop(sketch, segs):
+    """Draw one closed chain of KTools segs into a sketch. Neighbouring curves share their end points."""
+    curves = sketch.sketchCurves
+    first = cur = None
+    n = len(segs)
+    for idx, s in enumerate(segs):
+        k = s[0]
+        if k == 'C':
+            curves.sketchCircles.addByCenterRadius(p3(s[1]), s[2] * MM)
+            continue
+        if k == 'S':
+            pts = adsk.core.ObjectCollection.create()
+            for q in s[1]:
+                pts.add(p3(q))
+            sp = curves.sketchFittedSplines.add(pts)
+            if len(s) > 2 and s[2]:
+                sp.isClosed = True
+                continue
+            a, b = sp.startSketchPoint, sp.endSketchPoint
+            start_pt, end_pt = s[1][0], s[1][-1]
+            if _near(a, start_pt) > _near(b, start_pt):
+                a, b = b, a
+            if cur is not None and a != cur:
+                if cur.merge(a) is False:
+                    raise ValueError('Could not join a spline to the preceding curve.')
+            if idx == n - 1 and first is not None and b != first:
+                if first.merge(b) is False:
+                    raise ValueError('Could not close a spline loop.')
+            if first is None:
+                first = a
+            cur = b
+            continue
+        start_pt, end_pt = s[1], s[-1]
+        start = cur if cur is not None else p3(start_pt)
+        end = first if (idx == n - 1 and first is not None) else p3(end_pt)
+        try:
+            if k == 'L':
+                ent = curves.sketchLines.addByTwoPoints(start, end)
+            else:
+                ent = curves.sketchArcs.addByThreePoints(start, p3(s[2]), end)
+        except Exception:
+            if k == 'L':
+                ent = curves.sketchLines.addByTwoPoints(p3(start_pt), p3(end_pt))
+            else:
+                ent = curves.sketchArcs.addByThreePoints(p3(start_pt), p3(s[2]), p3(end_pt))
+        a, b = ent.startSketchPoint, ent.endSketchPoint
+        if _near(a, start_pt) > _near(b, start_pt):
+            a, b = b, a
+        if first is None:
+            first = a
+        cur = b
+
+
+def draw_loops(sketch, loops):
+    sketch.isComputeDeferred = True
+    try:
+        for segs in loops:
+            draw_loop(sketch, segs)
+    finally:
+        sketch.isComputeDeferred = False
+
+
+def all_profiles(sketch):
+    coll = adsk.core.ObjectCollection.create()
+    for i in range(sketch.profiles.count):
+        coll.add(sketch.profiles.item(i))
+    return coll
+
+
+def add_footer(inputs, text='', rows=3):
+    """Auto preview (off), the Update preview button and the info line, at the bottom of every dialog."""
+    add_bool(inputs, 'preview', 'Auto preview', False)
+    inputs.addBoolValueInput('update', 'Update preview', False, '', False)
+    inputs.addTextBoxCommandInput('info', '', text, rows, True)
+
+
+def info_text(inputs):
+    box = inputs.itemById('info')
+    if not box:
+        return ''
+    return getattr(box, 'formattedText', None) or getattr(box, 'text', '') or ''
+
+
+def tip(inp, text):
+    """Hover help on an input. Fusion shows tooltipDescription under the name."""
+    try:
+        inp.tooltip = inp.name
+        inp.tooltipDescription = text
+    except Exception:
+        pass
+    return inp
+
+
+def group(inputs, id_, name, expanded=True):
+    g = inputs.addGroupCommandInput(id_, name)
+    try:
+        g.isExpanded = expanded
+    except Exception:
+        pass
+    return g.children
+
+
+def add_spin(inputs, id_, name, lo, hi, step, value):
+    return inputs.addIntegerSpinnerCommandInput(id_, name, lo, hi, step, value)
+
+
+def add_angle(inputs, id_, name, deg):
+    return inputs.addValueInput(id_, name, 'deg', adsk.core.ValueInput.createByString('%g deg' % deg))
+
+
+def add_bool(inputs, id_, name, value):
+    return inputs.addBoolValueInput(id_, name, True, '', value)
+
+
+def dd_select(inp, name):
+    for it in inp.listItems:
+        it.isSelected = it.name == name
+
+
+def collection(items):
+    c = adsk.core.ObjectCollection.create()
+    for it in items:
+        c.add(it)
+    return c
+
+
+def offset_plane(comp, z):
+    """Hidden construction plane parallel to XY at height z mm."""
+    if not z:
+        return comp.xYConstructionPlane
+    pi = comp.constructionPlanes.createInput()
+    pi.setByOffset(comp.xYConstructionPlane, vreal(z))
+    plane = comp.constructionPlanes.add(pi)
+    plane.isLightBulbOn = False
+    return plane
+
+
+def cut_loops(comp, body, loops, z=None, depth=None, label='Cut', taper=None):
+    """Cut closed loops drawn on an XY-parallel plane at height z (mm).
+    depth None cuts through everything in both directions, else depth mm in +Z with an optional taper."""
+    s = comp.sketches.add(offset_plane(comp, z))
+    s.name = label
+    draw_loops(s, loops)
+    if s.profiles.count != len(loops):
+        raise ValueError('The ' + label.lower() + ' sketch did not close. Check the dimensions.')
+    ext = comp.features.extrudeFeatures
+    ci = ext.createInput(all_profiles(s), adsk.fusion.FeatureOperations.CutFeatureOperation)
+    if depth is None:
+        ci.setTwoSidesExtent(adsk.fusion.ThroughAllExtentDefinition.create(),
+                             adsk.fusion.ThroughAllExtentDefinition.create())
+    else:
+        extent = adsk.fusion.DistanceExtentDefinition.create(vreal(depth))
+        angle = adsk.core.ValueInput.createByString('%g deg' % (taper or 0))
+        ci.setOneSideExtent(extent, adsk.fusion.ExtentDirections.PositiveExtentDirection, angle)
+    ci.participantBodies = [body]
+    return ext.add(ci)
+
+
+def bore_loop(bore_type, size):
+    """Round or hex (size across flats) bore as one closed loop of segs."""
+    if bore_type == 'Hex':
+        R = size / math.sqrt(3.0)
+        hx = [(R * math.cos(math.radians(60 * k)), R * math.sin(math.radians(60 * k))) for k in range(6)]
+        return [('L', hx[k], hx[(k + 1) % 6]) for k in range(6)]
+    return [('C', (0, 0), size / 2.0)]
+
+
+def sketch_of(entity):
+    """Parent sketch of a selected sketch entity, or None."""
+    try:
+        return entity.parentSketch
+    except Exception:
+        return None
+
+
+def new_component(name):
+    root = design().rootComponent
+    occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+    occ.component.name = name
+    return occ
+
+
+class _Created(adsk.core.CommandCreatedEventHandler):
+    def __init__(self, cmd):
+        super().__init__()
+        self.cmd = cmd
+
+    def notify(self, args):
+        try:
+            command = args.command
+            if self.cmd.DIALOG:
+                try:
+                    command.setDialogInitialSize(*self.cmd.DIALOG)
+                except Exception as err:
+                    support.record(self.cmd.NAME, 'Layout', 'Using the standard Fusion dialog size.', str(err))
+            self.cmd.shutdown()
+            try:
+                from .live import PreviewQueue
+                self.cmd.queue = PreviewQueue(command, self.cmd.NAME, self.cmd.DELAY)
+            except Exception as err:
+                support.record(self.cmd.NAME, 'Preview', 'Using immediate previews instead of the timer.', str(err))
+            self.cmd.build(command, command.commandInputs)
+            from . import help_text
+            help_text.apply(self.cmd.ID, command.commandInputs)
+            for evt, cls in ((command.execute, _Execute), (command.executePreview, _Preview),
+                             (command.inputChanged, _Changed), (command.validateInputs, _Validate)):
+                h = cls(self.cmd)
+                evt.add(h)
+                handlers.append(h)
+        except Exception:
+            fail(self.cmd.NAME)
+
+
+class _Execute(adsk.core.CommandEventHandler):
+    def __init__(self, cmd):
+        super().__init__()
+        self.cmd = cmd
+
+    def notify(self, args):
+        try:
+            self.cmd.execute(args.command.commandInputs, False)
+        except Exception as e:
+            args.executeFailed = True
+            args.executeFailedMessage = support.explain(self.cmd.NAME, 'creating the part', e)
+
+
+class _Preview(adsk.core.CommandEventHandler):
+    def __init__(self, cmd):
+        super().__init__()
+        self.cmd = cmd
+
+    def notify(self, args):
+        inputs = args.command.commandInputs
+        try:
+            args.isValidResult = False      # never keep a preview: OK always runs the full build
+            asked, self.cmd.requested = self.cmd.requested, False
+            q = self.cmd.queue
+            auto = self.cmd.wants_preview(inputs) and not (q and q.pending)
+            if (asked or auto) and self.cmd.valid(inputs):
+                start = time.perf_counter()
+                self.cmd.execute(inputs, True)
+                text = info_text(inputs)
+                self.cmd.note(inputs, (text + '<br>' if text else '') + 'Preview %.1f s' % (time.perf_counter() - start))
+        except Exception as e:
+            self.cmd.note(inputs, support.inline(self.cmd.NAME,'previewing',e))
+
+
+class _Changed(adsk.core.InputChangedEventHandler):
+    def __init__(self, cmd):
+        super().__init__()
+        self.cmd = cmd
+
+    def notify(self, args):
+        try:
+            inputs = adsk.core.Command.cast(args.firingEvent.sender).commandInputs
+            inp = args.input
+            before = info_text(inputs)
+            self.cmd.changed(inputs, inp)
+            self.cmd.requested = bool(inp is not None and inp.id == 'update')
+            self.cmd.after_change(inputs, inp)
+            auto = inputs.itemById('preview')
+            if inp is not None and inp.id not in ('update', 'info') and not (auto and auto.value):
+                now = info_text(inputs)       # keep a message changed() just wrote, and add the prompt
+                self.cmd.note(inputs, STALE if now == before or not now else now + '<br>' + STALE)
+        except Exception as exc:
+            msg = support.inline(self.cmd.NAME,'updating settings',exc)
+            if 'inputs' in locals():
+                self.cmd.note(inputs,msg)
+
+
+class _Validate(adsk.core.ValidateInputsEventHandler):
+    def __init__(self, cmd):
+        super().__init__()
+        self.cmd = cmd
+
+    def notify(self, args):
+        try:
+            args.areInputsValid = bool(self.cmd.valid(args.inputs))
+        except Exception as exc:
+            args.areInputsValid = False
+            self.cmd.note(args.inputs, support.inline(self.cmd.NAME,'checking the settings',exc))
+
+
+class Command(object):
+    """Base class: subclasses set ID, NAME, TIP and implement build() and execute()."""
+    ID = NAME = TIP = ''
+    ICON = ''
+    TIP_IMAGE = ''
+    PROMOTED = True
+    DIALOG = None             # (width, height) or None to let Fusion size the dialog
+    DELAY = .35               # seconds to wait after typing before the preview runs
+    queue = None
+    requested = False         # the Update preview button was just pressed
+    TYPED = ('ValueCommandInput', 'IntegerSpinnerCommandInput', 'FloatSpinnerCommandInput', 'StringValueCommandInput',
+             'IntegerSliderCommandInput', 'FloatSliderCommandInput')   # exact names: BoolValueCommandInput is a click
+
+    def shutdown(self):
+        if self.queue:
+            self.queue.close()
+            self.queue = None
+
+    def after_change(self, inputs, inp):
+        """Typed numbers wait for a pause; picks, lists and checkboxes preview at once."""
+        q = self.queue
+        if not q or inp is None or inp.id == 'info':
+            return
+        try:
+            typed = inp.objectType.split('::')[-1] in self.TYPED
+        except Exception:
+            typed = False
+        if typed and self.wants_preview(inputs):
+            q.schedule()
+            self.waiting(inputs)
+        else:
+            q.cancel()
+
+    def waiting(self, inputs):
+        pass
+
+    def build(self, command, inputs):
+        pass
+
+    def execute(self, inputs, preview):
+        pass
+
+    def changed(self, inputs, changed_input):
+        pass
+
+    def valid(self, inputs):
+        return True
+
+    def wants_preview(self, inputs):
+        """Auto preview is ticked and the settings are usable. The Update preview button ignores this."""
+        p = inputs.itemById('preview')
+        return bool(p and p.value and self.valid(inputs))
+
+    def note(self, inputs, text):
+        box = inputs.itemById('info')
+        if box:
+            box.text = text
+
+    def definition(self):
+        defs = ui().commandDefinitions
+        d = defs.itemById(self.ID)
+        if d:
+            return d
+        icon = os.path.join(ROOT, 'resources', self.ICON)
+        d = defs.addButtonDefinition(self.ID, self.NAME, self.TIP, icon if os.path.isdir(icon) else '')
+        try:
+            if self.TIP_IMAGE:
+                d.toolClipFilename = os.path.join(ROOT, 'resources', self.ICON, self.TIP_IMAGE)
+        except Exception:
+            pass
+        h = _Created(self)
+        d.commandCreated.add(h)
+        handlers.append(h)
+        return d
+
+    def register(self, panel, promoted=None):
+        defs = ui().commandDefinitions
+        old = defs.itemById(self.ID)
+        if old and not getattr(self, '_defined', False):
+            old.deleteMe()
+        self._defined = True
+        ctl = panel.controls.addCommand(self.definition())
+        try:
+            ctl.isPromoted = self.PROMOTED if promoted is None else promoted
+        except Exception:
+            pass
+        return ctl
+
+    def unregister(self, panel):
+        ctl = panel.controls.itemById(self.ID) if panel else None
+        if ctl:
+            ctl.deleteMe()
+
+    def undefine(self):
+        d = ui().commandDefinitions.itemById(self.ID)
+        if d:
+            d.deleteMe()
+        self._defined = False

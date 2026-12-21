@@ -1,0 +1,66 @@
+KTools 1.3.0    /    Kalipso 23346
+Fusion add-in for Windows and macOS
+
+1   Review
+Open KTools-Review-1.3.0.html in a browser. Tabs: Tools, Screens, Icons.
+
+2   Install or update
+Stop the running KTools in Scripts and Add-Ins. Keep a copy of any edited
+config/materials.json. Replace the KTools folder at its registered
+location (or add this one and remove the old entry), then Run. Do not run
+two copies: they share an ID. Look for the KTools panel on the Solid tab
+and Create > KTools on the Sketch tab.
+
+3   First checks in Fusion (use a copy of a design)
+- Herringbone Gear: module 1, 24 teeth, 12 mm, 30 degrees, hex 8 mm.
+  Look for one body with a V on every tooth. Turn on Add mating gear (48)
+  and check the two gears mesh in a section view at the middle plane.
+  If the log mentions "Twist sweep", the loft fallback was used: send
+  that log entry.
+- Smart Hole: sketch on a printed part face, add three points, M3
+  heat-set insert. Check depth and that the holes go into the part.
+  Repeat with Counterbore on a thick part, and Press fit 608.
+- Bolt Pattern: one point on a plate, goBILDA Sonic Hub preset. Check
+  four holes on a 16 mm square with a 14 mm centre hole, and that a real
+  Sonic Hub lines up. Then try the U-Channel face preset and lay a real
+  channel on the print or a 1:1 drawing: row count is not confirmed.
+- Centre Distance: point in a sketch, HTD 5 mm, 16 and 36 teeth, 104 T
+  belt. Look for 194.35 mm, two pitch circles and a label. Pick the line
+  again, change to 120 T, OK, and check it updates. Then open Belt, pick
+  that line under Place on, and confirm the belt lands on it.
+- Pulley, Belt, Lighten: open each and confirm there is no logo and the
+  groups match the Screens tab. Run one of each as in 1.0.1.
+- Stop and restart KTools. Confirm one Solid panel and one sketch menu.
+
+4   If something looks wrong
+Note the command, the inputs and the help code, and send a screenshot of
+the dialog. Logs: %USERPROFILE%\KTools\KTools.log or ~/KTools/KTools.log.
+
+5   What was checked here
+106 Python checks pass, including gear outlines (closed from root to tip
+for 8 to 90 teeth), a pixel test that a gear pair never overlaps through
+a full tooth of rotation, centre distances that agree with the belt
+solver, and all hole fits and bolt presets. Simulated dialogs open and
+update for all eight commands. Real Fusion features (sweep with twist,
+mirror, hole features, sketch text) have not run. Hole sizes and bolt
+presets marked "check" are starting values: print a test card first.
+
+New in 1.3.0 - quick checks
+- Any tool: change a few numbers. Nothing should rebuild; the bottom line says
+  "Settings changed. Press Update preview". Press Update preview: one preview
+  appears and the line ends with "Preview x.x s". Send that time if it is slow.
+- Tick Auto preview: the tool rebuilds after you stop typing, as in 1.2.0.
+- Herringbone Gear: the preview has straight teeth. OK must give the full V teeth.
+- Belt with Model the teeth on: preview is a plain band, OK must give teeth.
+- Lighten, Result = Sketch + through cut: preview shows outlines only, OK cuts.
+- Smart Hole: change a size, press Update preview, then OK. The size must still
+  be saved (1.2.0 lost it when a preview was shown first).
+- Standoff: pick two hole edges on one plate facing another plate. Check the
+  standoff length and screws, and that a shim appears when the gap is between
+  stock lengths.
+
+New in 1.2.0 - quick checks
+- Smart Hole: pick a point, Fit = Heat-set insert, change Hole to 5.5 mm, OK. Run Smart Hole again: it should open at 5.5.
+  "Use KTools sizes" puts it back. Your sizes are in %APPDATA%\KTools\my_sizes.json (Mac: ~/Library/Application Support/KTools).
+- Smart Hole: Fit = Countersink, M4, on a 3.175 mm plate. A flat-head M4 should sit flush.
+- Any tool: type a number quickly. The preview should redraw once after you stop, not on every key.
