@@ -28,7 +28,7 @@ def main():
         common._Created(cmd).notify(NS(command=command))   # the shared code makes the preview timer
         assert isinstance(cmd.queue,PreviewQueue)
         assert not inputs['preview'].value and not cmd.wants_preview(inputs)
-        for i in range(7):
+        for i in range(6):
             assert (Path(common.ROOT)/'resources'/'patterns'/str(i)/'16x16.png').exists()
         inputs['part'].selectionCount=1
         tune=inputs['g_tune'].children

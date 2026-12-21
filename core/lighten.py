@@ -8,8 +8,7 @@ from .field import KeepField, seg, arc, disc
 from .domain import Domain, order_loop
 from . import patterns, delaunay_styles, adaptive, radial
 
-LATTICES = ('Honeycomb', 'Square Grid', 'Diamond Grid')
-MODES = ['Truss', 'Bearing anchors', 'Staggered', 'Voronoi', *LATTICES]
+MODES = ['Truss', 'Bearing anchors', 'Staggered', 'Voronoi', 'Honeycomb']
 LEVELS = ['Default', 'Reinforced', 'Competition']
 GEAR = 'Gear spokes'          # the only style for toothed parts (gears, sprockets, pulleys)
 
@@ -22,9 +21,9 @@ def ranked_modes(dom):
     if radial.is_gear(dom):
         return [GEAR]
     # Hand-ranked from the review parts, with the same order at every level.
-    order = {'elbow': (3,4,1,2,6,5), 'strip': (1,3,6,5,4,2,0),
-             'arm': (2,3,0,1,4,6,5), 'motor': (3,1,2,0,4,6,5),
-             'round': (1,3,0,4,2,6,5), 'plate': (1,2,3,0,4,6,5)}
+    order = {'elbow': (3,4,1,2), 'strip': (1,3,4,2,0),
+             'arm': (2,3,0,1,4), 'motor': (3,1,2,0,4),
+             'round': (1,3,0,4,2), 'plate': (1,2,3,0,4)}
     return [MODES[i] for i in order[adaptive.shape(dom)]]
 
 
@@ -152,7 +151,7 @@ def _generate(outer_edges, inner_loops, params, mode='Truss', key_points=(), pro
     kf.add(base)
     say('Generating the %s pattern' % mode.lower())
     if dom.ring is not None and dom.ring.lobes:
-        mode = GEAR                         # gears always get thick straight spokes
+        mode = GEAR                         # gears always get four wide beams
     if mode not in MODES and mode != GEAR:
         raise LightenError('Choose a supported style from the Lighten list.')
     if mode=='Truss' and adaptive.shape(dom)=='elbow':
@@ -166,8 +165,8 @@ def _generate(outer_edges, inner_loops, params, mode='Truss', key_points=(), pro
         elif mode == 'Voronoi':
             webs = patterns.voronoi(dom, P)
         else:
-            webs = patterns.lattice(dom, P, mode)
-        if mode not in LATTICES:
+            webs = patterns.honeycomb(dom, P)
+        if mode != 'Honeycomb':
             webs = adaptive.prune(dom,P,webs,mode)
     if R is None:
         webs.extend(adaptive.corner_ties(dom,P))
@@ -200,7 +199,7 @@ def run(outer_edges, inner_loops, params, mode='Truss', key_points=(), progress=
         return (bool(st['pockets']), -st['skipped'], st['removed_area'])
     # Fit a honeycomb around slots by choosing the best of three origins.
     fit = mode == 'Honeycomb' and result['domain'].cutouts and not params.angle
-    if (mode in LATTICES or mode=='Voronoi') and not params.seed and (fit or result['stats']['skipped']):
+    if mode in ('Honeycomb','Voronoi') and not params.seed and (fit or result['stats']['skipped']):
         for i in (1,2,3):
             trial=copy(params)
             if mode=='Voronoi':

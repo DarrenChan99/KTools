@@ -2,8 +2,8 @@
 
 A toothed outline is useless as a border for pockets: an inset that follows every tooth leaves
 a scalloped, weak rim. Instead, measure the part around its centre and pocket the clean band
-between a solid rim under the tooth roots and a hub around the bore, split by evenly spaced
-spokes. Everything here is in millimetres.
+between a solid rim under the tooth roots and a hub around the bore, split by four wide
+beams. Everything here is in millimetres.
 """
 import math
 from .geom import TAU, dist, poly_area, seg_point_dist
@@ -69,8 +69,8 @@ def is_gear(dom):
 
 
 class Ring(object):
-    """The pocketable band: centre, rim and hub radii, and where the spokes go."""
-    __slots__ = ('x', 'y', 'r_root', 'r_tip', 'r_in', 'r_hub', 'hub_holes', 'outer_holes', 'phase', 'sym', 'lobes')
+    """The pocketable band: centre, rim and hub radii, and the direction and half width of the four beams."""
+    __slots__ = ('x', 'y', 'r_root', 'r_tip', 'r_in', 'r_hub', 'beam', 'phase', 'lobes')
 
 
 def ring(dom, P):
@@ -98,42 +98,23 @@ def ring(dom, P):
             hub = max(hub, d + h.r + P.ring * (P.key_ring if h.key else 1.0))
     if not hub:
         hub = max(2 * P.ring, 0.18 * R.r_in)        # no bore: a solid boss
-    R.hub_holes, R.outer_holes = list(centre), []
+    # Four wide beams, the same on every gear. Wider on bigger gears and at higher Strength.
+    R.beam = P.web + 0.075 * R.r_in
+    R.phase = 0.0
+    pad = lambda i: dom.holes[i].r + P.ring * (P.key_ring if dom.holes[i].key else 1.0)
     rest = sorted((i for i in range(len(dom.holes)) if i not in centre),
                   key=lambda i: math.hypot(dom.holes[i].x - x, dom.holes[i].y - y))
+    # Four evenly spaced mounting holes: turn the beams onto them and cover them, so nothing bulges into a pocket.
+    if len(rest) == 4:
+        angs = sorted(math.atan2(dom.holes[i].y - y, dom.holes[i].x - x) % TAU for i in rest)
+        if all(abs((angs[(j + 1) % 4] - angs[j]) % TAU - TAU / 4) < 0.05 for j in range(4)):
+            R.phase = angs[0]
+            R.beam = max(R.beam, max(pad(i) for i in rest))
+            rest = []
+    # Any other bolt circle that sits near the bore becomes part of the hub.
     for i in rest:
-        h = dom.holes[i]
-        d = math.hypot(h.x - x, h.y - y)
-        reach = d + h.r + P.ring * (P.key_ring if h.key else 1.0)
-        # a bolt circle that sits near the bore becomes part of the hub
-        if d - h.r - P.ring <= hub + P.web and reach <= 0.6 * R.r_in:
-            hub = max(hub, reach)
-            R.hub_holes.append(i)
-        else:
-            R.outer_holes.append(i)
+        d = math.hypot(dom.holes[i].x - x, dom.holes[i].y - y)
+        if d - dom.holes[i].r - P.ring <= hub + P.web and d + pad(i) <= 0.6 * R.r_in:
+            hub = max(hub, d + pad(i))
     R.r_hub = hub
-    R.phase, R.sym = 0.0, 0
-    # Line the spokes up with the bolt holes (they carry the load) when they form a pattern.
-    for group in (R.hub_holes[len(centre):], R.outer_holes):
-        if len(group) >= 2:
-            angs = sorted(math.atan2(dom.holes[i].y - y, dom.holes[i].x - x) % TAU for i in group)
-            k = len(angs)
-            if all(abs((angs[(j + 1) % k] - angs[j]) % TAU - TAU / k) < 0.05 for j in range(k)):
-                R.phase, R.sym = angs[0], k
-                break
     return R
-
-
-def gear_spokes(R, P):
-    """Gears: a few thick straight spokes, twice the normal rib width, with big pockets between."""
-    a = R.r_in - R.r_hub
-    mid = (R.r_in + R.r_hub) / 2.0
-    width = 2.0 * P.web
-    level = P.span / P.span_base if P.span_base else 1.0
-    n = max(4, int(round(TAU * mid / (0.85 * a * level + width))))
-    # the pocket's narrow end at the hub must still fit the cutter
-    most = max(3, int(TAU * R.r_hub / (width + 2 * P.r + 1.0)))
-    n = max(3, min(n, most))
-    if R.sym and R.sym <= most:
-        n = max(R.sym, int(round(n / float(R.sym))) * R.sym)
-    return n, width / 2.0

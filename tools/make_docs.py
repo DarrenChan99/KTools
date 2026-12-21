@@ -45,6 +45,7 @@ DIAGRAMS = {'Pulley': [('dg1', 'Pulley flange settings in half cross-section')],
             'Lighten': [('dg4', 'Rib, ring, border and corner sizes on a pocketed corner'),
                         ('dg5', 'Default, Reinforced and Competition strength')],
             'Smart Hole': [('dg6', 'The six M4 fits in cross-section')],
+            'Standoff': [('dg7', 'A standoff between two plates, two parts end to end, and the two stock shapes')],
             'Bolt Pattern': [('dg8', 'The five layout shapes and the settings each one uses')]}
 
 

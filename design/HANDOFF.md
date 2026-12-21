@@ -40,10 +40,10 @@ PLA/PETG; plates mostly 3.175 mm, some 2.6 mm. goBILDA hardware first, REV secon
 - **1.2.0, added before release**: Lighten on gear faces.
   - `core/radial.py` detects a round outline with teeth (top face of a herringbone, spur gear, sprocket,
     pulley flange with teeth) by its centre, root and tip radii and tooth count.
-  - Team decision: gears get **one style only, "Gear spokes"**: thick straight spokes (2 x rib width)
-    from a round hub to a solid rim. The rim is at least the border and at least 1.2 tooth depths below
-    the tooth roots. The hub wraps the bore (round, hex, D) plus any bolt circle near it, and the spokes
-    line up with that bolt pattern. The style list shows only Gear spokes for a gear; any other style
+  - Team decision: gears get **one style only, "Gear spokes"**: always four wide straight beams
+    (half width = rib width + 7.5% of the rim radius) crossing at the centre, inside a solid rim. The rim is at least the border and at least 1.2 tooth depths below
+    the tooth roots. A round hub wraps the bore (round, hex, D) where it is wider than the beams. Four evenly spaced
+    mounting holes turn the beams onto them and are covered by them; other bolt circles near the bore join the hub. The style list shows only Gear spokes for a gear; any other style
     asked for is ignored. Do not add fancy patterns for gears.
   - Everything that is not a gear (plates, arms, plain round discs) goes through the old code path:
     checked identical, pocket for pocket, against the previous commit for every style and level.
@@ -131,11 +131,17 @@ PLA/PETG; plates mostly 3.175 mm, some 2.6 mm. goBILDA hardware first, REV secon
     length, rigid as-built joints; no screws or shim. `check_dialogs.py` runs the build against a stand-in scene.
     Not run in Fusion; check first: `asBuiltJoints.createInput(occ, plate, None)`, `isGroundToParent`, the 0.001 mm
     drill-tip cone, and build time of long square beams (two booleans per 8 mm).
-    `design/img/dg7.png` still shows the old shim stack-up, so it is no longer shown in SETTINGS; needs a redraw.
+
+- **1.4.3** (released 2026-12-21, not run in Fusion): README rewritten as a front page; the long tool notes moved to `design/GUIDE.md` and
+  the version notes to `CHANGELOG.md` (add new versions there). README pictures come from `tools/readme_art.py`, drawn from
+  `core/`. The Standoff hover picture (`design/art-src/standoff_toolclip.py`, edits the original Blender scene) and DG7
+  (`tools/dg7.py`) no longer show screws or a shim, and DG7 is back in SETTINGS.
+  Lighten: Square Grid and Diamond Grid removed (team request), so Gear spokes is now icon folder `5`; Gear spokes
+  redrawn as four wide beams (was 2 x rib width, with a count that changed with size and a bump at each bolt).
 
 ## Not verified
 
-1.4.1 had one test run inside Fusion (`design/test-reports/`), mostly without real dialogs. The 1.4.2 fixes have not run in Fusion. For 1.3.0 check first: the Update preview push button
+1.4.1 had one test run inside Fusion (`design/test-reports/`), mostly without real dialogs. The 1.4.2 fixes and 1.4.3 changes have not run in Fusion. For 1.3.0 check first: the Update preview push button
 (`addBoolValueInput(..., False, ...)`) fires a preview; the gear straight-extrude preview; and that
 `TextBoxCommandInput.formattedText` reads back the info line. Agents cannot run Fusion; everything here is tested
 with plain Python and a stand-in for Fusion's input API. Expect first-run fixes. Riskiest Fusion calls:

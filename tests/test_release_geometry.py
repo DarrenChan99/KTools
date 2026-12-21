@@ -34,7 +34,7 @@ class ReleaseGeometry(unittest.TestCase):
                 modes=lighten.ranked_modes(lighten.Domain(rotate(outer),holes))
                 self.assertEqual(modes[0],'Voronoi')
                 self.assertNotIn('Truss',modes)
-        self.assertEqual(len(lighten.ranked_modes(lighten.Domain(*example(True)))),7)
+        self.assertEqual(len(lighten.ranked_modes(lighten.Domain(*example(True)))),5)
 
 if __name__=='__main__':
     unittest.main()

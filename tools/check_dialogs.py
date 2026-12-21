@@ -87,7 +87,7 @@ def tool_clips():
             continue
         for f in ('toolclip.png','toolclip@2x.png'):
             assert os.path.isfile(os.path.join(common.ROOT,'resources',c.ICON,f)), (c.NAME,f)
-    for i in range(8):
+    for i in range(len(STYLES)+1):
         assert os.path.isfile(os.path.join(common.ROOT,'resources','patterns',str(i),'16x16.png')), i
 
 class Vec(NS):
@@ -313,7 +313,7 @@ def main():
                 x.isSelected=x.name==choice
         cmd.changed(inputs,inputs['mode'])
         tune=inputs['g_tune'].children
-        assert tune['span'].isVisible and tune['min_area'].isVisible
+        assert tune['span'].isVisible
         assert cmd.valid(inputs)
         lines.count=0
         width=tune['web'].value

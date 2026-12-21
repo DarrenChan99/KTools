@@ -70,7 +70,7 @@ HELP = {
         'part': 'Click the flat part to lighten, or the exact face to pocket. Holes already in the part are found automatically.',
         'material': 'Sets the minimum rib, ring and border sizes for that material and stock thickness. Filled in from the body material when it is known.',
         'level': 'How much material to keep. Default is the lightest, Reinforced keeps more, and Competition keeps the most meat around holes and between pockets.',
-        'mode': 'Pocket pattern. Truss makes triangles between holes; Voronoi and Staggered are organic; the grids repeat one cell. The list is sorted best first for this part. A gear face gets only Gear spokes: thick straight spokes between a solid rim and the hub.',
+        'mode': 'Pocket pattern. Truss makes triangles between holes; Voronoi and Staggered are organic; Honeycomb repeats one hexagon. The list is sorted best first for this part. A gear face gets only Gear spokes: four wide beams between a solid rim and the hub.',
         'output': 'Sketch only draws the pockets so you can check them first. Sketch + through cut also cuts them out; Sketch + depth cut pockets to the depth below.',
         'depth': 'How deep the pockets go with Sketch + depth cut. Leave at least 1 mm of floor under them.',
         'keys': 'Optional. Pick bearing, shaft or main mounting holes: they get a thicker ring and direct ribs to the other holes.',

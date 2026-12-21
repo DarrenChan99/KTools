@@ -15,7 +15,7 @@ class AdaptiveTests(unittest.TestCase):
 
     def test_presets(self):
         self.assertEqual(self.p.web, 3.75)
-        self.assertEqual(len(lighten.MODES), 7)
+        self.assertEqual(len(lighten.MODES), 5)
         self.assertEqual(lighten.LEVELS, ['Default', 'Reinforced', 'Competition'])
 
     def test_middle_braces(self):

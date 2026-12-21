@@ -1,156 +1,207 @@
-# KTools
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="design/readme/banner-dark.png">
+    <img src="design/readme/banner-light.png" alt="KTools. Robot parts for Autodesk Fusion, without the busywork. A gearbox with a lightened plate, a belt drive, herringbone gears and standoffs." width="100%">
+  </picture>
+</p>
 
-A Fusion add-in with eight commands. On the Solid tab: **Pulley**, **Belt**, **Herringbone Gear**, **Lighten**, **Smart Hole** and **Standoff**.
-In the Sketch tab under Create > KTools (and the Solid panel's dropdown): **Centre Distance** and **Bolt Pattern**.
+<p align="center">
+  <a href="https://github.com/DarrenChan99/KTools/releases/latest"><img src="https://img.shields.io/github/v/release/DarrenChan99/KTools?label=release&color=1a62a0" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/Autodesk%20Fusion-add--in-2b8ee0" alt="Autodesk Fusion add-in">
+  <img src="https://img.shields.io/badge/Windows%20%7C%20macOS-4d5965" alt="Windows and macOS">
+  <img src="https://img.shields.io/badge/FTC-23346%20Kalipso-6b3fb5" alt="FTC team 23346 Kalipso">
+</p>
 
-## Version 1.4.2
+<p align="center">
+  <a href="https://github.com/DarrenChan99/KTools/releases/latest"><b>Download</b></a> ·
+  <a href="#install">Install</a> ·
+  <a href="#tools">Tools</a> ·
+  <a href="design/GUIDE.md">Guide</a> ·
+  <a href="design/SETTINGS.md">Settings</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
-Fixes from the first test inside Fusion, and a rebuilt Standoff. The fixes themselves have not been run in Fusion yet.
+KTools adds eight buttons to Autodesk Fusion for the parts robotics teams draw over and over: pulleys, belts, gears,
+lightened plates, screw holes and standoffs. Type the numbers, check the preview, press OK. It is made by
+FTC team 23346, Kalipso, around goBILDA and REV hardware.
 
-- **Standoff** places parts shaped like goBILDA's own CAD files, named by part number and jointed to the plates. No screws or shims.
-- **Lighten**: removed the likely cause of the crash on OK; through cuts now work on gears; failed cuts say so; Bearing anchors keeps every bolt-hole rib at higher Strength; savings use the part's real density.
-- **Belt** teeth sit in the pulley grooves; the result line says how far to turn pulley 2.
-- **Smart Hole** and **Bolt Pattern** find the part under the picked point. **Centre Distance** lines from a free point can be edited.
-- Result lines no longer show raw tags, dialogs open wide enough for their labels, and new gears are forced opaque.
+> [!NOTE]
+> The changes since 1.4.1 are tested outside Fusion but have not been run inside it yet. Try it in a copy of your design
+> first, and [tell us](https://github.com/DarrenChan99/KTools/issues) if something looks wrong.
 
-## Version 1.4.1
+## Tools
 
-Fixes Lighten stopping on OK with "Select a flat part" (and the same risk in Centre Distance when editing a line).
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="resources/pulley/toolclip@2x.png" alt="Pulley" width="100%">
+<h3><img src="resources/pulley/32x32@2x.png" alt="" width="28" height="28" align="top"> Pulley</h3>
+<p>HTD 3 mm and 5 mm timing pulleys with filleted teeth, flanges, a round or hex bore and goBILDA hub holes.</p>
+</td>
+<td width="50%" valign="top">
+<img src="resources/belt/toolclip@2x.png" alt="Belt" width="100%">
+<h3><img src="resources/belt/32x32@2x.png" alt="" width="28" height="28" align="top"> Belt</h3>
+<p>Belts around two or three pulleys and up to two idlers. Type a stock belt length and KTools finds the spacing. HTD, GT2 and XL.</p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="resources/gear/toolclip@2x.png" alt="Herringbone Gear" width="100%">
+<h3><img src="resources/gear/32x32@2x.png" alt="" width="28" height="28" align="top"> Herringbone Gear</h3>
+<p>A whole herringbone gear in one step. Tick one box to add the mating gear, already in mesh at the right distance.</p>
+</td>
+<td width="50%" valign="top">
+<img src="resources/lighten/toolclip@2x.png" alt="Lighten" width="100%">
+<h3><img src="resources/lighten/32x32@2x.png" alt="" width="28" height="28" align="top"> Lighten</h3>
+<p>Pockets a flat part around its holes, with rib and border sizes set for your material and thickness.</p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="resources/hole/toolclip@2x.png" alt="Smart Hole" width="100%">
+<h3><img src="resources/hole/32x32@2x.png" alt="" width="28" height="28" align="top"> Smart Hole</h3>
+<p>Pick the screw and the fit: clearance, tap, heat-set insert, counterbore, countersink or bearing. Sizes suit 3D printing, CNC or laser, and KTools remembers yours.</p>
+</td>
+<td width="50%" valign="top">
+<img src="resources/standoff/toolclip@2x.png" alt="Standoff" width="100%">
+<h3><img src="resources/standoff/32x32@2x.png" alt="" width="28" height="28" align="top"> Standoff</h3>
+<p>Click holes on a plate. KTools measures the gap, picks the goBILDA standoff or square beam that fits, and joints it in place.</p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="resources/ccdist/toolclip@2x.png" alt="Centre Distance" width="100%">
+<h3><img src="resources/ccdist/32x32@2x.png" alt="" width="28" height="28" align="top"> Centre Distance</h3>
+<p>Draws the exact spacing for a belt, #25 chain or gear pair as a sketch line you can edit later or build a belt on.</p>
+</td>
+<td width="50%" valign="top">
+<img src="resources/bolt/toolclip@2x.png" alt="Bolt Pattern" width="100%">
+<h3><img src="resources/bolt/32x32@2x.png" alt="" width="28" height="28" align="top"> Bolt Pattern</h3>
+<p>Hole patterns for goBILDA, REV, servos and bearings, or your own circle, square or grid.</p>
+</td>
+</tr>
+</table>
 
-## Version 1.4.0
+### Lighten patterns
 
-KTools now looks like part of Fusion. Hover over a KTools button for a picture of what it makes. Dropdowns such as
-Fit, Made by, Bore shape, Mounting holes, Belt layout, Strength, Result, Standoff part and Bolt Pattern shape show a
-small picture next to each choice, and Lighten's styles are redrawn to match (plus a Gear spokes icon). Bolt Pattern
-shows a hole picture of the selected preset under the Pattern list. `design/SETTINGS.md` now has a diagram for each
-tool's settings.
+Lighten puts the best pattern for your part's shape at the top of the list. These were drawn by the add-in's own code,
+each at the lightest strength setting.
 
-## Version 1.3.0
-
-Nothing rebuilds while you edit. Every dialog ends with **Update preview** (press it to see your settings) and
-**Auto preview** (off; tick it for the 1.2.0 rebuild-after-typing behaviour). Previews are quick versions: Gear with
-straight teeth, Belt without teeth, Lighten as pocket outlines. OK always builds the full part; in 1.2.0 OK could keep the
-preview instead (belts without teeth, Smart Hole sizes not saved). New command: **Standoff**.
-
-## Version 1.2.0
-
-Smart Hole remembers sizes you change (per user, outside the add-in folder), has a Countersink fit, and a Laser option that shares the CNC sizes. Every setting has hover help; the same text is in `design/SETTINGS.md` (regenerate with `python3 tools/make_docs.py`). Lighten style names lost their number prefixes. Bolt Pattern opens with Layout expanded, so rows and columns for the goBILDA 8 mm grid are right there. Every dialog now waits
-for a short pause after you type a number before it rebuilds the preview. Pulley, Belt, Herringbone Gear, Lighten and Centre Distance icons now come from the approved icon sheet (`resources/icons_src/art`, cut by `tools/icons_from_art.py`); Smart Hole and Bolt Pattern are drawn by `tools/icons.py`.
-
-## Version 1.1.0
-
-New: Herringbone Gear, Smart Hole, Centre Distance and Bolt Pattern. Cleaned-up dialogs (no logo, grouped inputs, one result line)
-and a new Fusion-style icon set generated by `tools/icons.py`. Belt can now build from a Centre Distance line.
-The new commands have not run in Fusion yet; 1.0.1's commands have. Use a duplicate part for the first run. In Lighten choose **Sketch only**, select the intended planar face, and inspect the closed profiles before attempting a cut. If switching from an older copy, stop it first and select the new folder. The two builds share an add-in ID.
-
-## Preview
-
-Press **Update preview** to see the current settings. With **Auto preview** ticked, typing in a number field waits for a
-short pause (0.25 s for holes and Centre Distance, 0.3 to 0.35 s for most tools, 0.45 s for the gear) and then previews
-once; picks, lists and checkboxes preview at once. Change `DELAY` on a command class to tune it.
+<table>
+<tr>
+<td align="center" width="33%"><img src="design/readme/pattern-bearing-anchors.svg" alt="Bearing anchors pattern" width="100%"><br>Bearing anchors</td>
+<td align="center" width="33%"><img src="design/readme/pattern-staggered.svg" alt="Staggered pattern" width="100%"><br>Staggered</td>
+<td align="center" width="33%"><img src="design/readme/pattern-truss.svg" alt="Truss pattern" width="100%"><br>Truss</td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="design/readme/pattern-voronoi.svg" alt="Voronoi pattern" width="100%"><br>Voronoi</td>
+<td align="center" width="33%"><img src="design/readme/pattern-honeycomb.svg" alt="Honeycomb pattern" width="100%"><br>Honeycomb</td>
+<td align="center" width="33%"><img src="design/readme/pattern-gear-spokes.svg" alt="Gear spokes pattern" width="100%"><br>Gear spokes</td>
+</tr>
+</table>
 
 ## Install
 
-1. Unzip so you have a folder named `KTools` containing `KTools.py`.
-2. In Fusion: Utilities > Add-Ins > Scripts and Add-Ins > Add-Ins tab > the green plus, pick the `KTools` folder, then Run.
-3. A **KTools** panel appears on the Solid tab of the Design workspace.
+You need [Autodesk Fusion](https://www.autodesk.com/products/fusion-360) on Windows or macOS. Nothing else to install.
 
-## Pulley
+1. **Download.** Open the [latest release](https://github.com/DarrenChan99/KTools/releases/latest) and, under **Assets**, click
+   **`KTools-x.y.z.zip`**. Don't use "Source code".
+2. **Unzip it.** Move the **`KTools`** folder inside to a place where it can stay, such as Documents. Fusion loads
+   KTools from there every time, so don't leave it in Downloads.
+3. **Open the add-ins window.** In Fusion, go to **Utilities > Add-Ins > Scripts and Add-Ins**, or press
+   <kbd>Shift</kbd> + <kbd>S</kbd>.
+4. **Add KTools.** Click **+**, choose **Script or add-in from device** if Fusion asks, and pick the `KTools` folder
+   (the one with `KTools.py` directly inside).
+5. **Run it.** Select KTools in the list and turn on **Run**. Turn on **Run on Startup** to load it every time.
 
-HTD 3 mm and 5 mm, built as one clean outline (filleted groove corners) plus flanges, round or hex bore, 16 mm M4 mounting
-pattern, hub recess and hub pilot. The dialog shows the outside, pitch and root diameters and warns when a hole pattern or
-recess would break into the tooth grooves.
+You should now see a **KTools** panel on the **Solid** tab. Centre Distance and Bolt Pattern are also under
+**Create > KTools** when you edit a sketch.
 
-The 3 mm profile uses a 0.762 mm pitch-line allowance (the Onshape original reused the 5 mm value). Check a printed 3 mm
-pulley against a real belt before making a batch.
+<details>
+<summary><b>Update to a new version</b></summary>
 
-## Belt
+1. In **Scripts and Add-Ins**, stop KTools.
+2. If you edited `config/materials.json` or `config/hardware.json`, keep a copy.
+3. Replace the old `KTools` folder with the new one, in the same place.
+4. Run KTools again.
 
-HTD 5/3, GT2 3/2 and XL. Layouts: two or three pulleys with up to two back-side idlers, and pulley 3 on one or both runs.
-The dialog reports pitch length and how many teeth that is. "Fit centre distance to a stock belt" solves the centre distance
-for a tooth count. Pick two KTools pulleys to measure the distance and place the belt between them (two-pulley layout).
+Hole sizes you saved in Smart Hole are kept in your user folder, so updating does not touch them.
 
-## Herringbone Gear
+</details>
 
-Module, teeth, face width and helix angle make the whole double-helical gear as one body. One half is swept with a twist and
-mirrored, so the halves always match; if the twist sweep fails, KTools retries with a loft through rotated sections. Bore
-(round, hex or none) with a fit allowance, optional goBILDA 16 mm M4 holes. "Add mating gear" places the second gear at the
-exact centre distance, already in mesh and with the opposite hand. Advanced holds pressure angle, profile shift (try 0.3
-below 17 teeth) and backlash (taken off each tooth; 0.1 to 0.2 mm for prints).
+<details>
+<summary><b>Uninstall</b></summary>
 
-## Smart Hole
+Stop KTools in **Scripts and Add-Ins**, remove it from the list, then delete the `KTools` folder. Parts you made stay in
+your designs.
 
-Pick sketch points on a part face, then choose fastener, fit (clearance, tap, heat-set insert, counterbore, countersink,
-bearing press fit) and Made by (3D print or CNC, filled in from the body material). The Sizes group shows the numbers KTools
-will use. Change one and, with **Remember my sizes** on, it is saved on OK for that fastener, fit and process (inserts: per
-fastener) and filled in next time; **Use KTools sizes** forgets it. Saved sizes are yours only, in `my_sizes.json` under
-`%APPDATA%\KTools` (Windows) or `~/Library/Application Support/KTools` (Mac), so updating KTools never overwrites them.
-Bolt Pattern uses the same saved sizes. Base sizes come from `config/hardware.json`. Holes are Fusion Hole features, so they stay editable. KTools tries both directions.
+</details>
 
-## Standoff
+<details>
+<summary><b>It doesn't show up, or something fails</b></summary>
 
-Pick the round edges of holes on one plate. KTools looks straight out from each hole to the next plate, measures the gap and
-places the goBILDA 1501 standoff (or 1106 square beam) that fits. Parts are shaped like goBILDA's own CAD files and named by
-part number (`1501-0006-0320`), one component per length, so the parts list counts them. They are rigidly jointed to the
-plates; if the plate is a loose body instead of a component, they are grounded in place. No screws are added.
-A part is never longer than the gap; when it is more than 0.5 mm short, the result line says how much is left. Turn on Allow
-two parts to stack a pair end to end in long gaps. Standoffs of 24 mm and longer have 8 mm of thread in each end, so check screw lengths.
-Stock lengths and part numbers are in `config/hardware.json`.
+| Problem | Try this |
+| --- | --- |
+| Fusion won't accept the folder | Pick the folder that has `KTools.py` directly inside, not the folder around it. |
+| No KTools panel | Check that you are in the Design workspace on the Solid tab, and that KTools is running in Scripts and Add-Ins. |
+| It vanished after a restart | Turn on **Run on Startup**, and check that the folder has not moved. |
+| Buttons appear twice, or act like an old version | Two copies are installed. Stop both and remove the old one. |
+| A tool shows an error | [Open an issue](https://github.com/DarrenChan99/KTools/issues) with a screenshot and `KTools.log`, from the `KTools` folder in your home folder. The log can contain file paths, so read it before you post it. |
 
-## Centre Distance
+</details>
 
-Pick a sketch point and, optionally, a line or point for direction. Choose HTD 5/3, GT2 3/2, #25 chain or a gear pair, the
-teeth and the belt length. KTools draws a dimensioned construction line, pitch circles, outside circles and a label. Pick the
-line as Start to edit it. In Belt, pick the line under "Place on" to build the belt there.
+## Make your first part
 
-## Bolt Pattern
+<img src="design/readme/dialog-pulley.png" alt="The Pulley dialog" width="300" align="right">
 
-Pick one or more sketch points and a preset (goBILDA hub, 8 mm grid, motor faces, servo, bearing seat) or a custom circle,
-square, rectangle or grid. Holes are cut as Smart Holes with the chosen fit. Presets marked `check` in hardware.json are
-from memory: measure the part before cutting.
+1. On the **Solid** tab, open **KTools > Pulley**.
+2. Set the **teeth**, and a **tooth width** about 1 mm wider than your belt.
+3. Pick the bore: round, or hex to fit your shaft.
+4. Press **Update preview** to see it. The line at the bottom shows the finished diameters.
+5. Press **OK**.
 
-## Lighten
+Every tool works this way. Previews are simplified to stay quick, and OK builds the full part. To preview by itself
+as you type, tick **Auto preview**.
 
-Select a flat face and choose a thumbnail, then press Update preview. The first result is Sketch only. The preview always shows pocket outlines only; OK cuts them as Result says (through cut or depth cut). Cancel discards the preview. With Auto preview ticked, style changes preview immediately and numeric edits wait 300 ms after the last edit. The time to compute the pockets is additional. The Fusion status bar shows activity while the preview is calculated. If the timer cannot be set up, Fusion's normal immediate previews still work.
+Hover over any setting to see what it does and a good starting value. The [settings page](design/SETTINGS.md) has the same
+text with diagrams.
 
-The estimate assumes uniform solid stock. Removed grams equal pocket area in mm² times cut depth in mm times density in g/cm³ divided by 1,000. The percentage is relative to the selected face extruded by the detected plate thickness. Sketch only shows the potential savings from a through cut. A depth cut scales the mass percentage by depth divided by thickness. Verify thickness and density on stepped, hollow or printed parts. Fine tune lets you change the preset density. Material and part selection reset it. The preset densities are estimates, especially for hardboard and printed stock. Unknown thickness suppresses unavailable estimates.
+<br clear="right">
 
-Selecting a new part orders the style list and selects its first entry. The order reflects the six review shapes and visual preferences. It does not estimate loads or run a stress analysis.
+## Before you cut or print
 
-| Recognized outline | First choice |
-|---|---|
-| Bracket or general plate | 07 Bearing anchors |
-| Long arm | 11 Staggered |
-| Motor plate | Voronoi |
-| L-arm | Voronoi, with Truss disabled |
-| Round plate | 07 Bearing anchors |
-| Narrow strip | 07 Bearing anchors |
+- Hole sizes are starting points. Print a small test piece and change the sizes to suit your machine.
+- Lighten sizes ribs with rules of thumb. It does not calculate loads or stress.
+- Some hole patterns have not been checked against the real part. They are marked `check` in
+  [`config/hardware.json`](config/hardware.json).
 
-An L-arm is identified by its missing corner in the frame of its longest straight side. This works with or without a slot. Unusual outlines, large fillets and complex imported curves can affect recognition. On an unrecognized elbow, choose Voronoi manually.
+You can edit materials, screw sizes and stock lengths in the [`config`](config) folder.
 
-Corner bridges apply across all patterns before pocket tracing. The rule looks for sharp or rounded convex corners with a round hole pointing into both adjoining sides. The distance from the hole edge to the corner must be within 21 mm, with a clear route through the plate. A slot or intervening hole can block the route. Check the actual sketch, particularly on chamfered parts, spline edges and split curves.
+## Contributing
 
-Select a planar face, verify the material, then choose a pattern. Use 11 Staggered at 40–42 mm for long aluminum arms, 07 Bearing anchors near bores, Truss for diagonal bracing and Voronoi for irregular outlines. Honeycomb, Square Grid and Diamond Grid support rotation. Centered round plates and narrow strips have symmetric layouts. On simple strips several styles share one layout. Variation has no effect on fixed symmetric Voronoi layouts.
+Bug reports and ideas are welcome in [issues](https://github.com/DarrenChan99/KTools/issues). The geometry in `core/` is plain Python, so you can work on it
+and test it without Fusion:
 
-Choose Default, Reinforced or Competition. Default sets the minimum rib, ring, border and corner radius values for the selected material and thickness. For 3.175 mm aluminum these are 3.75, 4, 4.5 and 1.8 mm respectively. Changing the part, material or level refreshes preset dimensions. Switching styles resets pattern spacing. Check the resulting area each time, as moving the cells may change how many fit.
+```sh
+git clone https://github.com/DarrenChan99/KTools.git
+cd KTools
+python3 -m pip install pytest pillow
+python3 -m pytest -q tests          # geometry
+python3 tools/check_dialogs.py      # every dialog, with a stand-in for Fusion
+```
 
-Under Fine tune, adjust dimensions, spacing, extra cutter clearance and minimum opening area. Set the area to zero for automatic filtering. Select key holes to expose extra ring and rib controls. Preview the result before cutting. Holes and slots can block small pockets. When a contour fails verification the add-in may retry, then leave the area solid and report it. Settings in config/materials.json are starting points. Check fastener access, cutter diameter and loads separately.
+| Folder | What's in it |
+| --- | --- |
+| `core/` | Geometry, no Fusion code |
+| `commands/` | The dialogs and the Fusion side |
+| `config/` | Materials, screws, hole patterns and stock lengths |
+| `resources/` | Icons and hover pictures |
+| `design/` | Guide, specs and the [handoff](design/HANDOFF.md). Read that before changing code. |
 
-## Checking without Fusion
+---
 
-    python3 tools/check_live.py             # simulated preview timing and cancellation
-    python3 tools/check_dialogs.py          # simulated commands only, no Autodesk runtime
-    python3 tools/compare_ribs.py          # example PNGs with Pillow
-    python3 -m pytest tests                 # geometry checks, about 2 minutes
-    python3 tools/render.py preview         # pattern sheets as SVG
-    python3 tools/render_drive.py preview   # pulley and belt outlines
-    python3 tools/icons.py                  # regenerate all toolbar icons
-    python3 tools/review_page.py out.html   # the review page (tools, screens, icons)
-
-The `core` folder is plain Python with no Fusion imports. `commands` is the Fusion layer.
-
-## First run and support
-
-Use the START-HERE file beside the KTools folder for setup, sample runs and release limits. For diagnostic records look in the KTools folder under your user home directory. The add-in writes KTools.log locally when reporting execution failures or warnings. The latest backup is KTools.previous.log. Match the short help code in Fusion to the entry in the log. A log can include local paths and exception text. Review it before sharing. Routine inline input corrections do not require a log.
-
-The build keeps the three main commands and adds checks before committing geometry. Lighten now opens with Sketch only selected. Belts selected from components require two KTools pulleys with matching profile and aligned center planes. Manual layouts still work without linked components. Pulley checks account for screw-head diameter.
+<p align="center">
+  <img src="resources/kalipso.webp" alt="Kalipso 23346 logo" width="88"><br>
+  Made by FTC team 23346, Kalipso.<br>
+  <sub>Not affiliated with Autodesk, goBILDA, REV Robotics or <i>FIRST</i>.</sub>
+</p>

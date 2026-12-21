@@ -120,10 +120,10 @@
 - Diamond grid | resources/patterns/6/16x16@2x.png | 32 × 32 | done | src/resources/patterns/6/16x16@2x.svg
 - Diamond grid | resources/patterns/6/32x32.png | 32 × 32 | done | src/resources/patterns/6/32x32.svg
 - Diamond grid | resources/patterns/6/32x32@2x.png | 64 × 64 | done | src/resources/patterns/6/32x32@2x.svg
-- Gear spokes | resources/patterns/7/16x16.png | 16 × 16 | done | src/resources/patterns/7/16x16.svg
-- Gear spokes | resources/patterns/7/16x16@2x.png | 32 × 32 | done | src/resources/patterns/7/16x16@2x.svg
-- Gear spokes | resources/patterns/7/32x32.png | 32 × 32 | done | src/resources/patterns/7/32x32.svg
-- Gear spokes | resources/patterns/7/32x32@2x.png | 64 × 64 | done | src/resources/patterns/7/32x32@2x.svg
+- Gear spokes | resources/patterns/5/16x16.png | 16 × 16 | done | src/resources/patterns/5/16x16.svg
+- Gear spokes | resources/patterns/5/16x16@2x.png | 32 × 32 | done | src/resources/patterns/5/16x16@2x.svg
+- Gear spokes | resources/patterns/5/32x32.png | 32 × 32 | done | src/resources/patterns/5/32x32.svg
+- Gear spokes | resources/patterns/5/32x32@2x.png | 64 × 64 | done | src/resources/patterns/5/32x32@2x.svg
 - Sketch + through cut | resources/options/result/sketch-through-cut/16x16.png | 16 × 16 | done | src/resources/options/result/sketch-through-cut/16x16.svg
 - Sketch + through cut | resources/options/result/sketch-through-cut/16x16@2x.png | 32 × 32 | done | src/resources/options/result/sketch-through-cut/16x16@2x.svg
 - Sketch + through cut | resources/options/result/sketch-through-cut/32x32.png | 32 × 32 | done | src/resources/options/result/sketch-through-cut/32x32.svg

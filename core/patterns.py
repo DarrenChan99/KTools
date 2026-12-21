@@ -97,8 +97,8 @@ def _hold_holes(dom, P, walls, out):
                 dirs.append(u)
 
 
-def lattice(dom, P, kind):
-    """Fixed repeating patterns: 'Honeycomb', 'Square Grid', 'Diamond Grid'."""
+def honeycomb(dom, P):
+    """Fixed hexagon grid."""
     x0, y0, x1, y1 = dom.bbox
     cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
     phase = getattr(P,'phase',0) * P.span_base * P.cell_scale
@@ -107,30 +107,17 @@ def lattice(dom, P, kind):
     R = math.hypot(x1 - x0, y1 - y0) / 2.0 + 1.0 + 2*abs(phase)
     rot = math.radians(getattr(P, 'angle', 0.0))
     lines = []
-    if kind == 'Honeycomb':
-        s = P.span_base * 0.32 * P.cell_scale            # hexagon side
-        dx, dy = s * math.sqrt(3), s * 1.5
-        nj = int(R / dy) + 2
-        ni = int(R / dx) + 2
-        for j in range(-nj, nj + 1):
-            for i in range(-ni, ni + 1):
-                hx = i * dx + (dx / 2.0 if j % 2 else 0.0)
-                hy = j * dy
-                v = [(hx + s * math.cos(math.pi / 6 + k * math.pi / 3), hy + s * math.sin(math.pi / 6 + k * math.pi / 3)) for k in range(6)]
-                for k in (0, 1, 2):                      # three edges per cell cover the whole tiling once
-                    lines.append((v[k], v[k + 1]))
-    else:
-        if kind == 'Square Grid':
-            sp, angs = P.span_base * 0.5 * P.cell_scale, (0.0, 90.0)
-        else:
-            sp, angs = P.span_base * 0.5 * P.cell_scale, (45.0, 135.0)
-        n = int(R / sp) + 2
-        for a in angs:
-            a = math.radians(a)
-            ux, uy = math.cos(a), math.sin(a)
-            for k in range(-n, n + 1):
-                o = (k + 0.5) * sp
-                lines.append(((-R * ux - o * uy, -R * uy + o * ux), (R * ux - o * uy, R * uy + o * ux)))
+    s = P.span_base * 0.32 * P.cell_scale            # hexagon side
+    dx, dy = s * math.sqrt(3), s * 1.5
+    nj = int(R / dy) + 2
+    ni = int(R / dx) + 2
+    for j in range(-nj, nj + 1):
+        for i in range(-ni, ni + 1):
+            hx = i * dx + (dx / 2.0 if j % 2 else 0.0)
+            hy = j * dy
+            v = [(hx + s * math.cos(math.pi / 6 + k * math.pi / 3), hy + s * math.sin(math.pi / 6 + k * math.pi / 3)) for k in range(6)]
+            for k in (0, 1, 2):                      # three edges per cell cover the whole tiling once
+                lines.append((v[k], v[k + 1]))
     c, s_ = math.cos(rot), math.sin(rot)
     tr = lambda p: (cx + p[0] * c - p[1] * s_, cy + p[0] * s_ + p[1] * c)
     walls = []

@@ -9,8 +9,8 @@ from .patterns import _key_links
 def regular(dom,p,mode):
     """Symmetric cases where unconstrained triangulation is a poor fit."""
     R=getattr(dom,'ring',None)
-    if R is not None:                      # gears only: one style, thick spokes
-        return _gear_spokes(dom,p,R)
+    if R is not None:                      # gears only: one style, four wide beams
+        return _gear_spokes(R)
     pitch=p.span_base*p.cell_scale if mode=="Voronoi" else p.span
     rim=as_hole(dom.outer_edges)
     if rim and len(dom.holes)==1 and not dom.cutouts:
@@ -72,15 +72,11 @@ def regular(dom,p,mode):
     return None
 
 
-def _gear_spokes(dom,p,R):
-    from . import radial
-    n,hw=radial.gear_spokes(R,p)
-    lo,hi=max(0.0,R.r_hub-p.web),R.r_in+p.web
+def _gear_spokes(R):
     out=[]
-    for i in range(n):
-        a=R.phase+math.tau*i/n+math.radians(p.angle)
-        c,s=math.cos(a),math.sin(a)
-        out.append(seg(R.x+lo*c,R.y+lo*s,R.x+hi*c,R.y+hi*s,hw))
+    for i in range(4):
+        a=R.phase+math.tau*i/4
+        out.append(seg(R.x,R.y,R.x+R.r_in*math.cos(a),R.y+R.r_in*math.sin(a),R.beam))
     return out
 
 

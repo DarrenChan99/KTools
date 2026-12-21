@@ -1,8 +1,8 @@
-KTools 1.4.2    /    Kalipso 23346
+KTools 1.4.3    /    Kalipso 23346
 Fusion add-in for Windows and macOS
 
 1   Review
-Open KTools-Review-1.4.2.html in a browser. Tabs: Tools, Screens, Icons.
+Open KTools-Review-1.4.3.html in a browser. Tabs: Tools, Screens, Icons.
 
 2   Install or update
 Stop the running KTools in Scripts and Add-Ins. Keep a copy of any edited
@@ -37,13 +37,21 @@ Note the command, the inputs and the help code, and send a screenshot of
 the dialog. Logs: %USERPROFILE%\KTools\KTools.log or ~/KTools/KTools.log.
 
 5   What was checked here
-140 Python checks pass, including gear outlines (closed from root to tip
+126 Python checks pass, including gear outlines (closed from root to tip
 for 8 to 90 teeth), a pixel test that a gear pair never overlaps through
 a full tooth of rotation, centre distances that agree with the belt
 solver, and all hole fits and bolt presets. Simulated dialogs open and
 update for all eight commands. Real Fusion features (sweep with twist,
 mirror, hole features, sketch text) have not run. Hole sizes and bolt
 presets marked "check" are starting values: print a test card first.
+
+New in 1.4.3 - quick checks (use a throwaway design)
+- Lighten a herringbone gear: four wide straight beams, one body, no bumps
+  into the pockets. Try one with the goBILDA 16 mm holes: the beams line up
+  with the holes.
+- Lighten a plate: the Style list has five styles (no Square or Diamond Grid).
+- Hover over Standoff: the picture shows two plates and four blue standoffs,
+  no screws.
 
 New in 1.4.2 - quick checks (use a throwaway design)
 - Lighten a plate with Sketch + through cut, OK: Fusion must not close.

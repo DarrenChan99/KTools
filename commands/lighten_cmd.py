@@ -89,6 +89,8 @@ def _rank_face(face):
     return lighten.ranked_modes(lighten.Domain(outer,inner))
 
 
+SPACED = {'Voronoi': 0.6, 'Honeycomb': 0.32}      # styles whose Spacing scales one cell: cell size / material span
+
 class LightenCommand(common.Command):
     ID, NAME, ICON = 'KToolsLighten', 'Lighten', 'lighten'
     TIP = 'Pocket a flat part automatically around its holes, tuned to your material and strength level.'
@@ -102,7 +104,7 @@ class LightenCommand(common.Command):
         items = inputs.itemById('mode').listItems
         items.clear()
         for style in styles:
-            order = lighten.MODES + [lighten.GEAR]          # folder number = place in this list (7 = Gear spokes)
+            order = lighten.MODES + [lighten.GEAR]          # folder number = place in this list (5 = Gear spokes)
             folder = os.path.join(common.ROOT,'resources','patterns',str(order.index(style) if style in order else 0))
             items.add(style,style==selected,folder)
 
@@ -161,8 +163,8 @@ class LightenCommand(common.Command):
         for id_, _ in TUNABLE:
             tune.itemById(id_).value = getattr(P, id_) * MM
 
-        pitch = (0.6 if dd_value(inputs.itemById('mode'))=='Voronoi' else 0.32 if dd_value(inputs.itemById('mode'))=='Honeycomb' else 0.5)
-        value = P.span_base * P.cell_scale * pitch if dd_value(inputs.itemById('mode')) in (*lighten.LATTICES,'Voronoi') else P.span
+        mode = dd_value(inputs.itemById('mode'))
+        value = P.span_base * P.cell_scale * SPACED[mode] if mode in SPACED else P.span
         tune.itemById('span').value = value * MM
         tune.itemById('key_extra').value = round(P.key_web*100)
         tune.itemById('key_ring').value = round(P.key_ring*100)
@@ -226,7 +228,7 @@ class LightenCommand(common.Command):
                     self.body_rho = None
                 t = ('%.2f mm thick' % self.thickness) if self.thickness else 'thickness not detected'
                 if choices == [lighten.GEAR]:
-                    self.note(inputs, 'Gear found: %s. Gears are pocketed with thick spokes between a solid rim and the hub.' % t)
+                    self.note(inputs, 'Gear found: %s. Gears are pocketed with four wide beams between a solid rim and the hub.' % t)
                 else:
                     self.note(inputs, 'Part found: %s. Settings below are filled in for the material and level.' % t)
                 if self.thickness:
@@ -244,11 +246,9 @@ class LightenCommand(common.Command):
             tune.itemById('rho').value = ('%.2f' % rho) if rho else str(row.get('density_g_cm3',''))
         if cid == 'mode':
             preset = lighten.make_params(self.cfg, dd_value(inputs.itemById('material')), dd_value(inputs.itemById('level')), self.thickness)
-            factor = 0.6 if mode=='Voronoi' else 0.32 if mode=='Honeycomb' else 0.5
-            tune.itemById('span').value = (preset.span_base*preset.cell_scale*factor if mode in (*lighten.LATTICES,'Voronoi') else preset.span)*MM
-        for name in ('span','min_area'):
-            tune.itemById(name).isVisible = True
-        tune.itemById('angle').isVisible = mode in lighten.LATTICES
+            tune.itemById('span').value = (preset.span_base*preset.cell_scale*SPACED[mode] if mode in SPACED else preset.span)*MM
+        tune.itemById('span').isVisible = mode != lighten.GEAR
+        tune.itemById('angle').isVisible = mode == 'Honeycomb'
         tune.itemById('seed').isVisible = mode == 'Voronoi'
         for name in ('key_extra','key_ring'):
             tune.itemById(name).isVisible = inputs.itemById('keys').selectionCount > 0
@@ -257,11 +257,10 @@ class LightenCommand(common.Command):
                     'Voronoi':'Spacing sets cell size. Variation 0 selects a layout automatically.',
                     'Truss':'Long arms receive cross braces between the side rails.',
                     'Staggered':'Try 40 or 42 mm spacing on an aluminum arm.',
-                    'Bearing anchors':'Large holes receive short supports to nearby walls.'}.get(mode,'Spacing sets grid pitch. Angle rotates the grid.')
+                    'Bearing anchors':'Large holes receive short supports to nearby walls.',
+                    lighten.GEAR:'Gear spokes: four wide beams from the hub to a solid rim.'}[mode]
             if cid=='part' and body and face:
-                if choices == [lighten.GEAR]:
-                    hint = 'Gear spokes: thick straight spokes from the hub to a solid rim.'
-                else:
+                if choices != [lighten.GEAR]:
                     hint = ('Truss is hidden for L-arms. ' if 'Truss' not in choices else 'Styles are ordered by shape. ') + hint
                 hint = t + '<br>' + hint + extra
             if cid!='part' or (body and face):
@@ -330,16 +329,15 @@ class LightenCommand(common.Command):
         for id_, _ in TUNABLE:
             setattr(P, id_, tune.itemById(id_).value / MM)
         spacing = tune.itemById('span').value / MM
-        if mode in (*lighten.LATTICES,'Voronoi'):
-            factor = 0.6 if mode=='Voronoi' else 0.32 if mode=='Honeycomb' else 0.5
-            P.cell_scale = spacing / (P.span_base*factor)
+        if mode in SPACED:
+            P.cell_scale = spacing / (P.span_base*SPACED[mode])
         else:
             P.span = spacing
         P.min_width = tune.itemById('min_width').value / MM
         P.key_web = tune.itemById('key_extra').value / 100
         P.key_ring = tune.itemById('key_ring').value / 100
         P.min_pocket = tune.itemById('min_area').value or None
-        P.angle = math.degrees(tune.itemById('angle').value) if mode in lighten.LATTICES else 0
+        P.angle = math.degrees(tune.itemById('angle').value) if mode == 'Honeycomb' else 0
 
         # No progress dialog or adsk.doEvents() here: this runs inside Fusion's execute event, and letting
         # Fusion process events mid-command is the suspect for the crash on OK (test report 2026-12-21).

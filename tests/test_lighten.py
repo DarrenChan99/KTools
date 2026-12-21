@@ -123,7 +123,7 @@ GEARS = [('herringbone, hex bore + bolts', dict(module=1.5, teeth=60)),
 
 @pytest.mark.parametrize('name,kw', GEARS)
 def test_gear_faces(name, kw):
-    """A toothed face always gets thick spokes between a round rim under the teeth and a hub round the bore."""
+    """A toothed face always gets four wide beams between a round rim under the teeth and a hub round the bore."""
     outer, inner, _ = render.gear_plate(**kw)
     from core.domain import Domain
     assert lighten.ranked_modes(Domain(outer, inner)) == [lighten.GEAR]
@@ -134,8 +134,7 @@ def test_gear_faces(name, kw):
             _check(res, P)
             R = res['domain'].ring
             assert R is not None and R.lobes == kw['teeth']
-            assert all(w.w == P.web for w in res['webs'])                 # spokes are twice the rib width
-            assert res['stats']['pockets'] == len(res['webs'])
+            assert res['stats']['pockets'] == 4 and all(w.w > P.web for w in res['webs'])      # wider than two ribs
             for segs in res['pockets']:
                 for p in segs_to_poly(segs, 0.3):
                     r = math.hypot(p[0] - R.x, p[1] - R.y)
@@ -143,13 +142,17 @@ def test_gear_faces(name, kw):
             assert R.r_root - R.r_in >= P.margin - 1e-9
 
 
-def test_gear_spokes_follow_bolt_pattern():
+def test_gear_beams_cover_four_mounting_holes():
+    """Four bolts must not bulge into the pockets: pockets keep the same clean shape, turned onto the bolts."""
     outer, inner, _ = render.gear_plate()
     P = lighten.make_params(CFG, 'PLA (3D print)', 'Default', 6.0)
     res = lighten.run(outer, inner, P, lighten.GEAR)
     R = res['domain'].ring
-    assert R.sym == 4 and len(R.hub_holes) == 4          # hex bore is a cut-out; the 4 bolts join the hub
-    assert len(res['webs']) % 4 == 0
+    assert abs(R.phase - math.pi / 4) < 1e-6
+    for segs in res['pockets']:
+        for x, y in segs_to_poly(segs, 0.3):
+            a = (math.atan2(y, x) - R.phase) % (math.pi / 2)
+            assert math.hypot(x, y) * min(math.sin(a), math.cos(a)) >= R.beam - 0.1      # straight beam edges
 
 
 def test_small_gear_explains_itself():

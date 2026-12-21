@@ -1,6 +1,6 @@
 # KTools: Fusion test handoff (for an agent that can drive Fusion)
 
-You are testing **KTools 1.4.2**, a Fusion add-in made by FTC team 23346 (Kalipso). You control the user's Fusion through
+You are testing **KTools 1.4.3**, a Fusion add-in made by FTC team 23346 (Kalipso). You control the user's Fusion through
 an MCP connection. The code was only ever tested outside Fusion. Your job is to run every test below inside real
 Fusion, measure the results and write one report. **Lighten matters most:** do section L first and do it thoroughly.
 
@@ -65,10 +65,10 @@ Corner radius 1.8. Reinforced: 4.31 / 4.48 / 4.95. Competition: 4.88 / 5.0 / 5.4
 | L3 | F1 fresh: pick the top **face** instead of the body. Through cut. OK | Same as L2 |
 | L4 | F1 fresh: Sketch + depth cut, Pocket depth 1.5. OK | Pockets have floors 1.5 mm deep. The plate is not cut through. |
 | L5 | F1 fresh: pick the Ø14 hole's edge under Key holes. Through cut. OK | Works. The ring around the Ø14 hole is wider (about 6 mm, 150 %) and ribs run from it to the other holes |
-| L6 | F1 fresh, Sketch only, one run per Style: Truss, Bearing anchors, Staggered, Voronoi, Honeycomb, Square Grid, Diamond Grid | Each finishes without an error. Note the pocket count and time for each. |
+| L6 | F1 fresh, Sketch only, one run per Style: Truss, Bearing anchors, Staggered, Voronoi, Honeycomb | Each finishes without an error. Note the pocket count and time for each. |
 | L7 | F1 fresh: Strength = Competition, through cut | The Fine tune numbers change to the Competition values above. The ribs are visibly thicker than in L2. |
 | L8 | F2 (PLA): pick it | Material changes to a PLA entry by itself. Note the new Fine tune numbers. |
-| L9 | Herringbone Gear 48 teeth, module 1 (defaults otherwise), then Lighten on its face | The Style list shows only Gear spokes, with its icon. The info line says "Gear found". OK gives spokes between a solid rim and the hub. |
+| L9 | Herringbone Gear 48 teeth, module 1 (defaults otherwise), then Lighten on its face | The Style list shows only Gear spokes, with its icon. The info line says "Gear found". OK gives four wide straight beams between a solid rim and the bore. On a gear with the goBILDA 16 mm holes, the beams line up with the holes and nothing bulges into the pockets. |
 | L10 | F3: pick it | The message says the part has no flat face to pocket. OK stays disabled. No crash. (A flat-ended cylinder is fine to pocket: its end is flat.) |
 | L11 | F1: Fine tune > Rib width = 2 | The message says Rib width must be at least 3.75. OK is disabled. |
 | L12 | F1: change a value with Auto preview off | Nothing rebuilds. The line says to press Update preview. Press it: outlines appear and the line ends "Preview x.x s". Tick Auto preview, change a value: it rebuilds after a pause. |
