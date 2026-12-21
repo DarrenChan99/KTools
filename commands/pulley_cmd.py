@@ -83,10 +83,10 @@ class PulleyCommand(common.Command):
         common.draw_loops(sk, [segs])
         if sk.profiles.count != 1:
             raise ValueError('The tooth outline did not close. Please report this tooth count and profile.')
-        prof = max((sk.profiles.item(i) for i in range(sk.profiles.count)), key=lambda p: p.areaProperties().area)
+        prof = sk.profiles.item(0)
         ei = ext.createInput(prof, op.NewBodyFeatureOperation)
         ei.setSymmetricExtent(vreal(a['length']), True)
-        body = ext.add(ei).bodies.item(0)
+        body = common.label(ext.add(ei), 'Teeth').bodies.item(0)
         body.name = name
         half = a['length'] / 2.0
         top = half
@@ -107,7 +107,7 @@ class PulleyCommand(common.Command):
             common.draw_loops(sk2, loops)
             ri = comp.features.revolveFeatures.createInput(common.all_profiles(sk2), comp.zConstructionAxis, op.JoinFeatureOperation)
             ri.setAngleExtent(False, adsk.core.ValueInput.createByString('360 deg'))
-            comp.features.revolveFeatures.add(ri)
+            common.label(comp.features.revolveFeatures.add(ri), 'Flanges')
 
         notes = list(warnings)
 
@@ -134,7 +134,7 @@ class PulleyCommand(common.Command):
                 angle = adsk.core.ValueInput.createByString('%g deg' % (taper or 0))
                 ci.setOneSideExtent(extent, adsk.fusion.ExtentDirections.PositiveExtentDirection, angle)
             ci.participantBodies = [body]
-            ext.add(ci)
+            common.label(ext.add(ci), label)
 
         b = a['bore'] + a['tol']
         if a['bore_type'] == 'Hex':

@@ -92,7 +92,10 @@ class GearCommand(common.Command):
         half = a['width'] / 2.0
         tw = gear.twist(p, half) * hand
         name = 'Herringbone M%g %dT' % (a['module'], teeth)
-        occ = common.new_component(name)
+        place = adsk.core.Matrix3D.create()
+        if offset:
+            place.translation = adsk.core.Vector3D.create(offset * MM, 0, 0)
+        occ = common.new_component(name, place)
         comp = occ.component
         segs = gear.outline(p)
         if phase_deg:
@@ -124,7 +127,7 @@ class GearCommand(common.Command):
             mi = mf.createInput(common.collection([body]), comp.xYConstructionPlane)
             try:
                 mi.isCombine = True
-                mf.add(mi)
+                common.label(mf.add(mi), 'Second half')
             except Exception:
                 mirrored = mf.add(mf.createInput(common.collection([body]), comp.xYConstructionPlane))
                 cf = comp.features.combineFeatures
@@ -142,10 +145,6 @@ class GearCommand(common.Command):
         except Exception as exc:
             common.support.record(self.NAME, 'Gear data', 'Could not store the gear settings.', str(exc))
         common.opaque(occ)
-        if offset:
-            m = adsk.core.Matrix3D.create()
-            m.translation = adsk.core.Vector3D.create(offset * MM, 0, 0)
-            occ.transform2 = m
         return occ
 
     def _path(self, comp, half):
@@ -162,7 +161,7 @@ class GearCommand(common.Command):
         si = sw.createInput(prof, self._path(comp, half), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
         si.orientation = adsk.fusion.SweepOrientationTypes.PerpendicularOrientationType
         si.twistAngle = adsk.core.ValueInput.createByString('%.6f deg' % tw)
-        f = sw.add(si)
+        f = common.label(sw.add(si), 'Teeth')
         return f.bodies.item(0)
 
     def _loft(self, comp, segs, half, tw, n=4):
@@ -178,4 +177,4 @@ class GearCommand(common.Command):
             sk.name = 'Section %d' % k
             common.draw_loops(sk, [rs])
             li.loftSections.add(sk.profiles.item(0))
-        return lf.add(li).bodies.item(0)
+        return common.label(lf.add(li), 'Teeth').bodies.item(0)

@@ -96,6 +96,7 @@ class LightenCommand(common.Command):
     TIP = 'Pocket a flat part automatically around its holes, tuned to your material and strength level.'
 
     DELAY = .30
+    solved = None             # (settings, pockets) of the last layout
 
     def waiting(self, inputs):
         self.note(inputs, 'Waiting for you to finish editing…')
@@ -350,7 +351,11 @@ class LightenCommand(common.Command):
                     pass
             if preview:
                 self.note(inputs,msg+'…')
-        res = lighten.run(outer, inner, P, mode, key_pts, say)
+        # The same part and settings always give the same pockets, so OK after a preview reuses them.
+        key = (outer, inner, dict(vars(P)), mode, key_pts)
+        if self.solved is None or self.solved[0] != key:
+            self.solved = key, lighten.run(outer, inner, P, mode, key_pts, say)
+        res = self.solved[1]
 
         if not res['pockets']:
             common.support.record(self.NAME, mode, 'No usable pockets found. Try Voronoi on Default.', str(res['stats']))
@@ -399,7 +404,8 @@ class LightenCommand(common.Command):
                 depth = adsk.fusion.DistanceExtentDefinition.create(adsk.core.ValueInput.createByReal(inputs.itemById('depth').value))
                 ci.setOneSideExtent(depth, into)
             ci.participantBodies = [body]
-            common.check_health(ext.add(ci), 'The pocket cut')
+            common.label(common.check_health(ext.add(ci), 'The pocket cut'), 'Pockets')
+            sk.isLightBulbOn = False
         if res['warnings'] and not preview:
             common.ui().messageBox(text.replace('<br>', '\n').replace('<b>', '').replace('</b>', ''), 'KTools Lighten')
 

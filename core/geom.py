@@ -187,8 +187,8 @@ def scan_mask(loops, x0, y0, h, nx, ny):
                 i0 = 0
             if i1 > nx - 1:
                 i1 = nx - 1
-            for i in range(i0, i1 + 1):
-                row[i] = 1
+            if i1 >= i0:
+                row[i0:i1 + 1] = b'\1' * (i1 + 1 - i0)
     return rows
 
 

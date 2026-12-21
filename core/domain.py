@@ -68,6 +68,11 @@ class Domain(object):
         self.gnx, self.gny = int(w / self.g) + 5, int(hgt / self.g) + 5
         self.mask = scan_mask([self.outer] + self.cutouts, self.gx0, self.gy0, self.g, self.gnx, self.gny)
         self.loops = [self.outer] + self.cutouts
+        self.sides = []                          # (start x, y, vector x, y, length squared) of every boundary side
+        for lp in self.loops:
+            for a, b in zip(lp, lp[1:] + lp[:1]):
+                vx, vy = b[0] - a[0], b[1] - a[1]
+                self.sides.append((a[0], a[1], vx, vy, vx * vx + vy * vy))
 
     def in_material_area(self, x, y):
         """Inside the outline and outside the cut-outs (holes are ignored)."""
@@ -94,14 +99,21 @@ class Domain(object):
         return True
 
     def nearest_boundary(self, p):
-        best, bq = 1e18, None
-        for lp in self.loops:
-            n = len(lp)
-            for i in range(n):
-                d, q = seg_point_dist(lp[i], lp[(i + 1) % n], p)
-                if d < best:
-                    best, bq = d, q
-        return best, bq
+        """Distance from p to the outline or a cut-out, and the closest point: geom.seg_point_dist, inlined."""
+        best, bx, by = 1e18, None, None
+        px, py = p[0], p[1]
+        hypot = math.hypot
+        for ax, ay, vx, vy, l2 in self.sides:
+            if l2 < 1e-18:
+                qx, qy = ax, ay
+            else:
+                t = ((px - ax) * vx + (py - ay) * vy) / l2
+                t = 0.0 if t < 0 else 1.0 if t > 1 else t
+                qx, qy = ax + vx * t, ay + vy * t
+            d = hypot(px - qx, py - qy)
+            if d < best:
+                best, bx, by = d, qx, qy
+        return best, (bx, by)
 
     def boundary_anchors(self, spacing):
         """Corner points plus evenly spaced points along every loop."""

@@ -193,7 +193,22 @@ class BeltCommand(common.Command):
         r, c2c, prof, picked = self._solve(inputs, preview=preview)
         width = common.find_input(inputs, 'width').value / MM
         name = '%s belt %dT' % (prof, r['teeth_count'])
-        occ = common.new_component(name)
+        parent, at = common.active_parent()
+        place = None
+        if picked:
+            try:
+                a, x, y, z = self._axes(picked)
+                h = c2c * MM / 2.0
+                org = adsk.core.Point3D.create(a.x + x.x * h, a.y + x.y * h, a.z + x.z * h)
+                if at:                       # the picks are in the top level's space; the belt goes into the active component
+                    at.invert()
+                    for v in (org, x, y, z):
+                        v.transformBy(at)
+                place = adsk.core.Matrix3D.create()
+                place.setWithCoordinateSystem(org, x, y, z)
+            except Exception as exc:
+                raise ValueError('The belt could not be placed on the selection. Check the alignment or clear the selection.') from exc
+        occ = common.new_component(name, place, parent)
         comp = occ.component
         ext = comp.features.extrudeFeatures
         op = adsk.fusion.FeatureOperations
@@ -211,7 +226,7 @@ class BeltCommand(common.Command):
             raise ValueError('The belt band did not form a closed ring. Check the wheel positions.')
         ei = ext.createInput(ring, op.NewBodyFeatureOperation)
         ei.setSymmetricExtent(vreal(width), True)
-        body = ext.add(ei).bodies.item(0)
+        body = common.label(ext.add(ei), 'Band').bodies.item(0)
         body.name = name
         if r['teeth']:
             sk2 = comp.sketches.add(comp.xYConstructionPlane)
@@ -220,16 +235,6 @@ class BeltCommand(common.Command):
             ti = ext.createInput(common.all_profiles(sk2), op.JoinFeatureOperation)
             ti.setSymmetricExtent(vreal(width), True)
             ti.participantBodies = [body]
-            ext.add(ti)
-        if picked:
-            try:
-                a, x, y, z = self._axes(picked)
-                h = c2c * MM / 2.0
-                org = adsk.core.Point3D.create(a.x + x.x * h, a.y + x.y * h, a.z + x.z * h)
-                m = adsk.core.Matrix3D.create()
-                m.setWithCoordinateSystem(org, x, y, z)
-                occ.transform2 = m
-            except Exception as exc:
-                raise ValueError('The belt could not be placed on the selection. Check the alignment or clear the selection.') from exc
+            common.label(ext.add(ti), 'Teeth')
         if r['warnings'] and not preview:
             common.ui().messageBox('\n'.join(r['warnings']), 'KTools Belt')

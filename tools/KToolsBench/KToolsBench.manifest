@@ -1,0 +1,7 @@
+{
+  "autodeskProduct": "Fusion360",
+  "type": "script",
+  "author": "KTools / 23346",
+  "description": {"": "Times KTools builds and records their size, to compare two versions."},
+  "supportedOS": "windows|mac"
+}

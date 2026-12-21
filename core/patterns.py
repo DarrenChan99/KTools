@@ -220,10 +220,16 @@ def voronoi(dom, P):
         return True
 
     tries = int(60 * (x1 - x0) * (y1 - y0) / (cell * cell)) + 50
+    apart = 0.8 * cell
     for _ in range(tries):
         p = (rng.uniform(x0, x1), rng.uniform(y0, y1))
-        if allowed(p) and all(dist(p, s) > 0.8 * cell for s in sites):
-            sites.append(p)
+        if allowed(p):
+            px, py = p
+            for sx, sy in sites:
+                if not math.hypot(px - sx, py - sy) > apart:
+                    break
+            else:
+                sites.append(p)
     if not sites:
         return []
     # a few rounds of relaxation make the free cells even
@@ -241,8 +247,8 @@ def voronoi(dom, P):
         acc = [[0.0, 0.0, 0] for _ in sites]
         for (x, y) in samples:
             bi, bd = 0, 1e18
-            for i, s in enumerate(sites):
-                d = (s[0] - x) ** 2 + (s[1] - y) ** 2
+            for i, (sx, sy) in enumerate(sites):
+                d = (sx - x) ** 2 + (sy - y) ** 2
                 if d < bd:
                     bd, bi = d, i
             a = acc[bi]

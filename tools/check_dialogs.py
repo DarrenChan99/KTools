@@ -142,10 +142,12 @@ def standoff_build(cmd):
             occs.append(NS(component=c,at=m.axes))
             return occs[-1]
     def plates(contexts):
-        return [NS(entityToken=str(i),parentComponent=component(),assemblyContext=o) for i,o in enumerate(contexts)]
+        return [NS(isValid=True,entityToken=str(i),parentComponent=component(),assemblyContext=o) for i,o in enumerate(contexts)]
     def scene(contexts):
         a,b=plates(contexts)
+        cast=[]
         def ray(start,d,kind,tol,visible,pts):
+            cast.append(1)
             faces=Bag()
             for z,body in ((-.3175,a),(0,a),(3.2,b),(3.5175,b)):
                 pts.add(NS(x=start.x,y=start.y,z=z)); faces.add(NS(body=body))
@@ -161,7 +163,13 @@ def standoff_build(cmd):
         inputs['holes'].selection=lambda i:NS(entity=edges[i])
         cmd.changed(inputs,inputs['holes'])
         assert '2 × 1501-0006-0320 (32 mm)' in inputs['info'].text, inputs['info'].text
+        seen=len(cast)
+        inputs['joint'].value=False
+        cmd.changed(inputs,inputs['joint'])
+        assert len(cast)==seen, 'a setting that does not move the holes measured them again'
+        inputs['joint'].value=True
         cmd.execute(inputs,False)
+        assert len(cast)==2*seen, 'OK must measure afresh'
         return inputs
     keep=common.design
     A,B=NS(fullPathName='A:1'),NS(fullPathName='B:1')
@@ -174,6 +182,65 @@ def standoff_build(cmd):
     scene((None,None))
     assert len(comps)==1 and len(occs)==4 and not joints and occs[2].isGrounded and occs[3].isGrounded
     common.design=keep
+
+def one_timeline_group():
+    """OK folds everything a command made into one named group; one step, or no timeline, is left alone."""
+    class Command(common.Command):
+        NAME='Lighten'
+        def execute(self,inputs,preview):
+            timeline.markerPosition+=self.steps
+            for n in self.parts:
+                common.new_component(n)
+    groups=[]
+    def add(a,b):
+        groups.append(NS(span=(a,b),name='Group1',isCollapsed=False))
+        return groups[-1]
+    timeline=NS(markerPosition=4,timelineGroups=NS(add=add))
+    sketches=[NS(isLightBulbOn=True)]
+    made=NS(occurrences=NS(addNewComponent=lambda m:NS(component=NS(name='',sketches=sketches))))
+    core.Matrix3D=Matrix
+    keep=common.design
+    common.design=lambda:NS(timeline=timeline,rootComponent=made,activeOccurrence=None)
+    args=NS(command=NS(commandInputs=None),executeFailed=False)
+    def ok(steps,*parts):
+        cmd=Command(); cmd.steps,cmd.parts=steps,parts
+        common._Execute(cmd).notify(args)
+        assert not args.executeFailed
+    ok(5,'Belt 90T')
+    assert [(g.span,g.name,g.isCollapsed) for g in groups]==[((4,8),'Belt 90T',True)] and not sketches[0].isLightBulbOn
+    ok(1)
+    assert len(groups)==1
+    ok(2)
+    assert groups[-1].span==(10,11) and groups[-1].name=='Lighten'
+    ok(6,'Gear 24T','Gear 48T')
+    assert groups[-1].name=='Gear 24T + Gear 48T'
+    common.design=lambda:NS(rootComponent=made,activeOccurrence=None)      # direct modelling: no timeline
+    ok(3,'Pulley')
+    # new parts go into the active component, but never into a linked file
+    inside=NS()
+    for linked,want in ((False,inside),(True,made)):
+        common.design=lambda:NS(rootComponent=made,activeOccurrence=NS(isReferencedComponent=linked,component=inside,transform2='T'))
+        assert common.active_parent()[0] is want
+    common.design=keep
+
+def splines_share_points():
+    """Tooth flanks run through their neighbours' end points, so nothing is merged; if Fusion refuses, they are merged as before."""
+    from KTools.core import gear
+    core.ObjectCollection=NS(create=Bag)
+    merged=[]
+    class P:                          # not NS: two points in one place are still two points
+        def __init__(self,geometry): self.geometry=geometry
+        def merge(self,o): merged.append(o)
+    def pt(q): return q if isinstance(q,P) else P(geometry=q)
+    for refuse in (False,True):
+        merged.clear()
+        def spline(pts):
+            if refuse and any(isinstance(q,P) for q in pts): raise RuntimeError
+            return NS(startSketchPoint=pt(pts[0]),endSketchPoint=pt(pts[-1]))
+        curve=lambda *q:NS(startSketchPoint=pt(q[0]),endSketchPoint=pt(q[-1]))
+        sk=NS(sketchCurves=NS(sketchFittedSplines=NS(add=spline),sketchLines=NS(addByTwoPoints=curve),sketchArcs=NS(addByThreePoints=curve)))
+        common.draw_loops(sk,[gear.outline(gear.params(1.0,12))])
+        assert bool(merged)==refuse, len(merged)
 
 def belt_on_turned_pulleys(cmd):
     """Picked pulleys: the belt follows pulley 1's rotation and the info line says how far to turn pulley 2."""
@@ -337,6 +404,22 @@ def main():
     body.parentComponent.sketches.addWithoutEdges=drop_picks
     cmd.execute(inputs,True)
     inputs['part'].selectionCount=1
+
+    one_timeline_group()
+    splines_share_points()
+    # the same settings are solved once (OK after a preview); any change solves again
+    from KTools.core import lighten
+    body.parentComponent.sketches.addWithoutEdges=lambda face:sketch
+    solve,runs=lighten.run,[]
+    lighten.run=lambda *a:runs.append(1) or solve(*a)
+    cmd.execute(inputs,True)
+    before=inputs['info'].text
+    cmd.execute(inputs,True)
+    assert not runs and inputs['info'].text==before
+    inputs['g_tune'].children['web'].value*=1.1
+    cmd.execute(inputs,True)
+    assert len(runs)==1
+    lighten.run=solve
 
     standoff_build(by['Standoff'])
     belt_on_turned_pulleys(by['Belt'])

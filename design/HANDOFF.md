@@ -139,9 +139,23 @@ PLA/PETG; plates mostly 3.175 mm, some 2.6 mm. goBILDA hardware first, REV secon
   Lighten: Square Grid and Diamond Grid removed (team request), so Gear spokes is now icon folder `5`; Gear spokes
   redrawn as four wide beams (was 2 x rib width, with a count that changed with size and a bump at each bolt).
 
+- **1.4.4** (released 2026-12-21, not run in Fusion): performance steps 1 and 2, and tidy output.
+  - Lighten: `core/field.py` works on whole rows and inlines `prim_eval`; retries share one mapped part (`shared` in
+    `lighten._generate`); `LightenCommand.solved` keeps the last layout. `tools/golden.py` compares every result bit for bit with
+    a released version: run it after any change to `core/`, and keep the order of arithmetic when speeding things up.
+  - `common.draw_loop` runs splines through existing sketch points instead of merging (falls back to merging).
+  - Standoff: ray hits are kept while the dialog is open (`_rays`); OK always measures afresh.
+  - `common.tidy()` runs after every OK: hides sketches in new components and makes one collapsed timeline group, named after the new
+    component(s) or the command. A run with one step gets no group. Commands only need `common.new_component` and `common.label`.
+  - Pulley, belt and gear go into the active component (`common.active_parent`); a linked file falls back to the top level.
+    Standoff parts stay in the top level because they are jointed to both plates.
+  - Pass the position to `new_component`; do not set `transform2` afterwards (that leaves a position to capture or revert).
+  - Check first in Fusion: the group is made on OK and undoes in one step; a belt on two pulleys inside an active, moved component
+    lands on them; the mating gear sits at the centre distance; gear teeth close with shared spline points.
+
 ## Not verified
 
-1.4.1 had one test run inside Fusion (`design/test-reports/`), mostly without real dialogs. The 1.4.2 fixes and 1.4.3 changes have not run in Fusion. For 1.3.0 check first: the Update preview push button
+1.4.1 had one test run inside Fusion (`design/test-reports/`), mostly without real dialogs. The 1.4.2 fixes and the 1.4.3 and 1.4.4 changes have not run in Fusion. For 1.3.0 check first: the Update preview push button
 (`addBoolValueInput(..., False, ...)`) fires a preview; the gear straight-extrude preview; and that
 `TextBoxCommandInput.formattedText` reads back the info line. Agents cannot run Fusion; everything here is tested
 with plain Python and a stand-in for Fusion's input API. Expect first-run fixes. Riskiest Fusion calls:
@@ -159,6 +173,8 @@ counts, Sonic Hub centre hole, Yellow Jacket / REV / servo presets, flat-head an
 
 ## Planned next (plan first, no code until approved)
 
+- **Performance pass, step 3** (`design/performance-spec.md`): needs `tools/KToolsBench` run in Fusion on 1.4.3 and on this code first.
+  Team rule for this pass: nothing the user sees may change except speed.
 - **Wheel mold**: built, unreleased, not run in Fusion. Spec `design/mold-spec.md`; logic and every error in
   `core/mold.py` (tests `tests/test_mold.py`); dialog and build in `commands/mold_cmd.py`. Dialog screenshots
   were reviewed with the team. Fusion calls to check first: `planeIntersection` plus `createFaceFromPlanarWires`
@@ -183,6 +199,7 @@ counts, Sonic Hub centre hole, Yellow Jacket / REV / servo presets, flat-head an
 
 ```bash
 python3 -m pytest -q tests          # about a minute; needs pytest, pillow, numpy
+python3 tools/golden.py             # core/ gives exactly the same geometry as v1.4.3, with timings (under a minute)
 python3 tools/check_dialogs.py      # builds every dialog with simulated Fusion inputs
 cd tools && python3 check_live.py   # preview timer and event handling
 python3 tools/make_docs.py          # regenerate design/SETTINGS.md from commands/help_text.py

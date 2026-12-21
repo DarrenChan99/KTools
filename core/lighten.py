@@ -101,17 +101,19 @@ def _edge_prims(edges, w):
     return out
 
 
-def _generate(outer_edges, inner_loops, params, mode='Truss', key_points=(), progress=None, beams=()):
-    """Returns dict(pockets=[closed segs], warnings=[...], stats={...}, domain=Domain, webs=[prims])."""
+def _generate(outer_edges, inner_loops, params, mode='Truss', key_points=(), progress=None, beams=(), shared=None):
+    """shared: a dict kept between retries on the same part and sizes, so the part is mapped once.
+    Returns dict(pockets=[closed segs], warnings=[...], stats={...}, domain=Domain, webs=[prims])."""
     P = params
     if not outer_edges:
         raise LightenError('No outer edge was found. Select a flat face on a solid part.')
     if not all(math.isfinite(x) and x>0 for x in (P.margin,P.web,P.ring,P.r,P.span)):
         raise LightenError('Use positive values for border, ribs, hole rings, corner radius and spacing.')
     say = progress or (lambda msg: None)
-    outer_edges = order_loop(outer_edges)
-    inner_loops = [order_loop(lp) for lp in inner_loops]
-    dom = Domain(outer_edges, inner_loops, key_points)
+    shared = {} if shared is None else shared
+    if 'dom' not in shared:
+        shared['dom'] = Domain(order_loop(outer_edges), [order_loop(lp) for lp in inner_loops], key_points)
+    dom = shared['dom']
     if dom.area <= 0:
         raise LightenError('The selected face has no usable area.')
     w, hgt = dom.bbox[2] - dom.bbox[0], dom.bbox[3] - dom.bbox[1]
@@ -136,19 +138,21 @@ def _generate(outer_edges, inner_loops, params, mode='Truss', key_points=(), pro
             warnings.append('Large part: pocket corners are computed on a coarse grid and small pockets may be skipped.')
     h *= getattr(P, '_resolution', 1.0)
     say('Mapping the part')
-    kf = KeepField(dom.loops, dom.bbox, P.r, h, P.min_width)
     R = dom.ring
-    if R is None:
-        base = _edge_prims(dom.outer_edges, P.margin)
-    else:
-        # keep a clean round rim under the teeth and a round hub around the bore
-        base = [arc(R.x, R.y, (R.r_in + R.r_tip) / 2.0 + 0.5, 0.0, TAU, (R.r_tip - R.r_in) / 2.0 + 0.5),
-                disc(R.x, R.y, R.r_hub)]
-    for lp in dom.cutout_edges:
-        base += _edge_prims(lp, P.ring)
-    for hl in dom.holes:
-        base.append(disc(hl.x, hl.y, hl.r + P.ring * (P.key_ring if hl.key else 1.0)))
-    kf.add(base)
+    if h not in shared:                          # the border, rings and holes: the same for every retry
+        if R is None:
+            base = _edge_prims(dom.outer_edges, P.margin)
+        else:
+            # keep a clean round rim under the teeth and a round hub around the bore
+            base = [arc(R.x, R.y, (R.r_in + R.r_tip) / 2.0 + 0.5, 0.0, TAU, (R.r_tip - R.r_in) / 2.0 + 0.5),
+                    disc(R.x, R.y, R.r_hub)]
+        for lp in dom.cutout_edges:
+            base += _edge_prims(lp, P.ring)
+        for hl in dom.holes:
+            base.append(disc(hl.x, hl.y, hl.r + P.ring * (P.key_ring if hl.key else 1.0)))
+        shared[h] = KeepField(dom.loops, dom.bbox, P.r, h, P.min_width)
+        shared[h].add(base)
+    kf = shared[h].copy()
     say('Generating the %s pattern' % mode.lower())
     if dom.ring is not None and dom.ring.lobes:
         mode = GEAR                         # gears always get four wide beams
@@ -193,7 +197,8 @@ def _generate(outer_edges, inner_loops, params, mode='Truss', key_points=(), pro
 
 def run(outer_edges, inner_loops, params, mode='Truss', key_points=(), progress=None, beams=()):
     # Retry only automatic arrangements. Never relax a ring, web, cutter or area limit.
-    result = _generate(outer_edges, inner_loops, params, mode, key_points, progress, beams)
+    shared = {}
+    result = _generate(outer_edges, inner_loops, params, mode, key_points, progress, beams, shared)
     def score(res):
         st=res['stats']
         return (bool(st['pockets']), -st['skipped'], st['removed_area'])
@@ -206,7 +211,7 @@ def run(outer_edges, inner_loops, params, mode='Truss', key_points=(), progress=
                 trial.seed=i
             else:
                 trial.phase=(.18,-.12,.24)[i-1]
-            candidate=_generate(outer_edges, inner_loops, trial, mode, key_points, progress, beams)
+            candidate=_generate(outer_edges, inner_loops, trial, mode, key_points, progress, beams, shared)
             if score(candidate)>score(result):
                 result=candidate
                 result['stats']['alternate']=i
@@ -217,7 +222,7 @@ def run(outer_edges, inner_loops, params, mode='Truss', key_points=(), progress=
     if result['stats']['skipped'] and result['field'].nx*result['field'].ny < 110000:
         fine=copy(params)
         fine._resolution=.45
-        retry=_generate(outer_edges,inner_loops,fine,mode,key_points,progress,beams)
+        retry=_generate(outer_edges,inner_loops,fine,mode,key_points,progress,beams,shared)
         if score(retry)>score(result):
             result=retry
     return result

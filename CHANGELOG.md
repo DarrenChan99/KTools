@@ -2,6 +2,17 @@
 
 Downloads are on the [releases page](https://github.com/DarrenChan99/KTools/releases).
 
+## 1.4.4
+
+Not run in Fusion yet.
+
+- **Faster**: Lighten works out its pockets in about 40 % less time on average, and OK after a preview does not work them out
+  again. Gears, pulleys and Standoff make fewer calls to Fusion. Shapes are unchanged.
+- **One timeline group per run**: OK folds the new steps into one group named after the part. Expand it to edit any step.
+  Steps have names such as Teeth, Flanges and Round bore instead of Extrude1.
+- New pulleys, belts and gears go into the active component, like Fusion's own New Component, with their sketches hidden.
+- Belts and mating gears are created in position, so Fusion should not ask to capture or revert it.
+
 ## 1.4.3
 
 - **Lighten** on gears always makes four wide, straight beams. Four mounting holes no longer bulge into the pockets.

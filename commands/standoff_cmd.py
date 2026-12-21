@@ -128,12 +128,20 @@ def _solid(part, length):
     return body
 
 
-def _place(root, number, title, part, length, matrix):
-    """One copy of a goBILDA part. The component is made once per design and reused, so the parts list counts copies."""
+def _parts():
+    """goBILDA parts KTools already made in this design: part number -> component."""
+    out = {}
     for comp in common.design().allComponents:
         at = comp.attributes.itemByName('KTools', 'standoff')
-        if at and at.value == number:
-            return root.occurrences.addExistingComponent(comp, matrix)
+        if at:
+            out.setdefault(at.value, comp)
+    return out
+
+
+def _place(root, parts, number, title, part, length, matrix):
+    """One copy of a goBILDA part. The component is made once per design and reused, so the parts list counts copies."""
+    if number in parts:
+        return root.occurrences.addExistingComponent(parts[number], matrix)
     occ = root.occurrences.addNewComponent(matrix)
     comp = occ.component
     comp.name = number
@@ -150,6 +158,7 @@ def _place(root, number, title, part, length, matrix):
     else:
         comp.bRepBodies.add(body).name = number
     comp.attributes.add('KTools', 'standoff', number)
+    parts[number] = comp
     return occ
 
 
@@ -175,6 +184,7 @@ class StandoffCommand(common.Command):
     def build(self, command, inputs):
         tip = common.tip
         self.hw = fits.load()
+        self.measured = {}
         self.parts = {k: v for k, v in self.hw['standoffs'].items() if not k.startswith('_')}
         sel = inputs.addSelectionInput('holes', 'Holes', 'Pick round hole edges on one plate')
         sel.addSelectionFilter('CircularEdges')
@@ -207,12 +217,20 @@ class StandoffCommand(common.Command):
             out.append((c, n, r, edge))
         return out
 
+    def _rays(self, c, n, r):
+        """_hits for one hole, kept while the dialog is open so other settings do not search the whole design again."""
+        rays, bodies = self.measured.get((c, n, r), (None, {}))
+        if rays is None or not all(b.isValid for b in bodies.values()):
+            bodies = {}
+            rays = _hits(c, n, r, bodies)
+            self.measured[(c, n, r)] = rays, bodies
+        return rays, bodies
+
     def _results(self, inputs):
         a = self._read(inputs)
         out = []
         for k, (c, n, r, edge) in enumerate(self._edges(inputs), 1):
-            bodies = {}
-            rays = _hits(c, n, r, bodies)
+            rays, bodies = self._rays(c, n, r)
             ahead = standoff.measure(rays)
             behind = standoff.measure([[(-t, b) for t, b in reversed(ray)] for ray in rays])
             opts = [(m, d) for m, d in ((ahead, n), (behind, tuple(-x for x in n))) if m]
@@ -246,6 +264,8 @@ class StandoffCommand(common.Command):
 
     def execute(self, inputs, preview):
         a = self._read(inputs)
+        if not preview:
+            self.measured = {}                   # OK always measures afresh
         results = self._results(inputs)          # every pick is read here, before the model changes
         good = [r for r in results if 'choice' in r]
         if not good:
@@ -253,13 +273,14 @@ class StandoffCommand(common.Command):
         part, title = a['part'], a['name'].split(' (')[0]
         root = common.design().rootComponent
         joints = []
+        parts = _parts()
         tied = []                                # paths of far plates already held by one standoff
         for r in good:
             x, z, at, prev = r['side'], r['dir'], r['start'], r['near']
             for L in r['choice']['parts']:
                 m = adsk.core.Matrix3D.create()
                 m.setWithCoordinateSystem(_pt(at), _vec(x), _vec(_cross(z, x)), _vec(z))
-                occ = _place(root, standoff.sku(part, L), title, part, L, m)
+                occ = _place(root, parts, standoff.sku(part, L), title, part, L, m)
                 joints.append((occ, prev))
                 at, prev = _add(at, z, L), occ
             # One joint holds the far plate; more would only repeat it. Not across a leftover gap.

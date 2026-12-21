@@ -299,7 +299,7 @@ class MoldCommand(common.Command):
         to_model = fr.matrix()
         for body, _ in made:
             tb.transform(body, to_model)
-        occ = common.new_component('Wheel Mold')
+        occ = common.new_component('Wheel Mold', parent=common.design().rootComponent)
         comp = occ.component
         comp.attributes.add('KTools', 'mold', a['type'])
         peel = None

@@ -102,10 +102,19 @@ def draw_loop(sketch, segs):
             curves.sketchCircles.addByCenterRadius(p3(s[1]), s[2] * MM)
             continue
         if k == 'S':
-            pts = adsk.core.ObjectCollection.create()
-            for q in s[1]:
-                pts.add(p3(q))
-            sp = curves.sketchFittedSplines.add(pts)
+            # Run through the neighbours' end points: a merge afterwards is slow on gears with many teeth.
+            ends = [p3(q) for q in s[1]]
+            if not (len(s) > 2 and s[2]):
+                if cur is not None:
+                    ends[0] = cur
+                if idx == n - 1 and first is not None:
+                    ends[-1] = first
+            try:
+                sp = curves.sketchFittedSplines.add(collection(ends))
+            except Exception:
+                sp = None
+            if not sp:              # draw it apart; the merges below join it
+                sp = curves.sketchFittedSplines.add(collection([p3(q) for q in s[1]]))
             if len(s) > 2 and s[2]:
                 sp.isClosed = True
                 continue
@@ -253,7 +262,12 @@ def cut_loops(comp, body, loops, z=None, depth=None, label='Cut', taper=None):
         angle = adsk.core.ValueInput.createByString('%g deg' % (taper or 0))
         ci.setOneSideExtent(extent, adsk.fusion.ExtentDirections.PositiveExtentDirection, angle)
     ci.participantBodies = [body]
-    return check_health(ext.add(ci), 'The ' + label.lower())
+    feature = check_health(ext.add(ci), 'The ' + label.lower())
+    try:
+        feature.name = label
+    except Exception:
+        pass
+    return feature
 
 
 def check_health(feature, what='The cut'):
@@ -299,11 +313,63 @@ def sketch_of(entity):
         return None
 
 
-def new_component(name):
-    root = design().rootComponent
-    occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+def active_parent():
+    """(component new parts go into, its position or None): the active component, as Fusion's own New Component does."""
+    d = design()
+    try:
+        occ = d.activeOccurrence
+        if occ and not occ.isReferencedComponent:       # a linked file cannot take new parts from here
+            return occ.component, occ.transform2
+    except Exception as err:
+        support.record('KTools', 'Active component', 'Using the top level for the new part.', str(err))
+    return d.rootComponent, None
+
+
+def new_component(name, matrix=None, parent=None):
+    """matrix: position inside the parent. Set it here, not by moving the part later: a moved part leaves Fusion
+    asking to capture or revert its position."""
+    parent = parent or active_parent()[0]
+    occ = parent.occurrences.addNewComponent(matrix or adsk.core.Matrix3D.create())
     occ.component.name = name
+    created.append(occ)
     return occ
+
+
+created = []                  # components made by the command that is running
+
+
+def label(feature, name):
+    """Name a feature so the timeline says what it is."""
+    try:
+        feature.name = name
+    except Exception:
+        pass
+    return feature
+
+
+def marker():
+    """Where the next timeline item goes, or None in a design without a timeline."""
+    try:
+        return design().timeline.markerPosition
+    except Exception:
+        return None
+
+
+def tidy(start, name):
+    """After OK: hide the sketches inside new components and fold this run's timeline items into one named group."""
+    try:
+        for occ in created:
+            for sk in occ.component.sketches:
+                sk.isLightBulbOn = False
+        end = marker()
+        if start is None or end is None or end - start < 2:
+            return
+        group = design().timeline.timelineGroups.add(start, end - 1)
+        if group:
+            group.name = ' + '.join(occ.component.name for occ in created) or name
+            group.isCollapsed = True
+    except Exception as err:         # for example, the timeline marker sits inside another group
+        support.record(name, 'Timeline group', 'The part is complete, but its steps are not grouped.', str(err))
 
 
 class _Created(adsk.core.CommandCreatedEventHandler):
@@ -345,7 +411,10 @@ class _Execute(adsk.core.CommandEventHandler):
 
     def notify(self, args):
         try:
+            created.clear()
+            start = marker()
             self.cmd.execute(args.command.commandInputs, False)
+            tidy(start, self.cmd.NAME)
         except Exception as e:
             args.executeFailed = True
             args.executeFailedMessage = support.explain(self.cmd.NAME, 'creating the part', e)
