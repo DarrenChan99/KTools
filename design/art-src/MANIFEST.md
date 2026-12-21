@@ -1,0 +1,238 @@
+# KTools 2.0 · Phases 1–4
+
+- TC1 · Pulley | resources/pulley/toolclip.png | 300 × 200 | done | src/resources/pulley/toolclip.blend
+- TC1 · Pulley | resources/pulley/toolclip@2x.png | 600 × 400 | done | src/resources/pulley/toolclip@2x.blend
+- TC2 · Belt | resources/belt/toolclip.png | 300 × 200 | done | src/resources/belt/toolclip.blend
+- TC2 · Belt | resources/belt/toolclip@2x.png | 600 × 400 | done | src/resources/belt/toolclip@2x.blend
+- TC3 · Herringbone gear | resources/gear/toolclip.png | 300 × 200 | done | src/resources/gear/toolclip.blend
+- TC3 · Herringbone gear | resources/gear/toolclip@2x.png | 600 × 400 | done | src/resources/gear/toolclip@2x.blend
+- TC4 · Lighten | resources/lighten/toolclip.png | 300 × 200 | done | src/resources/lighten/toolclip.svg
+- TC4 · Lighten | resources/lighten/toolclip@2x.png | 600 × 400 | done | src/resources/lighten/toolclip@2x.svg
+- TC5 · Smart Hole | resources/hole/toolclip.png | 300 × 200 | done | src/resources/hole/toolclip.svg
+- TC5 · Smart Hole | resources/hole/toolclip@2x.png | 600 × 400 | done | src/resources/hole/toolclip@2x.svg
+- TC6 · Standoff | resources/standoff/toolclip.png | 300 × 200 | done | src/resources/standoff/toolclip.blend
+- TC6 · Standoff | resources/standoff/toolclip@2x.png | 600 × 400 | done | src/resources/standoff/toolclip@2x.blend
+- TC7 · Centre Distance | resources/ccdist/toolclip.png | 300 × 200 | done | src/resources/ccdist/toolclip.svg
+- TC7 · Centre Distance | resources/ccdist/toolclip@2x.png | 600 × 400 | done | src/resources/ccdist/toolclip@2x.svg
+- TC8 · Bolt Pattern | resources/bolt/toolclip.png | 300 × 200 | done | src/resources/bolt/toolclip.svg
+- TC8 · Bolt Pattern | resources/bolt/toolclip@2x.png | 600 × 400 | done | src/resources/bolt/toolclip@2x.svg
+- 3D print | resources/options/process/3d-print/16x16.png | 16 × 16 | done | src/resources/options/process/3d-print/16x16.svg
+- 3D print | resources/options/process/3d-print/16x16@2x.png | 32 × 32 | done | src/resources/options/process/3d-print/16x16@2x.svg
+- 3D print | resources/options/process/3d-print/32x32.png | 32 × 32 | done | src/resources/options/process/3d-print/32x32.svg
+- 3D print | resources/options/process/3d-print/32x32@2x.png | 64 × 64 | done | src/resources/options/process/3d-print/32x32@2x.svg
+- Laser | resources/options/process/laser/16x16.png | 16 × 16 | done | src/resources/options/process/laser/16x16.svg
+- Laser | resources/options/process/laser/16x16@2x.png | 32 × 32 | done | src/resources/options/process/laser/16x16@2x.svg
+- Laser | resources/options/process/laser/32x32.png | 32 × 32 | done | src/resources/options/process/laser/32x32.svg
+- Laser | resources/options/process/laser/32x32@2x.png | 64 × 64 | done | src/resources/options/process/laser/32x32@2x.svg
+- CNC | resources/options/process/cnc/16x16.png | 16 × 16 | done | src/resources/options/process/cnc/16x16.svg
+- CNC | resources/options/process/cnc/16x16@2x.png | 32 × 32 | done | src/resources/options/process/cnc/16x16@2x.svg
+- CNC | resources/options/process/cnc/32x32.png | 32 × 32 | done | src/resources/options/process/cnc/32x32.svg
+- CNC | resources/options/process/cnc/32x32@2x.png | 64 × 64 | done | src/resources/options/process/cnc/32x32@2x.svg
+- Round | resources/options/bore/round/16x16.png | 16 × 16 | done | src/resources/options/bore/round/16x16.svg
+- Round | resources/options/bore/round/16x16@2x.png | 32 × 32 | done | src/resources/options/bore/round/16x16@2x.svg
+- Round | resources/options/bore/round/32x32.png | 32 × 32 | done | src/resources/options/bore/round/32x32.svg
+- Round | resources/options/bore/round/32x32@2x.png | 64 × 64 | done | src/resources/options/bore/round/32x32@2x.svg
+- Hex | resources/options/bore/hex/16x16.png | 16 × 16 | done | src/resources/options/bore/hex/16x16.svg
+- Hex | resources/options/bore/hex/16x16@2x.png | 32 × 32 | done | src/resources/options/bore/hex/16x16@2x.svg
+- Hex | resources/options/bore/hex/32x32.png | 32 × 32 | done | src/resources/options/bore/hex/32x32.svg
+- Hex | resources/options/bore/hex/32x32@2x.png | 64 × 64 | done | src/resources/options/bore/hex/32x32@2x.svg
+- None | resources/options/bore/none/16x16.png | 16 × 16 | done | src/resources/options/bore/none/16x16.svg
+- None | resources/options/bore/none/16x16@2x.png | 32 × 32 | done | src/resources/options/bore/none/16x16@2x.svg
+- None | resources/options/bore/none/32x32.png | 32 × 32 | done | src/resources/options/bore/none/32x32.svg
+- None | resources/options/bore/none/32x32@2x.png | 64 × 64 | done | src/resources/options/bore/none/32x32@2x.svg
+- Simple | resources/options/mounting-holes/simple/16x16.png | 16 × 16 | done | src/resources/options/mounting-holes/simple/16x16.svg
+- Simple | resources/options/mounting-holes/simple/16x16@2x.png | 32 × 32 | done | src/resources/options/mounting-holes/simple/16x16@2x.svg
+- Simple | resources/options/mounting-holes/simple/32x32.png | 32 × 32 | done | src/resources/options/mounting-holes/simple/32x32.svg
+- Simple | resources/options/mounting-holes/simple/32x32@2x.png | 64 × 64 | done | src/resources/options/mounting-holes/simple/32x32@2x.svg
+- Counterbore | resources/options/mounting-holes/counterbore/16x16.png | 16 × 16 | done | src/resources/options/mounting-holes/counterbore/16x16.svg
+- Counterbore | resources/options/mounting-holes/counterbore/16x16@2x.png | 32 × 32 | done | src/resources/options/mounting-holes/counterbore/16x16@2x.svg
+- Counterbore | resources/options/mounting-holes/counterbore/32x32.png | 32 × 32 | done | src/resources/options/mounting-holes/counterbore/32x32.svg
+- Counterbore | resources/options/mounting-holes/counterbore/32x32@2x.png | 64 × 64 | done | src/resources/options/mounting-holes/counterbore/32x32@2x.svg
+- Countersink | resources/options/mounting-holes/countersink/16x16.png | 16 × 16 | done | src/resources/options/mounting-holes/countersink/16x16.svg
+- Countersink | resources/options/mounting-holes/countersink/16x16@2x.png | 32 × 32 | done | src/resources/options/mounting-holes/countersink/16x16@2x.svg
+- Countersink | resources/options/mounting-holes/countersink/32x32.png | 32 × 32 | done | src/resources/options/mounting-holes/countersink/32x32.svg
+- Countersink | resources/options/mounting-holes/countersink/32x32@2x.png | 64 × 64 | done | src/resources/options/mounting-holes/countersink/32x32@2x.svg
+- None | resources/options/mounting-holes/none/16x16.png | 16 × 16 | done | src/resources/options/mounting-holes/none/16x16.svg
+- None | resources/options/mounting-holes/none/16x16@2x.png | 32 × 32 | done | src/resources/options/mounting-holes/none/16x16@2x.svg
+- None | resources/options/mounting-holes/none/32x32.png | 32 × 32 | done | src/resources/options/mounting-holes/none/32x32.svg
+- None | resources/options/mounting-holes/none/32x32@2x.png | 64 × 64 | done | src/resources/options/mounting-holes/none/32x32@2x.svg
+- 2 pulleys | resources/options/layout/2-pulleys/16x16.png | 16 × 16 | done | src/resources/options/layout/2-pulleys/16x16.svg
+- 2 pulleys | resources/options/layout/2-pulleys/16x16@2x.png | 32 × 32 | done | src/resources/options/layout/2-pulleys/16x16@2x.svg
+- 2 pulleys | resources/options/layout/2-pulleys/32x32.png | 32 × 32 | done | src/resources/options/layout/2-pulleys/32x32.svg
+- 2 pulleys | resources/options/layout/2-pulleys/32x32@2x.png | 64 × 64 | done | src/resources/options/layout/2-pulleys/32x32@2x.svg
+- 2 pulleys 1 idler | resources/options/layout/2-pulleys-1-idler/16x16.png | 16 × 16 | done | src/resources/options/layout/2-pulleys-1-idler/16x16.svg
+- 2 pulleys 1 idler | resources/options/layout/2-pulleys-1-idler/16x16@2x.png | 32 × 32 | done | src/resources/options/layout/2-pulleys-1-idler/16x16@2x.svg
+- 2 pulleys 1 idler | resources/options/layout/2-pulleys-1-idler/32x32.png | 32 × 32 | done | src/resources/options/layout/2-pulleys-1-idler/32x32.svg
+- 2 pulleys 1 idler | resources/options/layout/2-pulleys-1-idler/32x32@2x.png | 64 × 64 | done | src/resources/options/layout/2-pulleys-1-idler/32x32@2x.svg
+- 2 pulleys 2 idlers | resources/options/layout/2-pulleys-2-idlers/16x16.png | 16 × 16 | done | src/resources/options/layout/2-pulleys-2-idlers/16x16.svg
+- 2 pulleys 2 idlers | resources/options/layout/2-pulleys-2-idlers/16x16@2x.png | 32 × 32 | done | src/resources/options/layout/2-pulleys-2-idlers/16x16@2x.svg
+- 2 pulleys 2 idlers | resources/options/layout/2-pulleys-2-idlers/32x32.png | 32 × 32 | done | src/resources/options/layout/2-pulleys-2-idlers/32x32.svg
+- 2 pulleys 2 idlers | resources/options/layout/2-pulleys-2-idlers/32x32@2x.png | 64 × 64 | done | src/resources/options/layout/2-pulleys-2-idlers/32x32@2x.svg
+- 3 pulleys | resources/options/layout/3-pulleys/16x16.png | 16 × 16 | done | src/resources/options/layout/3-pulleys/16x16.svg
+- 3 pulleys | resources/options/layout/3-pulleys/16x16@2x.png | 32 × 32 | done | src/resources/options/layout/3-pulleys/16x16@2x.svg
+- 3 pulleys | resources/options/layout/3-pulleys/32x32.png | 32 × 32 | done | src/resources/options/layout/3-pulleys/32x32.svg
+- 3 pulleys | resources/options/layout/3-pulleys/32x32@2x.png | 64 × 64 | done | src/resources/options/layout/3-pulleys/32x32@2x.svg
+- 3 pulleys 1 idler | resources/options/layout/3-pulleys-1-idler/16x16.png | 16 × 16 | done | src/resources/options/layout/3-pulleys-1-idler/16x16.svg
+- 3 pulleys 1 idler | resources/options/layout/3-pulleys-1-idler/16x16@2x.png | 32 × 32 | done | src/resources/options/layout/3-pulleys-1-idler/16x16@2x.svg
+- 3 pulleys 1 idler | resources/options/layout/3-pulleys-1-idler/32x32.png | 32 × 32 | done | src/resources/options/layout/3-pulleys-1-idler/32x32.svg
+- 3 pulleys 1 idler | resources/options/layout/3-pulleys-1-idler/32x32@2x.png | 64 × 64 | done | src/resources/options/layout/3-pulleys-1-idler/32x32@2x.svg
+- 3 pulleys 2 idlers | resources/options/layout/3-pulleys-2-idlers/16x16.png | 16 × 16 | done | src/resources/options/layout/3-pulleys-2-idlers/16x16.svg
+- 3 pulleys 2 idlers | resources/options/layout/3-pulleys-2-idlers/16x16@2x.png | 32 × 32 | done | src/resources/options/layout/3-pulleys-2-idlers/16x16@2x.svg
+- 3 pulleys 2 idlers | resources/options/layout/3-pulleys-2-idlers/32x32.png | 32 × 32 | done | src/resources/options/layout/3-pulleys-2-idlers/32x32.svg
+- 3 pulleys 2 idlers | resources/options/layout/3-pulleys-2-idlers/32x32@2x.png | 64 × 64 | done | src/resources/options/layout/3-pulleys-2-idlers/32x32@2x.svg
+- Default | resources/options/strength/default/16x16.png | 16 × 16 | done | src/resources/options/strength/default/16x16.svg
+- Default | resources/options/strength/default/16x16@2x.png | 32 × 32 | done | src/resources/options/strength/default/16x16@2x.svg
+- Default | resources/options/strength/default/32x32.png | 32 × 32 | done | src/resources/options/strength/default/32x32.svg
+- Default | resources/options/strength/default/32x32@2x.png | 64 × 64 | done | src/resources/options/strength/default/32x32@2x.svg
+- Reinforced | resources/options/strength/reinforced/16x16.png | 16 × 16 | done | src/resources/options/strength/reinforced/16x16.svg
+- Reinforced | resources/options/strength/reinforced/16x16@2x.png | 32 × 32 | done | src/resources/options/strength/reinforced/16x16@2x.svg
+- Reinforced | resources/options/strength/reinforced/32x32.png | 32 × 32 | done | src/resources/options/strength/reinforced/32x32.svg
+- Reinforced | resources/options/strength/reinforced/32x32@2x.png | 64 × 64 | done | src/resources/options/strength/reinforced/32x32@2x.svg
+- Competition | resources/options/strength/competition/16x16.png | 16 × 16 | done | src/resources/options/strength/competition/16x16.svg
+- Competition | resources/options/strength/competition/16x16@2x.png | 32 × 32 | done | src/resources/options/strength/competition/16x16@2x.svg
+- Competition | resources/options/strength/competition/32x32.png | 32 × 32 | done | src/resources/options/strength/competition/32x32.svg
+- Competition | resources/options/strength/competition/32x32@2x.png | 64 × 64 | done | src/resources/options/strength/competition/32x32@2x.svg
+- Truss | resources/patterns/0/16x16.png | 16 × 16 | done | src/resources/patterns/0/16x16.svg
+- Truss | resources/patterns/0/16x16@2x.png | 32 × 32 | done | src/resources/patterns/0/16x16@2x.svg
+- Truss | resources/patterns/0/32x32.png | 32 × 32 | done | src/resources/patterns/0/32x32.svg
+- Truss | resources/patterns/0/32x32@2x.png | 64 × 64 | done | src/resources/patterns/0/32x32@2x.svg
+- Bearing anchors | resources/patterns/1/16x16.png | 16 × 16 | done | src/resources/patterns/1/16x16.svg
+- Bearing anchors | resources/patterns/1/16x16@2x.png | 32 × 32 | done | src/resources/patterns/1/16x16@2x.svg
+- Bearing anchors | resources/patterns/1/32x32.png | 32 × 32 | done | src/resources/patterns/1/32x32.svg
+- Bearing anchors | resources/patterns/1/32x32@2x.png | 64 × 64 | done | src/resources/patterns/1/32x32@2x.svg
+- Staggered | resources/patterns/2/16x16.png | 16 × 16 | done | src/resources/patterns/2/16x16.svg
+- Staggered | resources/patterns/2/16x16@2x.png | 32 × 32 | done | src/resources/patterns/2/16x16@2x.svg
+- Staggered | resources/patterns/2/32x32.png | 32 × 32 | done | src/resources/patterns/2/32x32.svg
+- Staggered | resources/patterns/2/32x32@2x.png | 64 × 64 | done | src/resources/patterns/2/32x32@2x.svg
+- Voronoi | resources/patterns/3/16x16.png | 16 × 16 | done | src/resources/patterns/3/16x16.svg
+- Voronoi | resources/patterns/3/16x16@2x.png | 32 × 32 | done | src/resources/patterns/3/16x16@2x.svg
+- Voronoi | resources/patterns/3/32x32.png | 32 × 32 | done | src/resources/patterns/3/32x32.svg
+- Voronoi | resources/patterns/3/32x32@2x.png | 64 × 64 | done | src/resources/patterns/3/32x32@2x.svg
+- Honeycomb | resources/patterns/4/16x16.png | 16 × 16 | done | src/resources/patterns/4/16x16.svg
+- Honeycomb | resources/patterns/4/16x16@2x.png | 32 × 32 | done | src/resources/patterns/4/16x16@2x.svg
+- Honeycomb | resources/patterns/4/32x32.png | 32 × 32 | done | src/resources/patterns/4/32x32.svg
+- Honeycomb | resources/patterns/4/32x32@2x.png | 64 × 64 | done | src/resources/patterns/4/32x32@2x.svg
+- Square grid | resources/patterns/5/16x16.png | 16 × 16 | done | src/resources/patterns/5/16x16.svg
+- Square grid | resources/patterns/5/16x16@2x.png | 32 × 32 | done | src/resources/patterns/5/16x16@2x.svg
+- Square grid | resources/patterns/5/32x32.png | 32 × 32 | done | src/resources/patterns/5/32x32.svg
+- Square grid | resources/patterns/5/32x32@2x.png | 64 × 64 | done | src/resources/patterns/5/32x32@2x.svg
+- Diamond grid | resources/patterns/6/16x16.png | 16 × 16 | done | src/resources/patterns/6/16x16.svg
+- Diamond grid | resources/patterns/6/16x16@2x.png | 32 × 32 | done | src/resources/patterns/6/16x16@2x.svg
+- Diamond grid | resources/patterns/6/32x32.png | 32 × 32 | done | src/resources/patterns/6/32x32.svg
+- Diamond grid | resources/patterns/6/32x32@2x.png | 64 × 64 | done | src/resources/patterns/6/32x32@2x.svg
+- Gear spokes | resources/patterns/7/16x16.png | 16 × 16 | done | src/resources/patterns/7/16x16.svg
+- Gear spokes | resources/patterns/7/16x16@2x.png | 32 × 32 | done | src/resources/patterns/7/16x16@2x.svg
+- Gear spokes | resources/patterns/7/32x32.png | 32 × 32 | done | src/resources/patterns/7/32x32.svg
+- Gear spokes | resources/patterns/7/32x32@2x.png | 64 × 64 | done | src/resources/patterns/7/32x32@2x.svg
+- Sketch + through cut | resources/options/result/sketch-through-cut/16x16.png | 16 × 16 | done | src/resources/options/result/sketch-through-cut/16x16.svg
+- Sketch + through cut | resources/options/result/sketch-through-cut/16x16@2x.png | 32 × 32 | done | src/resources/options/result/sketch-through-cut/16x16@2x.svg
+- Sketch + through cut | resources/options/result/sketch-through-cut/32x32.png | 32 × 32 | done | src/resources/options/result/sketch-through-cut/32x32.svg
+- Sketch + through cut | resources/options/result/sketch-through-cut/32x32@2x.png | 64 × 64 | done | src/resources/options/result/sketch-through-cut/32x32@2x.svg
+- Sketch + depth cut | resources/options/result/sketch-depth-cut/16x16.png | 16 × 16 | done | src/resources/options/result/sketch-depth-cut/16x16.svg
+- Sketch + depth cut | resources/options/result/sketch-depth-cut/16x16@2x.png | 32 × 32 | done | src/resources/options/result/sketch-depth-cut/16x16@2x.svg
+- Sketch + depth cut | resources/options/result/sketch-depth-cut/32x32.png | 32 × 32 | done | src/resources/options/result/sketch-depth-cut/32x32.svg
+- Sketch + depth cut | resources/options/result/sketch-depth-cut/32x32@2x.png | 64 × 64 | done | src/resources/options/result/sketch-depth-cut/32x32@2x.svg
+- Sketch only | resources/options/result/sketch-only/16x16.png | 16 × 16 | done | src/resources/options/result/sketch-only/16x16.svg
+- Sketch only | resources/options/result/sketch-only/16x16@2x.png | 32 × 32 | done | src/resources/options/result/sketch-only/16x16@2x.svg
+- Sketch only | resources/options/result/sketch-only/32x32.png | 32 × 32 | done | src/resources/options/result/sketch-only/32x32.svg
+- Sketch only | resources/options/result/sketch-only/32x32@2x.png | 64 × 64 | done | src/resources/options/result/sketch-only/32x32@2x.svg
+- 1501 standoff | resources/options/part/1501-standoff/16x16.png | 16 × 16 | done | src/resources/options/part/1501-standoff/16x16.svg
+- 1501 standoff | resources/options/part/1501-standoff/16x16@2x.png | 32 × 32 | done | src/resources/options/part/1501-standoff/16x16@2x.svg
+- 1501 standoff | resources/options/part/1501-standoff/32x32.png | 32 × 32 | done | src/resources/options/part/1501-standoff/32x32.svg
+- 1501 standoff | resources/options/part/1501-standoff/32x32@2x.png | 64 × 64 | done | src/resources/options/part/1501-standoff/32x32@2x.svg
+- 1106 square beam | resources/options/part/1106-square-beam/16x16.png | 16 × 16 | done | src/resources/options/part/1106-square-beam/16x16.svg
+- 1106 square beam | resources/options/part/1106-square-beam/16x16@2x.png | 32 × 32 | done | src/resources/options/part/1106-square-beam/16x16@2x.svg
+- 1106 square beam | resources/options/part/1106-square-beam/32x32.png | 32 × 32 | done | src/resources/options/part/1106-square-beam/32x32.svg
+- 1106 square beam | resources/options/part/1106-square-beam/32x32@2x.png | 64 × 64 | done | src/resources/options/part/1106-square-beam/32x32@2x.svg
+- Bolt circle | resources/options/shape/bolt-circle/16x16.png | 16 × 16 | done | src/resources/options/shape/bolt-circle/16x16.svg
+- Bolt circle | resources/options/shape/bolt-circle/16x16@2x.png | 32 × 32 | done | src/resources/options/shape/bolt-circle/16x16@2x.svg
+- Bolt circle | resources/options/shape/bolt-circle/32x32.png | 32 × 32 | done | src/resources/options/shape/bolt-circle/32x32.svg
+- Bolt circle | resources/options/shape/bolt-circle/32x32@2x.png | 64 × 64 | done | src/resources/options/shape/bolt-circle/32x32@2x.svg
+- Square | resources/options/shape/square/16x16.png | 16 × 16 | done | src/resources/options/shape/square/16x16.svg
+- Square | resources/options/shape/square/16x16@2x.png | 32 × 32 | done | src/resources/options/shape/square/16x16@2x.svg
+- Square | resources/options/shape/square/32x32.png | 32 × 32 | done | src/resources/options/shape/square/32x32.svg
+- Square | resources/options/shape/square/32x32@2x.png | 64 × 64 | done | src/resources/options/shape/square/32x32@2x.svg
+- Rectangle | resources/options/shape/rectangle/16x16.png | 16 × 16 | done | src/resources/options/shape/rectangle/16x16.svg
+- Rectangle | resources/options/shape/rectangle/16x16@2x.png | 32 × 32 | done | src/resources/options/shape/rectangle/16x16@2x.svg
+- Rectangle | resources/options/shape/rectangle/32x32.png | 32 × 32 | done | src/resources/options/shape/rectangle/32x32.svg
+- Rectangle | resources/options/shape/rectangle/32x32@2x.png | 64 × 64 | done | src/resources/options/shape/rectangle/32x32@2x.svg
+- Grid | resources/options/shape/grid/16x16.png | 16 × 16 | done | src/resources/options/shape/grid/16x16.svg
+- Grid | resources/options/shape/grid/16x16@2x.png | 32 × 32 | done | src/resources/options/shape/grid/16x16@2x.svg
+- Grid | resources/options/shape/grid/32x32.png | 32 × 32 | done | src/resources/options/shape/grid/32x32.svg
+- Grid | resources/options/shape/grid/32x32@2x.png | 64 × 64 | done | src/resources/options/shape/grid/32x32@2x.svg
+- goBILDA face | resources/options/shape/gobilda-face/16x16.png | 16 × 16 | done | src/resources/options/shape/gobilda-face/16x16.svg
+- goBILDA face | resources/options/shape/gobilda-face/16x16@2x.png | 32 × 32 | done | src/resources/options/shape/gobilda-face/16x16@2x.svg
+- goBILDA face | resources/options/shape/gobilda-face/32x32.png | 32 × 32 | done | src/resources/options/shape/gobilda-face/32x32.svg
+- goBILDA face | resources/options/shape/gobilda-face/32x32@2x.png | 64 × 64 | done | src/resources/options/shape/gobilda-face/32x32@2x.svg
+- Clearance | resources/options/fit/clearance/16x16.png | 16 × 16 | done | src/resources/options/fit/clearance/16x16.svg
+- Clearance | resources/options/fit/clearance/16x16@2x.png | 32 × 32 | done | src/resources/options/fit/clearance/16x16@2x.svg
+- Clearance | resources/options/fit/clearance/32x32.png | 32 × 32 | done | src/resources/options/fit/clearance/32x32.svg
+- Clearance | resources/options/fit/clearance/32x32@2x.png | 64 × 64 | done | src/resources/options/fit/clearance/32x32@2x.svg
+- Tap | resources/options/fit/tap/16x16.png | 16 × 16 | done | src/resources/options/fit/tap/16x16.svg
+- Tap | resources/options/fit/tap/16x16@2x.png | 32 × 32 | done | src/resources/options/fit/tap/16x16@2x.svg
+- Tap | resources/options/fit/tap/32x32.png | 32 × 32 | done | src/resources/options/fit/tap/32x32.svg
+- Tap | resources/options/fit/tap/32x32@2x.png | 64 × 64 | done | src/resources/options/fit/tap/32x32@2x.svg
+- Heat set insert | resources/options/fit/heat-set-insert/16x16.png | 16 × 16 | done | src/resources/options/fit/heat-set-insert/16x16.svg
+- Heat set insert | resources/options/fit/heat-set-insert/16x16@2x.png | 32 × 32 | done | src/resources/options/fit/heat-set-insert/16x16@2x.svg
+- Heat set insert | resources/options/fit/heat-set-insert/32x32.png | 32 × 32 | done | src/resources/options/fit/heat-set-insert/32x32.svg
+- Heat set insert | resources/options/fit/heat-set-insert/32x32@2x.png | 64 × 64 | done | src/resources/options/fit/heat-set-insert/32x32@2x.svg
+- Counterbore | resources/options/fit/counterbore/16x16.png | 16 × 16 | done | src/resources/options/fit/counterbore/16x16.svg
+- Counterbore | resources/options/fit/counterbore/16x16@2x.png | 32 × 32 | done | src/resources/options/fit/counterbore/16x16@2x.svg
+- Counterbore | resources/options/fit/counterbore/32x32.png | 32 × 32 | done | src/resources/options/fit/counterbore/32x32.svg
+- Counterbore | resources/options/fit/counterbore/32x32@2x.png | 64 × 64 | done | src/resources/options/fit/counterbore/32x32@2x.svg
+- Countersink | resources/options/fit/countersink/16x16.png | 16 × 16 | done | src/resources/options/fit/countersink/16x16.svg
+- Countersink | resources/options/fit/countersink/16x16@2x.png | 32 × 32 | done | src/resources/options/fit/countersink/16x16@2x.svg
+- Countersink | resources/options/fit/countersink/32x32.png | 32 × 32 | done | src/resources/options/fit/countersink/32x32.svg
+- Countersink | resources/options/fit/countersink/32x32@2x.png | 64 × 64 | done | src/resources/options/fit/countersink/32x32@2x.svg
+- Press fit | resources/options/fit/press-fit/16x16.png | 16 × 16 | done | src/resources/options/fit/press-fit/16x16.svg
+- Press fit | resources/options/fit/press-fit/16x16@2x.png | 32 × 32 | done | src/resources/options/fit/press-fit/16x16@2x.svg
+- Press fit | resources/options/fit/press-fit/32x32.png | 32 × 32 | done | src/resources/options/fit/press-fit/32x32.svg
+- Press fit | resources/options/fit/press-fit/32x32@2x.png | 64 × 64 | done | src/resources/options/fit/press-fit/32x32@2x.svg
+- Update preview | resources/options/footer/update-preview/16x16.png | 16 × 16 | done | src/resources/options/footer/update-preview/16x16.svg
+- Update preview | resources/options/footer/update-preview/16x16@2x.png | 32 × 32 | done | src/resources/options/footer/update-preview/16x16@2x.svg
+- Update preview | resources/options/footer/update-preview/32x32.png | 32 × 32 | done | src/resources/options/footer/update-preview/32x32.svg
+- Update preview | resources/options/footer/update-preview/32x32@2x.png | 64 × 64 | done | src/resources/options/footer/update-preview/32x32@2x.svg
+- PR1 · goBILDA sonic hub | resources/presets/pattern/gobilda-sonic-hub.png | 240 × 150 | question | src/resources/presets/pattern/gobilda-sonic-hub.svg
+- PR1 · goBILDA sonic hub | resources/presets/pattern/gobilda-sonic-hub@2x.png | 480 × 300 | question | src/resources/presets/pattern/gobilda-sonic-hub@2x.svg
+- PR2 · goBILDA sonic hub shaft clearance | resources/presets/pattern/gobilda-sonic-hub-shaft-clearance.png | 240 × 150 | question | src/resources/presets/pattern/gobilda-sonic-hub-shaft-clearance.svg
+- PR2 · goBILDA sonic hub shaft clearance | resources/presets/pattern/gobilda-sonic-hub-shaft-clearance@2x.png | 480 × 300 | question | src/resources/presets/pattern/gobilda-sonic-hub-shaft-clearance@2x.svg
+- PR3 · goBILDA u channel face 1120 2 bearing holes | resources/presets/pattern/gobilda-u-channel-face-1120-2-bearing-holes.png | 240 × 150 | question | src/resources/presets/pattern/gobilda-u-channel-face-1120-2-bearing-holes.svg
+- PR3 · goBILDA u channel face 1120 2 bearing holes | resources/presets/pattern/gobilda-u-channel-face-1120-2-bearing-holes@2x.png | 480 × 300 | question | src/resources/presets/pattern/gobilda-u-channel-face-1120-2-bearing-holes@2x.svg
+- PR4 · goBILDA u channel face 1120 1 bearing hole | resources/presets/pattern/gobilda-u-channel-face-1120-1-bearing-hole.png | 240 × 150 | question | src/resources/presets/pattern/gobilda-u-channel-face-1120-1-bearing-hole.svg
+- PR4 · goBILDA u channel face 1120 1 bearing hole | resources/presets/pattern/gobilda-u-channel-face-1120-1-bearing-hole@2x.png | 480 × 300 | question | src/resources/presets/pattern/gobilda-u-channel-face-1120-1-bearing-hole@2x.svg
+- PR5 · goBILDA low side u channel face 1121 | resources/presets/pattern/gobilda-low-side-u-channel-face-1121.png | 240 × 150 | question | src/resources/presets/pattern/gobilda-low-side-u-channel-face-1121.svg
+- PR5 · goBILDA low side u channel face 1121 | resources/presets/pattern/gobilda-low-side-u-channel-face-1121@2x.png | 480 × 300 | question | src/resources/presets/pattern/gobilda-low-side-u-channel-face-1121@2x.svg
+- PR6 · goBILDA mini low side u channel face 1143 | resources/presets/pattern/gobilda-mini-low-side-u-channel-face-1143.png | 240 × 150 | question | src/resources/presets/pattern/gobilda-mini-low-side-u-channel-face-1143.svg
+- PR6 · goBILDA mini low side u channel face 1143 | resources/presets/pattern/gobilda-mini-low-side-u-channel-face-1143@2x.png | 480 × 300 | question | src/resources/presets/pattern/gobilda-mini-low-side-u-channel-face-1143@2x.svg
+- PR7 · goBILDA square beam 1106 | resources/presets/pattern/gobilda-square-beam-1106.png | 240 × 150 | done | src/resources/presets/pattern/gobilda-square-beam-1106.svg
+- PR7 · goBILDA square beam 1106 | resources/presets/pattern/gobilda-square-beam-1106@2x.png | 480 × 300 | done | src/resources/presets/pattern/gobilda-square-beam-1106@2x.svg
+- PR8 · goBILDA 8 mm grid | resources/presets/pattern/gobilda-8-mm-grid.png | 240 × 150 | done | src/resources/presets/pattern/gobilda-8-mm-grid.svg
+- PR8 · goBILDA 8 mm grid | resources/presets/pattern/gobilda-8-mm-grid@2x.png | 480 × 300 | done | src/resources/presets/pattern/gobilda-8-mm-grid@2x.svg
+- PR9 · goBILDA yellow jacket face | resources/presets/pattern/gobilda-yellow-jacket-face.png | 240 × 150 | question | src/resources/presets/pattern/gobilda-yellow-jacket-face.svg
+- PR9 · goBILDA yellow jacket face | resources/presets/pattern/gobilda-yellow-jacket-face@2x.png | 480 × 300 | question | src/resources/presets/pattern/gobilda-yellow-jacket-face@2x.svg
+- PR10 · REV ultraplanetary face | resources/presets/pattern/rev-ultraplanetary-face.png | 240 × 150 | question | src/resources/presets/pattern/rev-ultraplanetary-face.svg
+- PR10 · REV ultraplanetary face | resources/presets/pattern/rev-ultraplanetary-face@2x.png | 480 × 300 | question | src/resources/presets/pattern/rev-ultraplanetary-face@2x.svg
+- PR11 · REV core hex motor | resources/presets/pattern/rev-core-hex-motor.png | 240 × 150 | question | src/resources/presets/pattern/rev-core-hex-motor.svg
+- PR11 · REV core hex motor | resources/presets/pattern/rev-core-hex-motor@2x.png | 480 × 300 | question | src/resources/presets/pattern/rev-core-hex-motor@2x.svg
+- PR12 · standard servo | resources/presets/pattern/standard-servo.png | 240 × 150 | question | src/resources/presets/pattern/standard-servo.svg
+- PR12 · standard servo | resources/presets/pattern/standard-servo@2x.png | 480 × 300 | question | src/resources/presets/pattern/standard-servo@2x.svg
+- PR13 · custom bolt circle | resources/presets/pattern/custom-bolt-circle.png | 240 × 150 | done | src/resources/presets/pattern/custom-bolt-circle.svg
+- PR13 · custom bolt circle | resources/presets/pattern/custom-bolt-circle@2x.png | 480 × 300 | done | src/resources/presets/pattern/custom-bolt-circle@2x.svg
+- DG1 · Pulley flanges | docs/img/dg1.png | 900 × 600 | done | src/docs/img/dg1.svg
+- DG1 · Pulley flanges | docs/img/dg1@2x.png | 1800 × 1200 | done | src/docs/img/dg1@2x.svg
+- DG2 · Belt layouts | docs/img/dg2.png | 900 × 600 | done | src/docs/img/dg2.svg
+- DG2 · Belt layouts | docs/img/dg2@2x.png | 1800 × 1200 | done | src/docs/img/dg2@2x.svg
+- DG3 · Herringbone gear | docs/img/dg3.png | 900 × 600 | done | src/docs/img/dg3.svg
+- DG3 · Herringbone gear | docs/img/dg3@2x.png | 1800 × 1200 | done | src/docs/img/dg3@2x.svg
+- DG4 · Lighten dimensions | docs/img/dg4.png | 900 × 600 | done | src/docs/img/dg4.svg
+- DG4 · Lighten dimensions | docs/img/dg4@2x.png | 1800 × 1200 | done | src/docs/img/dg4@2x.svg
+- DG5 · Lighten strength | docs/img/dg5.png | 900 × 600 | done | src/docs/img/dg5.svg
+- DG5 · Lighten strength | docs/img/dg5@2x.png | 1800 × 1200 | done | src/docs/img/dg5@2x.svg
+- DG6 · Smart Hole fits | docs/img/dg6.png | 900 × 600 | done | src/docs/img/dg6.svg
+- DG6 · Smart Hole fits | docs/img/dg6@2x.png | 1800 × 1200 | done | src/docs/img/dg6@2x.svg
+- DG7 · Standoff stack-up | docs/img/dg7.png | 900 × 600 | done | src/docs/img/dg7.svg
+- DG7 · Standoff stack-up | docs/img/dg7@2x.png | 1800 × 1200 | done | src/docs/img/dg7@2x.svg
+- DG8 · Bolt Pattern shapes | docs/img/dg8.png | 900 × 600 | done | src/docs/img/dg8.svg
+- DG8 · Bolt Pattern shapes | docs/img/dg8@2x.png | 1800 × 1200 | done | src/docs/img/dg8@2x.svg
+- DG9 · Dialog footer | docs/img/dg9.png | 900 × 600 | done | src/docs/img/dg9.svg
+- DG9 · Dialog footer | docs/img/dg9@2x.png | 1800 × 1200 | done | src/docs/img/dg9@2x.svg

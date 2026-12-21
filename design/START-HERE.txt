@@ -1,8 +1,8 @@
-KTools 1.3.0    /    Kalipso 23346
+KTools 1.4.0    /    Kalipso 23346
 Fusion add-in for Windows and macOS
 
 1   Review
-Open KTools-Review-1.3.0.html in a browser. Tabs: Tools, Screens, Icons.
+Open KTools-Review-1.4.0.html in a browser. Tabs: Tools, Screens, Icons.
 
 2   Install or update
 Stop the running KTools in Scripts and Add-Ins. Keep a copy of any edited
@@ -37,13 +37,27 @@ Note the command, the inputs and the help code, and send a screenshot of
 the dialog. Logs: %USERPROFILE%\KTools\KTools.log or ~/KTools/KTools.log.
 
 5   What was checked here
-106 Python checks pass, including gear outlines (closed from root to tip
+140 Python checks pass, including gear outlines (closed from root to tip
 for 8 to 90 teeth), a pixel test that a gear pair never overlaps through
 a full tooth of rotation, centre distances that agree with the belt
 solver, and all hole fits and bolt presets. Simulated dialogs open and
 update for all eight commands. Real Fusion features (sweep with twist,
 mirror, hole features, sketch text) have not run. Hole sizes and bolt
 presets marked "check" are starting values: print a test card first.
+
+New in 1.4.0 - quick checks (the new pictures)
+- Hover over each KTools button on the Solid tab and wait: a picture of what it
+  makes should appear under the hover text. Say if it is missing, blurry or cut off.
+- Open Smart Hole: Fit and Made by show a small picture beside each choice.
+  Also check Pulley (Shape, Mounting holes), Belt (Layout), Gear (Shape),
+  Lighten (Strength, Style, Result), Standoff (Part), Bolt Pattern (Shape, Fit,
+  Made by). Look at them in both the light and dark Fusion themes.
+- Lighten on a gear: the style list should show the new Gear spokes icon.
+- Every dialog: the Update preview button shows a refresh icon. Say if the
+  words "Update preview" are gone.
+- Bolt Pattern: a hole picture appears under Pattern and changes when you pick
+  another preset. Check it fits the dialog width; it hides for 608 bearing seat.
+- Wheel Mold is not on the toolbar yet on purpose.
 
 New in 1.3.0 - quick checks
 - Any tool: change a few numbers. Nothing should rebuild; the bottom line says

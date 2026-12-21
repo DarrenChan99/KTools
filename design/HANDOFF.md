@@ -15,6 +15,7 @@ A Fusion (Autodesk Fusion 360) Python add-in for FTC team 23346 (Kalipso). Eight
 | Lighten | Solid tab > KTools | Automatic pockets on a flat part, by material and strength level, several pattern styles |
 | Smart Hole | Solid tab > KTools | Hole sized by fastener, fit and process; remembers each user's sizes |
 | Standoff | Solid tab > KTools | goBILDA 1501 standoffs or 1106 square beam between two plates, with screws and shims |
+| Wheel Mold | Solid tab > KTools | Two-part (screwed ring) or peel-off mold around any wheel body, with a cast-in gear insert (unreleased) |
 | Centre Distance | Sketch > Create > KTools | Exact centre distance for belts, chain or gears, drawn as an editable sketch line |
 | Bolt Pattern | Sketch > Create > KTools | goBILDA, motor, servo and custom patterns, cut as Smart Holes |
 
@@ -68,6 +69,29 @@ PLA/PETG; plates mostly 3.175 mm, some 2.6 mm. goBILDA hardware first, REV secon
     Screws are the longest stock M4 that fits. Bodies are simple stand-ins (cylinder or square prism, screw,
     shim) made with `TemporaryBRepManager` in one base feature, in a new `Standoffs` component.
     Stock lengths are from gobilda.com (2026-12-20) in `hardware.json` `standoffs` and `screws`.
+    Icon: the approved "Drilled beam" card (`resources/icons_src/art/standoff-card.png`), cut with the
+    `tools/icons_from_art.py` matte; not drawn by `tools/icons.py`.
+
+- **1.4.0** (not released, not run in Fusion): the art pack (`~/Downloads/KTools-art.zip`, brief
+  `design/art-brief/KTools-art-brief.md`; the art agent's notes and SVG/Blender sources are in `design/art-src/`).
+  - Tool clips `resources/<icon>/toolclip.png` (+ `@2x`) for the eight released commands. `Command.TIP_IMAGE`
+    now defaults to `toolclip.png` and is used only if the file exists (Wheel Mold has none yet).
+  - Option glyphs in `resources/options/<list>/<slug(item)>/` (16, 32 px, each with `@2x`). `common.add_dd(...,
+    icons='fit')` switches a list to `LabeledIconDropDownStyle`; `common.slug()` turns an item label into the folder
+    name. On import the art agent's slugs for two Standoff parts and three presets were renamed to `slug(label)`, so
+    the code has a single naming rule. Renaming a list item means renaming its folder; `check_dialogs.py` fails if
+    any item of a pictured list has no folder.
+  - Lighten styles `resources/patterns/0`-`7` redrawn (old mint-on-navy set and its unused 24/48/64 px files
+    removed); `7` is Gear spokes.
+  - Update preview button has the refresh glyph (`resources/options/footer/update-preview`).
+  - Bolt Pattern: an `ImageCommandInput` (`pic`) under Pattern shows `resources/presets/pattern/<slug>.png`
+    and is hidden for presets without one (608 bearing seat). It follows the preset, not later edits to the
+    Shape or numbers.
+  - Diagrams DG1-DG9 in `design/img/`, shown in `design/SETTINGS.md` (`tools/make_docs.py` `DIAGRAMS`).
+  - Wheel Mold stays off the toolbar (`MoldCommand.RELEASED = False`) until its build has run in Fusion; it is
+    still built by the checks and the review page.
+  - Not delivered yet: per-setting hover pictures (ST), priority-2 glyphs (belt profile, material, set spacing
+    by, gear mounting), Wheel Mold icon variants, TC9 and DG10.
 
 ## Not verified
 
@@ -77,7 +101,10 @@ Nothing from 1.1.0, 1.2.0 or 1.3.0 has run inside Fusion. For 1.3.0 check first:
 with plain Python and a stand-in for Fusion's input API. Expect first-run fixes. Riskiest Fusion calls:
 the gear's twisted sweep (falls back to a loft), Centre Distance's sketch text, countersink holes
 (`createCountersinkInput`), the sketch panel id `SketchCreatePanel`, and the custom-event preview timer
-now used by every dialog. Standoff: `findBRepUsingRay` (hit order and hit points), circular edge
+now used by every dialog. For 1.4.0 check first: the hover tool clip shows at all and whether Fusion uses
+the `@2x` file; the 240 px Bolt Pattern picture fits the default dialog width (about 250 px) and changing
+`imageFile` swaps it; the `LabeledIconDropDownStyle` lists show their glyphs on both themes; the Update preview
+button still shows its words next to its glyph. Standoff: `findBRepUsingRay` (hit order and hit points), circular edge
 `geometry.center/normal` on proxies, `TemporaryBRepManager` bodies added through a base feature, and the
 square beam's rotation (set to an arbitrary perpendicular; rotate by hand if needed).
 
@@ -87,11 +114,17 @@ counts, Sonic Hub centre hole, Yellow Jacket / REV / servo presets, flat-head an
 
 ## Planned next (plan first, no code until approved)
 
-- **Wheel mold**: two-part mold built around a wheel and its core (overmold), parametric number of screws.
-  Needs: what is poured (urethane, silicone), pour and vent placement.
-- **Picture docs**: an image list (`design/IMAGES.md`) for every tool, setting and preset; hover tool clips
-  per command (`TIP_IMAGE` exists); a picture in the dialog that follows the selected preset, since Fusion
-  cannot show a picture per dropdown item.
+- **Wheel mold**: built, unreleased, not run in Fusion. Spec `design/mold-spec.md`; logic and every error in
+  `core/mold.py` (tests `tests/test_mold.py`); dialog and build in `commands/mold_cmd.py`. Dialog screenshots
+  were reviewed with the team. Fusion calls to check first: `planeIntersection` plus `createFaceFromPlanarWires`
+  loops, `getOrientedBoundingBox` axes, `pointContainment` speed for the release check (cached per pick),
+  `tb.copy(lump)`, the outside-only Shell for peel-off, and the post join. Two prototype flaws are fixed in
+  the design: base islands now stop 0.8 mm inside the tread (they used to leave a 0.1 mm skin) and the cavity
+  fills the whole centre hole (it used to leave a 0.2 mm tube around the insert). The REX profile
+  (8 mm round, 7 mm flats) is still an assumption.
+- **Picture docs, rest of the art brief** (`design/art-brief/KTools-art-brief.md`): per-setting hover
+  pictures (extend `common.tip()` to set `toolClipFilename` from `resources/settings/<command>/<slug>.png`),
+  priority-2 glyphs, and the Wheel Mold tool clip and diagram. The 1.4.0 art is wired in (see above).
 
 ## Open questions for the team
 

@@ -15,11 +15,12 @@ sys.modules['adsk']=NS(core=core, fusion=NS())
 sys.modules['adsk.core']=core
 sys.modules['adsk.fusion']=sys.modules['adsk'].fusion
 from KTools.KTools import COMMANDS
+from KTools.commands import common
 from KTools.core.lighten import MODES as STYLES
 
 class Items(list):
     def add(self,name,selected,icon):
-        self.append(NS(name=name,isSelected=selected))
+        self.append(NS(name=name,isSelected=selected,icon=icon))
 
 class Input(NS):
     @property
@@ -65,15 +66,37 @@ def footer(name,inputs):
     assert inputs['preview'].value is False and inputs['update'].value is False, name
 
 
+ICONS={'Pulley':('bore_type','mount'),'Belt':('config',),'Herringbone Gear':('bore_type',),'Smart Hole':('fit','process'),
+       'Standoff':('part',),'Bolt Pattern':('kind','fit','process'),'Lighten':('level','output')}
+
+def art(name,inputs):
+    """Lists with pictures have one for every item, and the Update preview button has its glyph."""
+    for k in ICONS.get(name,()):
+        for x in find(inputs,k).listItems:
+            assert x.icon and all(os.path.isfile(os.path.join(x.icon,f)) for f in ('16x16.png','16x16@2x.png','32x32.png','32x32@2x.png')), (name,k,x.name)
+    assert os.path.isfile(os.path.join(common.ROOT,'resources','options','footer','update-preview','16x16.png'))
+
+def tool_clips():
+    """Every released command has its hover picture at 1x and 2x."""
+    for c in COMMANDS:
+        if c.NAME=='Wheel Mold':
+            continue
+        for f in ('toolclip.png','toolclip@2x.png'):
+            assert os.path.isfile(os.path.join(common.ROOT,'resources',c.ICON,f)), (c.NAME,f)
+    for i in range(8):
+        assert os.path.isfile(os.path.join(common.ROOT,'resources','patterns',str(i),'16x16.png')), i
+
 def main():
     import tempfile
     os.environ['KTOOLS_USER_DIR']=tempfile.mkdtemp()
     by={c.NAME:c for c in COMMANDS}
-    for name in ('Pulley','Belt','Herringbone Gear','Smart Hole','Standoff','Bolt Pattern','Centre Distance'):
+    tool_clips()
+    for name in ('Pulley','Belt','Herringbone Gear','Smart Hole','Standoff','Wheel Mold','Bolt Pattern','Centre Distance'):
         cmd=by[name]
         inputs=Inputs()
         cmd.build(None,inputs)
         footer(name,inputs)
+        art(name,inputs)
         if name=='Belt':
             assert cmd._solve(inputs)[1]==220
         if name=='Pulley':
@@ -89,9 +112,24 @@ def main():
                     x.isSelected=x.name==preset
                 cmd.changed(inputs,inputs['preset'])
                 assert 'Check this' not in inputs['info'].text, (preset,inputs['info'].text)
+                pic=inputs['pic']
+                assert pic.isVisible==(preset!='608 bearing seat'), preset
+                if pic.isVisible:
+                    assert pic.imageFile.endswith(os.sep+common.slug(preset)+'.png') and os.path.isfile(pic.imageFile), preset
         if name=='Standoff':
             assert inputs['info'].text=='Pick the hole edges on one plate.', inputs['info'].text
             assert not cmd.valid(inputs) and len(inputs['part'].listItems)==2
+        if name=='Wheel Mold':
+            assert inputs['info'].text=='Pick the wheel body.', inputs['info'].text
+            assert not cmd.valid(inputs)
+            assert find(inputs,'skin').isVisible is False and find(inputs,'wall').isVisible and find(inputs,'insert_body').isVisible is False
+            for x in inputs['type'].listItems:
+                x.isSelected=x.name.startswith('Peel')
+            for x in inputs['insert'].listItems:
+                x.isSelected=x.name=='None'
+            cmd.changed(inputs,inputs['type'])
+            assert find(inputs,'skin').isVisible and not find(inputs,'wall').isVisible and not find(inputs,'g_screws').isVisible
+            assert not find(inputs,'g_insert').isVisible
         if name=='Smart Hole':
             for fit in [x.name for x in inputs['fit'].listItems]:
                 for x in inputs['fit'].listItems:
@@ -136,6 +174,7 @@ def main():
     inputs=Inputs()
     cmd.build(None,inputs)
     footer('Lighten',inputs)
+    art('Lighten',inputs)
     corners=[(0,0),(18,0),(18,5.6),(9.7,11.6),(0,11.6)]
     loops=[NS(isOuter=True,edges=[segment(a,b) for a,b in zip(corners,corners[1:]+corners[:1])])]
     for x,y,r in [(4.5,5.9,1.5),(9.9,8.8,0.9),(15.5,2.9,1.2)]:

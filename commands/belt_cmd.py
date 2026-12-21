@@ -26,7 +26,7 @@ class BeltCommand(common.Command):
         tip(sel, 'Leave empty to type the layout. Pick two KTools pulleys, or one Centre Distance line, to measure and place the belt.')
         tip(add_dd(inputs, 'profile', 'Belt type', list(belt.PROFILES), 'HTD 5mm'), 'Tooth profile.')
         add_len(inputs, 'width', 'Belt width', 9)
-        add_dd(inputs, 'config', 'Layout', belt.LAYOUTS, '2 Pulleys')
+        add_dd(inputs, 'config', 'Layout', belt.LAYOUTS, '2 Pulleys', icons='layout')
 
         g = common.group(inputs, 'g_size', 'Pulleys and spacing')
         g.addIntegerSpinnerCommandInput('p1', 'Pulley 1 teeth', 6, 400, 1, 16)

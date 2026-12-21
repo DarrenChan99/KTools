@@ -22,7 +22,7 @@ class GearCommand(common.Command):
         tip(common.add_angle(inputs, 'helix', 'Helix angle', 30), '20 to 30 degrees is typical. Higher is smoother but pushes harder on the bearings.')
 
         g = common.group(inputs, 'g_bore', 'Bore')
-        add_dd(g, 'bore_type', 'Shape', ['Round', 'Hex', 'None'], 'Hex')
+        add_dd(g, 'bore_type', 'Shape', ['Round', 'Hex', 'None'], 'Hex', icons='bore')
         tip(add_len(g, 'bore', 'Size', 8), 'Diameter, or across flats for hex. 8 mm hex suits goBILDA REX; 5 mm hex suits REV.')
         tip(add_len(g, 'tol', 'Fit allowance', 0.2), 'Added to the bore. About 0.2 mm for prints.')
         add_dd(g, 'mount', 'Mounting holes', ['None', 'goBILDA 16 mm (M4)'], 'None')

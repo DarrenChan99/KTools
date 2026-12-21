@@ -20,7 +20,7 @@ class PulleyCommand(common.Command):
         tip(add_len(inputs, 'length', 'Tooth width', 10), 'Width of the toothed section: belt width plus about 1 mm.')
 
         g = common.group(inputs, 'g_bore', 'Bore')
-        add_dd(g, 'bore_type', 'Shape', ['Round', 'Hex'], 'Round')
+        add_dd(g, 'bore_type', 'Shape', ['Round', 'Hex'], 'Round', icons='bore')
         tip(add_len(g, 'bore', 'Size', 12), 'Diameter, or across flats for hex.')
         tip(add_len(g, 'tol', 'Fit allowance', 0.2), 'Added to the bore and hub cuts. About 0.2 mm for prints, 0 to 0.05 mm for machined parts.')
 
@@ -32,7 +32,7 @@ class PulleyCommand(common.Command):
         add_len(g, 'flat_length', 'Flat thickness', 0.5)
 
         g = common.group(inputs, 'g_mount', 'Hub and mounting', expanded=False)
-        tip(add_dd(g, 'mount', 'Mounting holes', ['Simple', 'Counterbore', 'Countersink', 'None'], 'Simple'), 'Four M4 holes on the goBILDA 16 mm square pattern.')
+        tip(add_dd(g, 'mount', 'Mounting holes', ['Simple', 'Counterbore', 'Countersink', 'None'], 'Simple', icons='mounting-holes'), 'Four M4 holes on the goBILDA 16 mm square pattern.')
         common.add_bool(g, 'hub_recess', 'Hub recess (32 x 8 mm)', False)
         common.add_bool(g, 'hub_pilot', 'Hub pilot (14 x 2.5 mm)', True)
 

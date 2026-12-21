@@ -5,6 +5,8 @@
 The card colour is removed with an edge-only matte: the art stays opaque and only its anti-aliased rim
 is blended, so the icons read on light and dark toolbars. Masters are saved to resources/icons_src/art/<name>.png.
 Smart Hole and Bolt Pattern are not taken from the sheet: tools/icons.py draws them.
+Standoff ("Drilled beam") and mold ("B Raised cores") come from their own 281 x 315 cards,
+resources/icons_src/art/<name>-card.png, cut with master(card, (8, 8, 273, 250)) and scaled() like the sheet icons.
 """
 import os
 import sys

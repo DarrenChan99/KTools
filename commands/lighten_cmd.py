@@ -102,7 +102,8 @@ class LightenCommand(common.Command):
         items = inputs.itemById('mode').listItems
         items.clear()
         for style in styles:
-            folder = os.path.join(common.ROOT,'resources','patterns',str(lighten.MODES.index(style) if style in lighten.MODES else 0))
+            order = lighten.MODES + [lighten.GEAR]          # folder number = place in this list (7 = Gear spokes)
+            folder = os.path.join(common.ROOT,'resources','patterns',str(order.index(style) if style in order else 0))
             items.add(style,style==selected,folder)
 
     def build(self, command, inputs):
@@ -115,11 +116,11 @@ class LightenCommand(common.Command):
         sel.setSelectionLimits(1, 1)
         tip(add_dd(inputs, 'material', 'Material', [m['name'] for m in self.cfg['materials']], d['material']),
             'Filled in from the body material. Sets minimum rib, ring and border sizes.')
-        tip(add_dd(inputs, 'level', 'Strength', lighten.LEVELS, d['level']),
+        tip(add_dd(inputs, 'level', 'Strength', lighten.LEVELS, d['level'], icons='strength'),
             'Higher levels keep more material around holes and between pockets.')
         inputs.addDropDownCommandInput('mode', 'Style', adsk.core.DropDownStyles.LabeledIconDropDownStyle)
         self._styles(inputs,lighten.MODES,d['mode'])
-        tip(add_dd(inputs, 'output', 'Result', OUTPUTS, OUTPUTS[2]), 'Sketch only lets you check the pockets before cutting.')
+        tip(add_dd(inputs, 'output', 'Result', OUTPUTS, OUTPUTS[2], icons='result'), 'Sketch only lets you check the pockets before cutting.')
         add_len(inputs, 'depth', 'Pocket depth', 1.5)
         keys = inputs.addSelectionInput('keys', 'Key holes', 'Optional: bearing, shaft or main mounting holes')
         keys.addSelectionFilter('CylindricalFaces')

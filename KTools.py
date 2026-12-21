@@ -16,12 +16,13 @@ from .commands.gear_cmd import GearCommand
 from .commands.lighten_cmd import LightenCommand
 from .commands.hole_cmd import SmartHoleCommand
 from .commands.standoff_cmd import StandoffCommand
+from .commands.mold_cmd import MoldCommand
 from .commands.ccdist_cmd import CCDistanceCommand
 from .commands.bolt_cmd import BoltPatternCommand
 
 PANEL_ID = 'KToolsPanel'
 SKETCH_DROP = 'KToolsSketchDrop'
-COMMANDS = [PulleyCommand(), BeltCommand(), GearCommand(), LightenCommand(), SmartHoleCommand(), StandoffCommand(),
+COMMANDS = [PulleyCommand(), BeltCommand(), GearCommand(), LightenCommand(), SmartHoleCommand(), StandoffCommand(), MoldCommand(),
             CCDistanceCommand(), BoltPatternCommand()]
 SKETCH_TOOLS = ('KToolsCCDistance', 'KToolsBolt')
 
@@ -52,6 +53,8 @@ def run(context):
     try:
         panel = _panel(True)
         for i, c in enumerate(COMMANDS):
+            if not c.RELEASED:
+                continue
             if c.ID == SKETCH_TOOLS[0]:
                 panel.controls.addSeparator('KToolsSep')
             c.register(panel)

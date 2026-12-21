@@ -98,7 +98,7 @@ class StandoffCommand(common.Command):
         sel = inputs.addSelectionInput('holes', 'Holes', 'Pick round hole edges on one plate')
         sel.addSelectionFilter('CircularEdges')
         sel.setSelectionLimits(1, 0)
-        tip(add_dd(inputs, 'part', 'Part', list(self.parts), next(iter(self.parts))), 'Lengths come from config/hardware.json.')
+        tip(add_dd(inputs, 'part', 'Part', list(self.parts), next(iter(self.parts)), icons='part'), 'Lengths come from config/hardware.json.')
         common.add_bool(inputs, 'flip', 'Flip direction', False)
         g = common.group(inputs, 'g_fit', 'Fit', expanded=False)
         add_len(g, 'shim_at', 'Shim when short by more than', 0.5)

@@ -32,10 +32,14 @@ class BoltPatternCommand(common.Command):
         sel.setSelectionLimits(1, 0)
         tip(add_dd(inputs, 'preset', 'Pattern', list(self.presets), next(iter(self.presets))),
             'Presets come from config/hardware.json. Values marked to check are from memory.')
+        pic = common.preset_picture('pattern', dd_value(inputs.itemById('preset')))
+        if pic:
+            img = inputs.addImageCommandInput('pic', '', pic)
+            img.isFullWidth = True
         common.add_angle(inputs, 'angle', 'Rotation', 0)
 
         g = common.group(inputs, 'g_shape', 'Layout')
-        add_dd(g, 'kind', 'Shape', list(KINDS), 'Bolt circle')
+        add_dd(g, 'kind', 'Shape', list(KINDS), 'Bolt circle', icons='shape')
         g.addIntegerSpinnerCommandInput('n', 'Holes', 0, 64, 1, 4)
         add_len(g, 'dia', 'Circle diameter', 32)
         add_len(g, 'side', 'Square side', 16)
@@ -51,8 +55,8 @@ class BoltPatternCommand(common.Command):
         g = common.group(inputs, 'g_hole', 'Holes')
         common.add_bool(g, 'make', 'Cut holes', True)
         add_dd(g, 'fastener', 'Fastener', list(self.hw['fasteners']), 'M4')
-        add_dd(g, 'fit', 'Fit', [f for f in fits.FITS if f != 'Press fit'], 'Clearance')
-        add_dd(g, 'process', 'Made by', fits.PROCESSES, '3D print')
+        add_dd(g, 'fit', 'Fit', [f for f in fits.FITS if f != 'Press fit'], 'Clearance', icons='fit')
+        add_dd(g, 'process', 'Made by', fits.PROCESSES, '3D print', icons='process')
         common.add_footer(inputs, '', 2)
         self.thick = None
         self._load_preset(inputs)
@@ -94,11 +98,22 @@ class BoltPatternCommand(common.Command):
         proc = 'print' if dd_value(common.find_input(inputs, 'process')).startswith('3D') else 'cnc'
         return BORE + self.hw['press'][proc]
 
+    def _picture(self, inputs):
+        """Show the selected preset's hole picture; hide it for presets that have none."""
+        img = inputs.itemById('pic')
+        if img is None:
+            return
+        pic = common.preset_picture('pattern', dd_value(inputs.itemById('preset')))
+        if pic:
+            img.imageFile = pic
+        img.isVisible = bool(pic)
+
     def changed(self, inputs, ci):
         cid = ci.id if ci else ''
         f = lambda k: common.find_input(inputs, k)
         if cid == 'preset':
             self._load_preset(inputs)
+            self._picture(inputs)
         kind = KINDS[dd_value(f('kind'))]
         for k in ('n', 'dia', 'side', 'w', 'h', 'nx', 'ny', 'pitch', 'bores', 'rows'):
             f(k).isVisible = k in FIELDS[kind]

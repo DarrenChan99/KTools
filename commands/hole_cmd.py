@@ -100,9 +100,9 @@ class SmartHoleCommand(common.Command):
         sel.setSelectionLimits(1, 0)
         names = [k for k in self.hw['fasteners']]
         add_dd(inputs, 'fastener', 'Fastener', names, 'M4' if 'M4' in names else names[0])
-        tip(add_dd(inputs, 'fit', 'Fit', fits.FITS, 'Clearance'), '\n'.join('%s: %s' % kv for kv in self.hw['fits'].items()))
+        tip(add_dd(inputs, 'fit', 'Fit', fits.FITS, 'Clearance', icons='fit'), '\n'.join('%s: %s' % kv for kv in self.hw['fits'].items()))
         add_dd(inputs, 'bearing', 'Bearing', [k for k in self.hw['bearings']], next(iter(self.hw['bearings'])))
-        tip(add_dd(inputs, 'process', 'Made by', fits.PROCESSES, '3D print'), 'Filled in from the body material. Printed holes come out small, so they get a larger size.')
+        tip(add_dd(inputs, 'process', 'Made by', fits.PROCESSES, '3D print', icons='process'), 'Filled in from the body material. Printed holes come out small, so they get a larger size.')
 
         g = common.group(inputs, 'g_sizes', 'Sizes')
         tip(add_len(g, 'dia', 'Hole', 4), 'Change it to suit your printer or inserts. KTools remembers it for this fastener, fit and process.')

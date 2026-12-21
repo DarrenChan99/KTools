@@ -1,6 +1,7 @@
 """Helpers shared by the KTools commands. Fusion works in centimetres; the KTools core works in millimetres."""
 import math
 import os
+import re
 import time
 from . import support
 import sys
@@ -54,10 +55,29 @@ def dd_value(inp):
     return inp.selectedItem.name if inp.selectedItem else None
 
 
-def add_dd(inputs, id_, name, items, selected):
-    d = inputs.addDropDownCommandInput(id_, name, adsk.core.DropDownStyles.TextListDropDownStyle)
+def slug(name):
+    """'Sketch + through cut' -> 'sketch-through-cut': the file name for a list item's picture."""
+    return re.sub('[^a-z0-9]+', '-', name.lower()).strip('-')
+
+
+def option_icon(icons, item):
+    """Folder of the small picture beside a list item, from resources/options/<icons>/<slug>/, or ''."""
+    folder = os.path.join(ROOT, 'resources', 'options', icons, slug(item))
+    return folder if os.path.isdir(folder) else ''
+
+
+def preset_picture(dropdown, item):
+    """resources/presets/<dropdown>/<slug>.png for the selected preset, or ''."""
+    path = os.path.join(ROOT, 'resources', 'presets', dropdown, slug(item) + '.png')
+    return path if os.path.isfile(path) else ''
+
+
+def add_dd(inputs, id_, name, items, selected, icons=None):
+    """A dropdown; with icons='fit' etc. each item gets its picture from resources/options/fit/."""
+    style = adsk.core.DropDownStyles
+    d = inputs.addDropDownCommandInput(id_, name, style.LabeledIconDropDownStyle if icons else style.TextListDropDownStyle)
     for it in items:
-        d.listItems.add(it, it == selected, '')
+        d.listItems.add(it, it == selected, option_icon(icons, it) if icons else '')
     return d
 
 
@@ -142,7 +162,11 @@ def all_profiles(sketch):
 def add_footer(inputs, text='', rows=3):
     """Auto preview (off), the Update preview button and the info line, at the bottom of every dialog."""
     add_bool(inputs, 'preview', 'Auto preview', False)
-    inputs.addBoolValueInput('update', 'Update preview', False, '', False)
+    b = inputs.addBoolValueInput('update', 'Update preview', False, os.path.join(ROOT, 'resources', 'options', 'footer', 'update-preview'), False)
+    try:
+        b.text = 'Update preview'     # keep the words next to the glyph
+    except Exception:
+        pass
     inputs.addTextBoxCommandInput('info', '', text, rows, True)
 
 
@@ -357,8 +381,9 @@ class Command(object):
     """Base class: subclasses set ID, NAME, TIP and implement build() and execute()."""
     ID = NAME = TIP = ''
     ICON = ''
-    TIP_IMAGE = ''
+    TIP_IMAGE = 'toolclip.png'   # hover picture in resources/<ICON>/, used when the file exists
     PROMOTED = True
+    RELEASED = True           # False keeps the button off the toolbar (still built by the checks and review page)
     DIALOG = None             # (width, height) or None to let Fusion size the dialog
     DELAY = .35               # seconds to wait after typing before the preview runs
     queue = None
@@ -418,9 +443,10 @@ class Command(object):
             return d
         icon = os.path.join(ROOT, 'resources', self.ICON)
         d = defs.addButtonDefinition(self.ID, self.NAME, self.TIP, icon if os.path.isdir(icon) else '')
+        clip = os.path.join(ROOT, 'resources', self.ICON, self.TIP_IMAGE)
         try:
-            if self.TIP_IMAGE:
-                d.toolClipFilename = os.path.join(ROOT, 'resources', self.ICON, self.TIP_IMAGE)
+            if self.TIP_IMAGE and os.path.isfile(clip):
+                d.toolClipFilename = clip
         except Exception:
             pass
         h = _Created(self)

@@ -414,16 +414,6 @@ def icon_hole():
     return I
 
 
-def icon_standoff():
-    """Plate with four blue standoffs; a top plate across the back pair."""
-    I = Icon()
-    I.extrude(rounded_rect(46, 46, 4), 0, 5, 'grey', order=0)
-    for k, (x, y) in enumerate([(-14, 14), (14, 14), (-14, -14), (14, -14)]):
-        I.extrude(circle(5, 32, c=(x, y)), 5, 27, 'blue', order=1 + k)
-    I.extrude(rounded_rect(46, 16, 4, c=(0, 14)), 27, 32, 'grey', order=10)
-    return I
-
-
 def _flat(draw):
     """Sketch icons are drawn flat (top view) in a 64 box centred on 0."""
     def f(lw):
@@ -485,7 +475,6 @@ ICONS = {
     'hole': icon_hole,
     'ccdist': icon_ccdist,
     'bolt': icon_bolt,
-    'standoff': icon_standoff,
 }
 
 
@@ -494,9 +483,10 @@ def svg_for(name, size):
     return (fn or ICONS[name])().svg(size)
 
 
-# Pulley, Belt, Gear, Lighten and Centre Distance come from the approved art sheet
+# Pulley, Belt, Gear, Lighten and Centre Distance come from the approved art sheet; Standoff from its own
+# approved card (resources/icons_src/art/standoff-card.png, see tools/icons_from_art.py)
 # (tools/icons_from_art.py). This script draws only what is listed here; None = every size.
-OUTPUT = {'hole': None, 'bolt': None, 'standoff': None, 'ccdist': ['16x16.png']}
+OUTPUT = {'hole': None, 'bolt': None, 'ccdist': ['16x16.png']}
 
 SIZES = [(16, '16x16.png'), (32, '16x16@2x.png'), (32, '32x32.png'), (64, '32x32@2x.png'), (64, '64x64.png'), (128, '64x64@2x.png')]
 

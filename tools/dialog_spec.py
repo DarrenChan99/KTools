@@ -36,7 +36,8 @@ from KTools.KTools import COMMANDS  # noqa: E402
 
 KINDS = {'addValueInput': 'value', 'addIntegerSpinnerCommandInput': 'int', 'addFloatSpinnerCommandInput': 'float',
          'addBoolValueInput': 'bool', 'addDropDownCommandInput': 'dd', 'addSelectionInput': 'sel',
-         'addTextBoxCommandInput': 'text', 'addStringValueInput': 'string', 'addGroupCommandInput': 'group'}
+         'addTextBoxCommandInput': 'text', 'addStringValueInput': 'string', 'addGroupCommandInput': 'group',
+         'addImageCommandInput': 'image'}
 
 
 class Items(list):
@@ -87,6 +88,8 @@ class Inputs(dict):
                 obj.prompt = args[0] if args else ''
             elif kind == 'group':
                 obj.children = Inputs()
+            elif kind == 'image':
+                obj.imageFile = args[0]
             self[id_] = obj
             return obj
         return add
@@ -144,6 +147,8 @@ def shown(inp):
         return str(inp.value)
     if inp.kind == 'sel':
         return inp.selectionCount
+    if inp.kind == 'image':
+        return os.path.relpath(inp.imageFile, ROOT) if inp.imageFile else ''
     return None
 
 

@@ -33,6 +33,8 @@ TOOLS = [
      'Clearance, tap, heat-set insert, counterbore and bearing press fit. Uses Fusion\'s own Hole feature, so it stays editable.'),
     ('Standoff', 'standoff', 'New', 'Solid > KTools', 'Pick hole edges on one plate: goBILDA standoffs or square beam fill the gap to the next plate, with screws.',
      'Never longer than the gap. Short by more than 0.5 mm: a printed shim fills the rest. Lengths are goBILDA\'s real stock.'),
+    ('Wheel Mold', 'mold', 'New', 'Solid > KTools', 'Pick a wheel body: a printable two-part or peel-off mold around it, with a cast-in gear insert for the shaft.',
+     'Works from the body itself, so any wheel design works. Checks whether the wheel lifts out, twists out or needs a peel-off mold.'),
     ('Centre Distance', 'ccdist', 'New', 'Sketch > Create > KTools', 'Exact spacing for HTD, GT2, #25 chain and gear pairs, drawn and dimensioned in your sketch.',
      'Pick the line again to edit it. Belt can build from it.'),
     ('Bolt Pattern', 'bolt', 'New', 'Sketch > Create > KTools', 'Stamp a goBILDA Sonic Hub, channel, square beam, motor, servo or bearing pattern around a point, then cut Smart Holes there.',
@@ -110,13 +112,15 @@ CHANGES = {
                    'Saved sizes live in your user folder (my_sizes.json), so KTools updates never wipe them. Bolt Pattern uses them too.',
                    'New Countersink fit for flat-head screws (90° metric, 82° #10), with a check that the cone fits the plate.',
                    'Made by is filled in from the body material. Flip moved under Options.'],
+    'Wheel Mold': ['New. Mold type, Insert and Shaft are dropdowns, and only the settings for your choice are shown.',
+                   'Errors say what to change: hole too small for the shaft, base too thin for the screws, wheel locks in a two-part mold.'],
     'Centre Distance': ['Pick a KTools line as Start to edit it.', 'Belt teeth becomes Chain links for chain, and Module and Helix appear for gears.'],
     'Bolt Pattern': ['Layout is open: pick a preset, then change its numbers right there (e.g. rows and columns for the goBILDA 8 mm grid).', 'New goBILDA face layout: set the number of 14 mm bearing holes and rows of 4 mm holes for any channel length.',
                      'Holes are real Smart Holes with the fit you choose; bearing holes get the press-fit allowance for the process.'],
 }
 
-ICON_ORDER = ['pulley', 'belt', 'gear', 'lighten', 'hole', 'standoff', 'ccdist', 'bolt']
-ICON_NAMES = dict(pulley='Pulley', belt='Belt', gear='Herringbone Gear', lighten='Lighten', hole='Smart Hole', standoff='Standoff', ccdist='Centre Distance', bolt='Bolt Pattern')
+ICON_ORDER = ['pulley', 'belt', 'gear', 'lighten', 'hole', 'standoff', 'mold', 'ccdist', 'bolt']
+ICON_NAMES = dict(pulley='Pulley', belt='Belt', gear='Herringbone Gear', lighten='Lighten', hole='Smart Hole', standoff='Standoff', mold='Wheel Mold', ccdist='Centre Distance', bolt='Bolt Pattern')
 
 
 def img(name, f):
@@ -222,6 +226,9 @@ def page():
         d['notes'] = notes[d['name']]
         d['icons'] = {k: 'data:image/png;base64,' + base64.b64encode(open(os.path.join(ROOT, v), 'rb').read()).decode()
                       for k, v in d['icons'].items() if os.path.exists(os.path.join(ROOT, v))}
+        shots = {e['v'] for st in d['states'].values() for e in st['s'].values()
+                 if isinstance(e.get('v'), str) and e['v'].endswith('.png')}
+        d['pics'] = {v: img(os.path.relpath(os.path.dirname(v), 'resources'), os.path.basename(v)) for v in shots}
     data = json.dumps(specs).replace('</', '<\\/')
     screens = ('<div class="pks" role="tablist" aria-label="Dialogs">%s</div>'
                '<section class="scr"><div class="scrd"><div id="dlg" class="dlg"></div><p id="hint" class="hint"></p></div>'
@@ -288,6 +295,7 @@ h3{font-size:18px;margin:0 0 2px}
 .dh{display:flex;align-items:center;gap:8px;padding:8px 10px;font-weight:700;letter-spacing:.02em;border-bottom:1px solid var(--line);font-size:13px}
 .db{padding:6px 0}
 .row{display:grid;grid-template-columns:118px minmax(0,1fr);align-items:center;gap:8px;padding:3px 10px}
+.row.pic{display:block;text-align:center}.row.pic img{max-width:100%;height:auto}
 .row.sub{padding-left:22px;grid-template-columns:106px minmax(0,1fr)}
 .row label{color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dd,.num,.sel{border:1px solid light-dark(#c3c9cf,#555e66);border-radius:2px;padding:2px 6px;background:light-dark(#fff,#262a2f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px;min-height:24px}
@@ -446,6 +454,7 @@ function row(e,sub){
   if(e.kind==='sel'){const n=sels[e.id]||0;
     return '<div class="'+cls+'">'+L+'<button type="button" class="selb" id="in-'+e.id+'" data-sel="'+e.id+'" aria-pressed="'+(n>0)+'" title="'+esc(e.prompt||'')+'"><i></i>'+(n?n+' selected':'Select')+'</button></div>'}
   if(e.kind==='text')return '';
+  if(e.kind==='image')return D.pics[v.v]?'<div class="row pic"><img src="'+D.pics[v.v]+'" alt="Preset hole layout" width="240" height="150"></div>':'';
   const val=e.id in typed?typed[e.id]:v.v;
   return '<div class="'+cls+'">'+L+'<input type="text" id="in-'+e.id+'" data-num="'+e.id+'" value="'+esc(val)+'"></div>';
 }

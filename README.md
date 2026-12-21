@@ -3,6 +3,14 @@
 A Fusion add-in with eight commands. On the Solid tab: **Pulley**, **Belt**, **Herringbone Gear**, **Lighten**, **Smart Hole** and **Standoff**.
 In the Sketch tab under Create > KTools (and the Solid panel's dropdown): **Centre Distance** and **Bolt Pattern**.
 
+## Version 1.4.0
+
+KTools now looks like part of Fusion. Hover over a KTools button for a picture of what it makes. Dropdowns such as
+Fit, Made by, Bore shape, Mounting holes, Belt layout, Strength, Result, Standoff part and Bolt Pattern shape show a
+small picture next to each choice, and Lighten's styles are redrawn to match (plus a Gear spokes icon). Bolt Pattern
+shows a hole picture of the selected preset under the Pattern list. `design/SETTINGS.md` now has a diagram for each
+tool's settings.
+
 ## Version 1.3.0
 
 Nothing rebuilds while you edit. Every dialog ends with **Update preview** (press it to see your settings) and
