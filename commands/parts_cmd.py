@@ -130,16 +130,8 @@ class PartsCommand(common.Command):
 
     # ---- panel ----
 
-    def definition(self):
-        defs = common.ui().commandDefinitions
-        d = defs.itemById(self.ID)
-        if d:
-            return d
-        d = defs.addButtonDefinition(self.ID, self.NAME, self.TIP, common.os.path.join(common.ROOT, 'resources', self.ICON))
-        h = _Open(self)
-        d.commandCreated.add(h)
-        common.handlers.append(h)
-        return d
+    def opener(self):
+        return _Open(self)
 
     def show(self):
         palettes = common.ui().palettes

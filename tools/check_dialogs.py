@@ -87,7 +87,7 @@ def art(name,inputs):
 def tool_clips():
     """Every released command has its hover picture at 1x and 2x."""
     for c in COMMANDS:
-        if c.NAME in ('Wheel Mold','Parts Library'):      # not drawn yet
+        if c.NAME == 'Wheel Mold':      # not drawn yet
             continue
         for f in ('toolclip.png','toolclip@2x.png'):
             assert os.path.isfile(os.path.join(common.ROOT,'resources',c.ICON,f)), (c.NAME,f)
@@ -236,11 +236,12 @@ def starts_over_an_older_copy():
             assert k not in self, 'InternalValidationError : res'      # Fusion refuses a second control with the same id
             self[k]=NS(id=k,deleteMe=lambda:self.pop(k),**kw)
             return self[k]
-        def addButtonDefinition(self,k,*a): return self.put(k,commandCreated=NS(add=lambda h:None),owner=owner)
+        def addButtonDefinition(self,k,*a): return self.put(k,commandCreated=NS(add=lambda h:opens.__setitem__(k,type(h).__name__)),owner=owner)
         def addCommand(self,d): return self.put(d.id,definition=d)
         def addSeparator(self,k): return self.put(k)
         def addDropDown(self,n,icon,k): return self.put(k,controls=Registry())
         def add(self,k,*a): return self.put(k,controls=Registry())
+    opens={}
     defs,panels,sketch=Registry(),Registry(),NS(controls=Registry())
     boxes=[]
     tab=NS(toolbarPanels=panels)
@@ -258,6 +259,8 @@ def starts_over_an_older_copy():
     shown=panels['KToolsPanel'].controls
     assert [k for k in shown if k!='KToolsSep']==[c.ID for c in COMMANDS if c.RELEASED]
     assert all(c.definition.owner=='new' for k,c in shown.items() if k!='KToolsSep')
+    assert all(os.path.isfile(c.definition.toolClipFilename) for k,c in shown.items() if k!='KToolsSep')   # hover pictures
+    assert opens['KToolsParts']=='_Open' and opens['KToolsBelt']=='_Created'       # the panel, not an empty dialog
     addin.stop(None)
     assert not boxes and not defs and not panels and not sketch.controls
     common.ui,core.Application=keep,keep_app

@@ -82,6 +82,7 @@ FTC team 23346, Kalipso, around goBILDA and REV hardware.
 </tr>
 <tr>
 <td colspan="2" valign="top">
+<img src="design/readme/parts-library.webp" alt="A goBILDA motor, U-channel, hub and beam in color, beside the Parts Library panel with a search for 312 rpm motor" width="100%">
 <h3><img src="resources/parts/32x32@2x.png" alt="" width="28" height="28" align="top"> Parts Library</h3>
 <p>Search 1,635 goBILDA parts in a panel beside your design and double-click to add one, named and colored. Keep favorites. A part downloads from goBILDA the first time you add it, so that needs internet.</p>
 </td>

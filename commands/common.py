@@ -568,6 +568,10 @@ class Command(object):
         if box:
             box.formattedText = text      # .text shows <br> and <b> as raw tags
 
+    def opener(self):
+        """What the button does: open the dialog."""
+        return _Created(self)
+
     def definition(self):
         defs = ui().commandDefinitions
         d = defs.itemById(self.ID)
@@ -581,7 +585,7 @@ class Command(object):
                 d.toolClipFilename = clip
         except Exception:
             pass
-        h = _Created(self)
+        h = self.opener()
         d.commandCreated.add(h)
         handlers.append(h)
         if self.EDITABLE:

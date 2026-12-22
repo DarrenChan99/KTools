@@ -2,6 +2,10 @@
 
 Downloads are on the [releases page](https://github.com/DarrenChan99/KTools/releases).
 
+## 1.5.1
+
+- **Parts Library** has a hover picture, like the other tools, and a picture in the README and guide.
+
 ## 1.5.0
 
 Adding parts, their names and colors, and By distance were tried in Fusion. Editing from the timeline and the Smart Hole and

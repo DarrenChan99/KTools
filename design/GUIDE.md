@@ -51,6 +51,8 @@ Bolt Pattern uses the same saved sizes. Base sizes come from `config/hardware.js
 
 ## Parts Library
 
+![goBILDA parts in color, beside the Parts Library panel with a search for 312 rpm motor](readme/parts-library.webp)
+
 Opens a panel on the right with goBILDA parts. Type a name, size or part number; typos are fine. Double-click a part (or
 press Enter) to add it beside your design; click it once to see its sizes, and double-click a size to add that one. The search
 clears itself after each part. Joint or align parts with Fusion's own tools. Star the parts you use most.

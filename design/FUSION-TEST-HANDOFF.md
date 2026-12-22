@@ -1,6 +1,6 @@
 # KTools: Fusion test handoff (for an agent that can drive Fusion)
 
-You are testing **KTools 1.5.0**, a Fusion add-in made by FTC team 23346 (Kalipso). You control the user's Fusion through
+You are testing **KTools 1.5.1**, a Fusion add-in made by FTC team 23346 (Kalipso). You control the user's Fusion through
 an MCP connection. The code was only ever tested outside Fusion. Your job is to run every test below inside real
 Fusion, measure the results and write one report. **Lighten matters most:** do section L first and do it thoroughly.
 

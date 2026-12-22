@@ -161,7 +161,8 @@ PLA/PETG; plates mostly 3.175 mm, some 2.6 mm. goBILDA hardware first, REV secon
     (Qt WebEngine 6.8.3)**: check panel CSS there (PySide6 6.8.3 is the same engine), not in a current browser. Test
     plan PL1-PL6 in `design/FUSION-TEST-HANDOFF.md`. Checks: `tests/test_parts.py`, `parts_library()` in `check_dialogs.py`,
     `node tools/check_search.cjs`. Fusion calls to check first: the palette page loads and `fusionSendData` answers;
-    `importToTarget2` from a custom event gives exactly one new occurrence; `initialTransform` on an import, after rolling the timeline to before it, leaves nothing to capture. No tool clip yet.
+    `importToTarget2` from a custom event gives exactly one new occurrence; `initialTransform` on an import, after rolling the timeline to before it, leaves nothing to capture. Hover picture and
+    `design/readme/parts-library.webp` are rendered from goBILDA's own STEP files with KTools' colors: `design/art-src/parts_library/`.
   - First Fusion run of 1.4.4 failed at startup (`addCommand`: "InternalValidationError : res"), most likely because an older copy
     was still loaded. `KTools._clear()` now removes leftover buttons before adding ours. The user's gear screenshot with no
     collapsed group probably came from the old copy, so the 1.4.4 timeline group is still unconfirmed.
@@ -191,6 +192,9 @@ PLA/PETG; plates mostly 3.175 mm, some 2.6 mm. goBILDA hardware first, REV secon
     always built at the top level, moved the mating gear afterwards and left loose steps; 1.4.4 changed those three.
     Every run now also restores the active component, and an edit restores a rolled-back marker and closed groups.
   - `tools/GearIconTest` has done its job and no longer matches the code. Delete it once the icons are confirmed in Fusion.
+
+- **1.5.1** (released 2026-12-21): Parts Library hover picture, README and guide picture. The button now goes through
+  `common.Command.definition`; `opener()` decides what a click does. Not run in Fusion.
 
 ## Not verified
 
