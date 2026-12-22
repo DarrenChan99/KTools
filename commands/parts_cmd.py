@@ -11,10 +11,9 @@ import threading
 import adsk.core
 from . import common
 from .common import support
+from .panel import PanelCommand
 from ..core import parts
 
-PALETTE = 'KToolsPartsPanel'
-EVENT = 'KTools.Parts'
 GAP = 2.0            # cm between the design and a part added beside it
 
 
@@ -82,107 +81,27 @@ def one_step(start, occ):
     common.created.clear()
 
 
-class _FromPanel(adsk.core.HTMLEventHandler):
-    def __init__(self, owner):
-        super().__init__()
-        self.owner = owner
-
-    def notify(self, args):
-        try:
-            self.owner.message(args.action, json.loads(args.data) if args.data else {})
-        except Exception as err:
-            self.owner.say(support.explain('Parts Library', 'reading the panel', err), error=True)
-
-
-class _Fired(adsk.core.CustomEventHandler):
-    def __init__(self, owner):
-        super().__init__()
-        self.owner = owner
-
-    def notify(self, args):
-        try:
-            self.owner.fired(json.loads(args.additionalInfo))
-        except Exception as err:
-            self.owner.finish(support.explain('Parts Library', 'adding the part', err), error=True)
-
-
-class _Open(adsk.core.CommandCreatedEventHandler):
-    def __init__(self, owner):
-        super().__init__()
-        self.owner = owner
-
-    def notify(self, args):
-        try:
-            args.command.isRepeatable = False
-            self.owner.show()
-        except Exception:
-            common.fail(self.owner.NAME)
-
-
-class PartsCommand(common.Command):
+class PartsCommand(PanelCommand):
     ID, NAME, ICON = 'KToolsParts', 'Parts Library', 'parts'
     TIP = 'Search goBILDA parts and add them to the design.'
 
+    PALETTE, EVENT, PAGE = 'KToolsPartsPanel', 'KTools.Parts', 'parts_panel'
+    WORK = 'adding the part'
+
     def __init__(self):
-        self.event = None
+        super().__init__()
         self.jobs = []
         self.busy = False
 
-    # ---- panel ----
-
-    def opener(self):
-        return _Open(self)
-
-    def show(self):
-        palettes = common.ui().palettes
-        p = palettes.itemById(PALETTE)
-        if p is None or self.event is None:
-            if p:
-                p.deleteMe()                    # left by an older copy of KTools: its handlers are gone
-            self._listen()
-            page = common.os.path.join(common.ROOT, 'resources', 'parts_panel', 'panel.html').replace('\\', '/')
-            p = palettes.add(PALETTE, self.NAME, page, False, True, True, 340, 720, True)
-            h = _FromPanel(self)
-            p.incomingFromHTML.add(h)
-            common.handlers.append(h)
-            p.setMinimumSize(280, 420)
-            p.dockingState = adsk.core.PaletteDockingStates.PaletteDockStateRight
-        p.isVisible = True
-
-    def _listen(self):
-        app = common.app()
-        try:
-            app.unregisterCustomEvent(EVENT)
-        except Exception:
-            pass
-        self.event = app.registerCustomEvent(EVENT)
-        h = _Fired(self)
-        self.event.add(h)
-        common.handlers.append(h)
-
     def shutdown(self):
-        """KTools is stopping."""
         self.jobs, self.busy = [], False
-        if self.event is None:
-            return
-        self.event = None
-        p = common.ui().palettes.itemById(PALETTE)
-        if p:
-            p.deleteMe()
-        common.app().unregisterCustomEvent(EVENT)
+        super().shutdown()
 
-    def send(self, action, data):
-        p = common.ui().palettes.itemById(PALETTE)
-        if p:
-            p.sendInfoToHTML(action, json.dumps(data))
-
-    @staticmethod
-    def theme():
-        now = common.app().preferences.generalPreferences.activeUserInterfaceTheme
-        return 'dark' if now == adsk.core.UserInterfaceThemes.DarkBlueUserInterfaceTheme else 'light'
-
-    def say(self, text, error=False, busy=False):
-        self.send('status', dict(text=text.split('\nHelp code')[0], error=error, busy=busy))
+    def problem(self, stage, err):
+        if stage == self.WORK:
+            self.finish(support.explain(self.NAME, stage, err), error=True)
+        else:
+            super().problem(stage, err)
 
     def message(self, action, data):
         if action == 'ready':
@@ -214,7 +133,7 @@ class PartsCommand(common.Command):
             job['path'] = parts.fetch(job['v'], job['s'], job.get('u') or '')
         except Exception as err:
             job['error'] = str(err)
-        app.fireCustomEvent(EVENT, json.dumps(job))
+        app.fireCustomEvent(PartsCommand.EVENT, json.dumps(job))
 
     def finish(self, text, error=False):
         self.busy = False

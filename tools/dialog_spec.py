@@ -141,6 +141,8 @@ def shown(inp):
         v = inp.value or 0.0
         if inp.unit == 'mm':
             return '%g mm' % round(v / 0.1, 3)
+        if inp.unit == 'in':
+            return '%g in' % round(v / 2.54, 4)
         if inp.unit == 'deg':
             return '%g deg' % round(math.degrees(v), 2)
         return '%g' % round(v, 4)
@@ -297,7 +299,7 @@ def main(out):
     specs = []
     depth = {'Lighten': 2, 'Smart Hole': 3}
     for cmd in COMMANDS:
-        if cmd.NAME == 'Parts Library':          # a panel (resources/parts_panel/panel.html), not a dialog
+        if hasattr(cmd, 'PAGE'):                 # a panel (resources/<PAGE>/panel.html), not a dialog
             continue
         spec = record(cmd, max_depth=depth.get(cmd.NAME, 2))
         print('%-18s %4d states' % (cmd.NAME, len(spec['states'])), file=sys.stderr)

@@ -87,8 +87,6 @@ def art(name,inputs):
 def tool_clips():
     """Every released command has its hover picture at 1x and 2x."""
     for c in COMMANDS:
-        if c.NAME == 'Wheel Mold':      # not drawn yet
-            continue
         for f in ('toolclip.png','toolclip@2x.png'):
             assert os.path.isfile(os.path.join(common.ROOT,'resources',c.ICON,f)), (c.NAME,f)
     for i in range(len(STYLES)+1):
@@ -178,12 +176,14 @@ def standoff_build(cmd):
     keep=common.design
     A,B=NS(fullPathName='A:1'),NS(fullPathName='B:1')
     scene((A,B))
-    assert len(comps)==1 and comps[0].partNumber=='1501-0006-0320' and [round(o.at[0].x,3) for o in occs]==[2,6]
+    assert len(comps)==1 and comps[0].partNumber=='1501-0006-0320' and comps[0].name=='Standoff 32 mm' and [round(o.at[0].x,3) for o in occs]==[2,6]
     assert all(abs(o.at[0].z)<1e-9 and o.at[3].z==1 and round(o.at[1].x,3)==.6 for o in occs)      # on the plate, square to it
     assert [(j[0],j[1]) for j in joints]==[(occs[0],A),(occs[0],B),(occs[1],A)], joints
     # a second run reuses the component; loose plates in the top level ground the parts instead
     joints.clear()
+    comps[0].name='1501-0006-0320'        # as an older KTools named it
     scene((None,None))
+    assert comps[0].name=='Standoff 32 mm'
     assert len(comps)==1 and len(occs)==4 and not joints and occs[2].isGrounded and occs[3].isGrounded
     common.design=keep
 
@@ -261,7 +261,11 @@ def starts_over_an_older_copy():
     assert all(c.definition.owner=='new' for k,c in shown.items() if k!='KToolsSep')
     assert all(os.path.isfile(c.definition.toolClipFilename) for k,c in shown.items() if k!='KToolsSep')   # hover pictures
     assert opens['KToolsParts']=='_Open' and opens['KToolsBelt']=='_Created'       # the panel, not an empty dialog
+    loaded=dict(sys.modules)
     addin.stop(None)
+    left=[n for n in sys.modules if n.startswith(('KTools.commands','KTools.core'))]
+    sys.modules.update(loaded)               # the checks below go on with the same copy
+    assert not left, left                    # Run after an update must read the new files
     assert not boxes and not defs and not panels and not sketch.controls
     common.ui,core.Application=keep,keep_app
 
@@ -430,7 +434,7 @@ def main():
         if name=='Wheel Mold':
             assert inputs['info'].text=='Pick the wheel body.', inputs['info'].text
             assert not cmd.valid(inputs)
-            assert find(inputs,'skin').isVisible is False and find(inputs,'wall').isVisible and find(inputs,'insert_body').isVisible is False
+            assert find(inputs,'skin').isVisible and find(inputs,'wall').isVisible and find(inputs,'insert_body').isVisible is False
             for x in inputs['type'].listItems:
                 x.isSelected=x.name.startswith('Peel')
             for x in inputs['insert'].listItems:
@@ -554,6 +558,8 @@ def main():
     lighten.run=solve
 
     standoff_build(by['Standoff'])
+    inputs=Inputs(); by['CNC Plate'].build(None,inputs)
+    assert inputs['info'].text=='Pick at least one plate.' and not by['CNC Plate'].valid(inputs) and list(inputs)[-1]=='info'
     parts_library(by['Parts Library'])
     belt_on_turned_pulleys(by['Belt'])
 

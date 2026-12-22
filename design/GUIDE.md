@@ -63,11 +63,73 @@ gives them their real colors as you add them. To color a part that is already in
 
 The first time you add a part KTools downloads it from the shop, so you need internet. After that it is kept on your computer.
 
+## Design Review
+
+Opens a panel on the right that checks the whole assembly for simple mistakes. **Check all** looks at everything that is shown;
+hidden parts are left out, so show the whole robot first. **Check selected** checks the selected parts against what is near them.
+It works in short pieces, so you can press Stop at any time. On a slow computer it takes longer but finds the same things.
+
+| Finding | What it means |
+| --- | --- |
+| Overlap | Two parts share more than 10 mm³. Screws in their own hole, KTools gears on gears and belts on pulleys are left out |
+| Tight gap | Under 0.2 mm apart without touching |
+| Floating | Nothing touches or joins the part to the rest. Only "Look at" when something is hidden, because that may be holding it |
+| Thin spot | Under 1.2 mm for a 3D print or when no material is set, 2.0 mm for CNC |
+| Hole size | Up to 0.3 mm away from a size KTools uses. A size you use on 3 or more parts counts as right |
+| Hole without clearance | Exactly the screw size (4.00 for M4). KTools suggests the size most of your parts use |
+| Holes out of line | Holes in two touching parts that miss each other by 0.1 to 1.5 mm |
+| Duplicate, Stray body | A copy in exactly the same place; a body under 5 mm³ |
+
+Click a finding to select the parts and zoom in; click again for the next place. **Ignore** hides a line for everyone who opens the
+design, until it gets worse or there are more of them. It is saved in the design, so save the file. **Limits** changes the numbers
+above, for you only. **Copy for Agent** copies the list as text for any AI chat and saves pictures of the first six findings in the
+`review` folder of your KTools folder. KTools sends nothing anywhere.
+
+Bought parts count as one part and their insides are not checked: parts from the Parts Library, names with a goBILDA number, and
+imported models with several bodies and no sketches or features. Not checked at all: parts that hit each other when they move, gear and
+belt distances, missing screws, and strength. Thin spots are sampled, so a very small one can be missed.
+
+## CNC Plate
+
+From finished aluminum plates to files for the team's OMIO X8 router (Mach3). Your design is not changed.
+
+1. **Pick** flat plates and set the copies, sheet size and clamp border. The sheet and border are remembered.
+2. **Check.** OK opens a new file with the plates arranged and the toolpaths made. A checklist sits beside Fusion's simulation.
+3. **Save cut files** puts one `.tap` file per bit in Downloads and shows the steps at the machine. Nothing is saved before that.
+
+> **Simulate every job, then run it once in the air above the metal.** No part has been cut with this tool yet. The feeds, bits and
+> machine size are for one router: 4 mm and 3.175 mm single-flute end mills. For another machine, edit `config/cnc.json` first and check it.
+
+- Plates 3.175 or 2.6 mm thick, all the same. Anything else is refused.
+- Holes 4.0 to 4.3 mm use the 4 mm bit, holes 3.0 to 3.4 mm the 3.175 mm bit. Holes no bit fits are named and not cut.
+- Zero is the back right corner of the area inside the clamp border, on top of the metal.
+- KTools reads every file back: one bit, spindle speed, depth, hole count, and no cut into a plate or the clamp border. A file that fails is not
+  put in Downloads. It is kept as `.txt` in `cnc-refused` in your KTools folder, to find out why.
+- Not included: tight nesting, two-sided parts, other materials.
+
+## Laser Sheet
+
+Packs flat parts onto a piece of wood and saves one DXF for LightBurn.
+
+Pick whole flat parts, flat faces or closed sketch profiles. OK opens the sheet with the parts already packed.
+
+- **Used wood:** drag a box, draw around the gap in one stroke, or click its corners. Select an area to type its exact position and size. The parts
+  repack around it. Used areas are not saved: look at the piece in front of you and draw what is gone.
+- **Sheet and gap:** 19.75 x 11 in and 2 mm to start. The last ones are remembered. Type `300 mm` or `12 in` in any size field.
+- **Copies:** as many as you like. Big jobs show how many parts are placed so far; you can keep drawing meanwhile. When some do not fit, the button says how many will be saved.
+- **Moving parts:** drag, use the arrow keys (1 mm, or 10 with Shift), R to turn. Parts you move stay put until you press Arrange again.
+- **Red parts** overlap, touch a used area or hang off the wood. Nothing can be saved until they are fixed.
+- **Warnings:** a pocket or countersink looks like a hole to a laser and would be cut right through.
+
+In LightBurn: keep **Auto-detect units if possible** and **Cut inner shapes first** on, and set the beam width with **Kerf Offset** in the cut settings. KTools
+saves exact sizes, so do not add the beam width in the design too.
+
 ## Standoff
 
 Pick the round edges of holes on one plate. KTools looks straight out from each hole to the next plate, measures the gap and
 places the goBILDA 1501 standoff (or 1106 square beam) that fits. Parts are shaped like goBILDA's own CAD files and named by
-part number (`1501-0006-0320`), one component per length, so the parts list counts them. They are rigidly jointed to the
+size (`Standoff 32 mm`, `Square Beam 4 Hole 32 mm`), one component per length, so the parts list counts them. The goBILDA
+number (`1501-0006-0320`) is the component's Part Number. They are rigidly jointed to the
 plates; if the plate is a loose body instead of a component, they are grounded in place. No screws are added.
 A part is never longer than the gap; when it is more than 0.5 mm short, the result line says how much is left. Turn on Allow
 two parts to stack a pair end to end in long gaps. Standoffs of 24 mm and longer have 8 mm of thread in each end, so check screw lengths.

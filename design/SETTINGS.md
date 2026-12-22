@@ -223,22 +223,49 @@ Place goBILDA standoffs or square beam between two plates and joint them in plac
 | Setting | Default | What it does |
 | --- | --- | --- |
 | **Holes** |  | Click the round edge of each hole on one plate. KTools looks straight out from each hole to the next plate and measures the gap there. |
-| **Part** | 1501 Standoff (6 mm, M4) | goBILDA 1501 standoffs (6 mm round) or 1106 square beam (8 mm, 4 mm holes every 8 mm), M4 thread in each end. Shaped like goBILDA's own CAD files and named by part number. Standoffs of 24 mm and longer have 8 mm of thread in each end. |
+| **Part** | 1501 Standoff (6 mm, M4) | goBILDA 1501 standoffs (6 mm round) or 1106 square beam (8 mm, 4 mm holes every 8 mm), M4 thread in each end. Shaped like goBILDA's own CAD files and named by size, such as Standoff 32 mm; the goBILDA number is the Part Number. Standoffs of 24 mm and longer have 8 mm of thread in each end. |
 | **Flip direction** | Off | KTools uses the nearer plate. Turn this on if the hole has a plate on both sides and you want the other one. |
 | **Allow two parts** | Off | Lets KTools put two parts end to end (joined with an M4 set screw) when one part is too short or a pair fits better. |
 | **Joint to the plates** | On | Adds rigid joints from each part to the plate you picked, and one to the far plate if a part reaches it, so everything moves together. If the plate is a loose body, not a component, the parts are grounded instead. |
 | **Auto preview** | Off | Rebuilds the preview by itself after you pause typing. Off by default: on a slow computer, change everything first and press Update preview. OK always builds the full part either way. |
 | **Update preview** |  | Shows a quick preview of the current settings. Gears preview with straight teeth, belts without teeth, and Lighten as pocket outlines; OK builds the full part. |
 
-## Wheel Mold
+## CNC Plate
 
-Make a printable two-part or peel-off mold around a wheel body, with a cast-in gear insert for the shaft.
+Arrange aluminum plates on a sheet, make the toolpaths and save the cut files.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| **Wheel** |  | The wheel body to cast. Any shape: KTools finds the axis from the largest flat face and checks how the wheel comes out of the mold. |
-| **Mold type** | Two-part (reusable) | Two-part: a base and a screwed-on ring you can reuse. Peel-off: a thin one-use skin you pry or break off the wheel. |
-| **Insert** | From the centre hole | The printed gear insert that is cast into the wheel centre for the shaft. From the centre hole uses the hole that runs straight through the wheel. |
+| **Plates** |  | Click each flat aluminum plate to cut, 3.175 or 2.6 mm thick. Plates of one job must have the same thickness. The design is not changed: KTools copies the plates into a new file. |
+| **Sheet width** | 12 in | Side of the aluminum sheet that runs left to right on the machine. You can type mm or in. 0 for both sides finds the smallest piece that works. |
+| **Sheet length** | 24 in | Side of the aluminum sheet that runs front to back on the machine. |
+| **Clamp border** | 1.5 in | Kept clear on all four sides for the clamps. The bit never enters it while cutting. Make it a little wider than your longest clamp reaches in, including its bolt. |
+| **Job name** | plates | Start of the cut file names in Downloads. |
+
+### Tabs and openings (collapsed at first)
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| **Tabs per plate** | 6 | Small bridges that hold each plate in the sheet until you snap them. Six is what the team has used; use more for long plates. |
+| **Tabs in openings from** | 40 mm | Openings at least this wide are cut around and held with four tabs, so the loose middle cannot jump. Smaller ones are cleared out completely. |
+
+## Laser Sheet
+
+Pack flat parts onto a piece of wood, around what is already cut out, and save one DXF for LightBurn.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| **Parts** |  | Click the parts to cut: a whole flat part, one flat face, or a closed sketch profile. Picking copies of a part sets how many to cut; you can change that on the next screen. Nothing in the design changes. |
+
+## Wheel Mold
+
+Make a printable mold around any wheel body, with a cast-in gear insert for the shaft.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| **Wheel** |  | The wheel body to cast. Any shape with three or more spokes, or a solid one: KTools finds its axis and centre by itself, then checks how the wheel comes out of the mold. |
+| **Mold type** | Automatic | Every mold is open at the top. Two-part: a base and a screwed-on ring you can reuse, for wheels that lift or twist out. Peel-off: a thin one-use skin, for wheels that lock in a hard mold, such as ones with rounded or grooved treads. Automatic uses two-part when it works. |
+| **Insert** | From the centre hole | The printed gear insert that is cast into the wheel centre for the shaft. From the centre hole fills the narrowest part of the hole through the wheel. |
 | **Insert body** |  | Your own insert body. It is cast into the wheel as it is. |
 | **Flip pour side** | Off | The largest flat face goes down and you pour into the other side. Turn this on to pour into the largest flat face instead. |
 | **Auto preview** | Off | Rebuilds the preview by itself after you pause typing. Off by default: on a slow computer, change everything first and press Update preview. OK always builds the full part either way. |
@@ -249,21 +276,21 @@ Make a printable two-part or peel-off mold around a wheel body, with a cast-in g
 | Setting | Default | What it does |
 | --- | --- | --- |
 | **Ring wall** | 4 mm | Thickness of the ring that forms the tread. |
-| **Base** | 5 mm | Thickness of the base plate. The screws thread into it, so it sets the screw length. |
+| **Base** | 5 mm | Thickness of the base under the wheel. The screws thread into it, so it sets the screw length. |
 | **Skin** | 1.2 mm | Thickness of the peel-off skin. Thinner is easier to peel; 1.2 mm is three lines on a 0.4 mm nozzle. |
 
 ### Screws
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| **Count** | 4 | Screws holding the ring to the base, spaced evenly around it. |
+| **Count** | 4 | Screws holding the ring to the base, spaced evenly around the wheel. |
 | **Size** | M4 | Screw size. Lengths come from config/hardware.json. |
 
 ### Insert
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| **Shaft** | goBILDA 8 mm REX | The shaft the insert slides onto. The goBILDA 8 mm REX profile (8 mm round, 7 mm flats) is still to be checked on a real shaft. |
+| **Shaft** | goBILDA 8 mm REX | The shaft the insert slides onto. goBILDA REX is 8 mm round with six flats 7 mm apart. |
 | **Fit allowance** | 0.2 mm | Added all round to the shaft hole in the insert, like the hex bores in Pulley and Gear. 0.2 mm suits most printers. |
 
 ## Centre Distance

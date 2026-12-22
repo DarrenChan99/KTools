@@ -21,8 +21,9 @@
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-KTools adds nine buttons to Autodesk Fusion for the parts robotics teams draw over and over: pulleys, belts, gears,
-lightened plates, screw holes and standoffs. It also has a searchable library of goBILDA parts. Type the numbers, check the preview, press OK. It is made by
+KTools adds twelve buttons to Autodesk Fusion for the parts robotics teams draw over and over: pulleys, belts, gears,
+lightened plates, screw holes and standoffs. It also has a searchable library of goBILDA parts, checks a design for mistakes,
+and prepares plates for a CNC router or laser cutter. Type the numbers, check the preview, press OK. It is made by
 FTC team 23346, Kalipso, around goBILDA and REV hardware.
 
 > [!NOTE]
@@ -78,6 +79,25 @@ FTC team 23346, Kalipso, around goBILDA and REV hardware.
 <img src="resources/bolt/toolclip@2x.png" alt="Bolt Pattern" width="100%">
 <h3><img src="resources/bolt/32x32@2x.png" alt="" width="28" height="28" align="top"> Bolt Pattern</h3>
 <p>Hole patterns for goBILDA, REV, servos and bearings, or your own circle, square or grid.</p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="resources/review/toolclip@2x.png" alt="Design Review" width="100%">
+<h3><img src="resources/review/32x32@2x.png" alt="" width="28" height="28" align="top"> Design Review</h3>
+<p>Finds the silly mistakes before you make parts: overlaps, thin spots, wrong holes, holes that do not line up and loose parts. Click one to zoom to it.</p>
+</td>
+<td width="50%" valign="top">
+<img src="resources/laser/toolclip@2x.png" alt="Laser Sheet" width="100%">
+<h3><img src="resources/laser/32x32@2x.png" alt="" width="28" height="28" align="top"> Laser Sheet</h3>
+<p>Packs flat parts onto a piece of wood around what is already cut out, and saves one DXF for LightBurn.</p>
+</td>
+</tr>
+<tr>
+<td colspan="2" align="center" valign="top">
+<img src="resources/cnc/toolclip@2x.png" alt="CNC Plate" width="50%">
+<h3><img src="resources/cnc/32x32@2x.png" alt="" width="28" height="28" align="top"> CNC Plate</h3>
+<p>Arranges aluminum plates on a sheet, makes the toolpaths in Fusion and saves one checked Mach3 file per bit. Made for our OMIO X8 router and its bits. Simulate and air cut first.</p>
 </td>
 </tr>
 <tr>

@@ -2,6 +2,19 @@
 
 Downloads are on the [releases page](https://github.com/DarrenChan99/KTools/releases).
 
+## 1.6.0
+
+Three new tools. The team has opened them in Fusion, but not every test has been done, and no part has been cut with them yet.
+
+- New: **Design Review**. Checks the whole design in a docked panel for overlaps, tight gaps, floating parts, thin spots, wrong hole
+  sizes, holes out of line and leftovers. Click a finding to zoom to it, Ignore the ones that are meant, or Copy for Agent to
+  paste the list into an AI chat. KTools sends nothing itself.
+- New: **CNC Plate**. Arranges aluminum plates on a sheet in a new file, makes the toolpaths, and saves one checked Mach3 file
+  per bit. Made for the team's OMIO X8 router and its bits. Simulate and do an air cut before cutting metal.
+- New: **Laser Sheet**. Packs flat parts onto a piece of wood around what is already cut out and saves one DXF for LightBurn.
+- **Standoff** parts are named by size, such as Standoff 32 mm or Square Beam 4 Hole 32 mm, with the goBILDA number as Part Number.
+- Stopping and running KTools again now loads the new code after an update, without restarting Fusion.
+
 ## 1.5.1
 
 - **Parts Library** has a hover picture, like the other tools, and a picture in the README and guide.

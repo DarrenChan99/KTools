@@ -478,7 +478,7 @@ class _Changed(adsk.core.InputChangedEventHandler):
             self.cmd.requested = bool(inp is not None and inp.id == 'update')
             self.cmd.after_change(inputs, inp)
             auto = inputs.itemById('preview')
-            if inp is not None and inp.id not in ('update', 'info') and not (auto and auto.value):
+            if auto and inp is not None and inp.id not in ('update', 'info') and not auto.value:
                 now = info_text(inputs)       # keep a message changed() just wrote, and add the prompt
                 self.cmd.note(inputs, STALE if now == before or not now else now + '<br>' + STALE)
         except Exception as exc:

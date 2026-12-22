@@ -5,7 +5,7 @@ Read this first, then `design/README.md` for the rest of this folder.
 
 ## What KTools is
 
-A Fusion (Autodesk Fusion 360) Python add-in for FTC team 23346 (Kalipso). Ten commands, nine released:
+A Fusion (Autodesk Fusion 360) Python add-in for FTC team 23346 (Kalipso). Thirteen commands, twelve released:
 
 | Command | Where | What it does |
 | --- | --- | --- |
@@ -16,6 +16,9 @@ A Fusion (Autodesk Fusion 360) Python add-in for FTC team 23346 (Kalipso). Ten c
 | Smart Hole | Solid tab > KTools | Hole sized by fastener, fit and process; remembers each user's sizes |
 | Standoff | Solid tab > KTools | goBILDA 1501 standoffs or 1106 square beam between two plates, by part number, jointed in place |
 | Parts Library | Solid tab > KTools | goBILDA parts: search panel, double-click to add |
+| Design Review | Solid tab > KTools | Checks the design for overlaps, tight gaps, thin spots, wrong holes and loose parts, in a panel |
+| Laser Sheet | Solid tab > KTools | Flat parts packed onto a piece of wood around what is already cut out, one DXF for LightBurn |
+| CNC Plate | Solid tab > KTools | Aluminum plates arranged on a sheet in a new file, toolpaths made, one checked cut file per bit in Downloads |
 | Wheel Mold | Solid tab > KTools | Two-part (screwed ring) or peel-off mold around any wheel body, with a cast-in gear insert (unreleased) |
 | Centre Distance | Sketch > Create > KTools | Exact centre distance for belts, chain or gears, drawn as an editable sketch line |
 | Bolt Pattern | Sketch > Create > KTools | goBILDA, motor, servo and custom patterns, cut as Smart Holes |
@@ -76,7 +79,7 @@ PLA/PETG; plates mostly 3.175 mm, some 2.6 mm. goBILDA hardware first, REV secon
 - **1.4.0** (released 2026-12-21): the art pack (`~/Downloads/KTools-art.zip`, brief
   `design/art-brief/KTools-art-brief.md`; the art agent's notes and SVG/Blender sources are in `design/art-src/`).
   - Tool clips `resources/<icon>/toolclip.png` (+ `@2x`) for the eight released commands. `Command.TIP_IMAGE`
-    now defaults to `toolclip.png` and is used only if the file exists (Wheel Mold has none yet).
+    now defaults to `toolclip.png` and is used only if the file exists (Wheel Mold's is a real generated mold, `design/art-src/mold_toolclip.py`).
   - Option glyphs in `resources/options/<list>/<slug(item)>/` (16, 32 px, each with `@2x`). `common.add_dd(...,
     icons='fit')` switches a list to `LabeledIconDropDownStyle`; `common.slug()` turns an item label into the folder
     name. On import the art agent's slugs for two Standoff parts and three presets were renamed to `slug(label)`, so
@@ -128,8 +131,8 @@ PLA/PETG; plates mostly 3.175 mm, some 2.6 mm. goBILDA hardware first, REV secon
   - Belt teeth were half a pitch off the pulley grooves. `belt.build(groove=)` now puts a tooth in a groove of pulley 1,
     using the real rotation of picked pulleys; the result line gives the turn that meshes pulley 2
     (`belt.mesh_turn`). A belt on a Centre Distance line assumes the pulley groove is square to the line.
-  - **Standoff rebuilt** (top of `design/standoff-spec.md`): real goBILDA shapes named by part number, one component per
-    length, rigid as-built joints; no screws or shim. `check_dialogs.py` runs the build against a stand-in scene.
+  - **Standoff rebuilt** (top of `design/standoff-spec.md`): real goBILDA shapes, one component per
+    length, named by size since 2026-12-21 (`standoff.name`; unreleased, not run in Fusion) with the goBILDA number as Part Number, rigid as-built joints; no screws or shim. `check_dialogs.py` runs the build against a stand-in scene.
     Not run in Fusion; check first: `asBuiltJoints.createInput(occ, plate, None)`, `isGroundToParent`, the 0.001 mm
     drill-tip cone, and build time of long square beams (two booleans per 8 mm).
 
@@ -196,6 +199,10 @@ PLA/PETG; plates mostly 3.175 mm, some 2.6 mm. goBILDA hardware first, REV secon
 - **1.5.1** (released 2026-12-21): Parts Library hover picture, README and guide picture. The button now goes through
   `common.Command.definition`; `opener()` decides what a click does. Not run in Fusion.
 
+- **1.6.0** (released 2026-12-21, on the user's word that Design Review, CNC Plate and Laser Sheet work): three new tools, Standoff names by size, fresh code
+  after Stop and Run. Not all of tests DR, C and L in `design/FUSION-TEST-HANDOFF.md` were done, and nothing has been cut. The user reports bugs as they come.
+  Wheel Mold is in the code but hidden.
+
 ## Not verified
 
 1.4.1 had one test run inside Fusion (`design/test-reports/`), mostly without real dialogs. The 1.4.2 fixes and the 1.4.3 and 1.4.4 changes have not run in Fusion. For 1.3.0 check first: the Update preview push button
@@ -216,19 +223,30 @@ counts, Sonic Hub centre hole, Yellow Jacket / REV / servo presets, flat-head an
 
 ## Planned next (plan first, no code until approved)
 
+- **CNC Plate** (`design/cnc-plate-spec.md`): plates to a checked Manufacture job and one `.tap` per bit in Downloads. **Released in 1.6.0; nothing
+  cut yet** (what ran in Fusion: see the spec). `core/cnc.py` rules and file checks,
+  `commands/cnc_cmd.py` dialog, `commands/cnc_job.py` Manufacture and panel, `config/cnc.json` feeds and sizes. Checks: `tests/test_cnc.py`,
+  `tools/check_cnc.py`. Next: tests C1-C6 in `design/FUSION-TEST-HANDOFF.md`, then an air cut.
+- **Design Review** (`design/design-review-spec.md`): all of the plan is built. `core/review.py` holds the rules, `commands/review_scan.py`
+  reads the design, `commands/review_cmd.py` and `resources/review_panel/` are the panel, `commands/panel.py` is shared with Parts Library.
+  Checks: `tests/test_review.py`, `tools/check_review.py`. The scan ran on the real robot (results at the end of the spec); **the panel and
+  the fixes after the third run have not run in Fusion** (tests DR1-DR8). First to check: the time, and Floating with the drivetrain shown.
+  Released in 1.6.0. The hover picture is drawn by `design/art-src/review_toolclip.cjs`.
 - **Performance pass, step 3** (`design/performance-spec.md`): needs `tools/KToolsBench` run in Fusion on 1.4.3 and on this code first.
   Team rule for this pass: nothing the user sees may change except speed.
-- **Wheel mold**: built, unreleased, not run in Fusion. Spec `design/mold-spec.md`; logic and every error in
-  `core/mold.py` (tests `tests/test_mold.py`); dialog and build in `commands/mold_cmd.py`. Dialog screenshots
-  were reviewed with the team. Fusion calls to check first: `planeIntersection` plus `createFaceFromPlanarWires`
-  loops, `getOrientedBoundingBox` axes, `pointContainment` speed for the release check (cached per pick),
-  `tb.copy(lump)`, the outside-only Shell for peel-off, and the post join. Two prototype flaws are fixed in
-  the design: base islands now stop 0.8 mm inside the tread (they used to leave a 0.1 mm skin) and the cavity
-  fills the whole centre hole (it used to leave a 0.2 mm tube around the insert). The REX profile
-  (8 mm round, 7 mm flats) is still an assumption.
+- **Wheel mold**: rebuilt for any wheel, unreleased, **not run in Fusion** (tests M1-M6 in `design/FUSION-TEST-HANDOFF.md`). Spec
+  `design/mold-spec.md`. `core/mold.py` measures the wheel from its triangle mesh, chooses the mold and holds the build steps;
+  `commands/mold_cmd.py` only carries them out with Fusion solids. `tests/test_mold.py` builds the molds for 18 kinds of wheel on
+  manifold3d and pulls the wheel out of each part (`pip install manifold3d`; skipped without it). `tools/check_mold.py` runs the
+  real command on a stand-in Fusion. Team decision: every mold is open at the top, no closed molds or air holes. The peel-off skin (Shell, outside only) is the step most likely to fail in Fusion.
+- **Laser Sheet** (`design/laser-sheet-spec.md`, plan `design/laser-sheet-plan.md`): flat parts packed onto a sheet around used areas the user draws, one
+  DXF for LightBurn in Downloads. **Released in 1.6.0; tests L1-L6 and the LightBurn import are not done.** `core/laser.py` exact shapes, final
+  check and DXF; `resources/laser_panel/` packing (`pack.js`, in short slices so slow computers stay smooth) and drawing; `commands/laser_cmd.py` picks and panel. Checks: `tests/test_laser.py`,
+  `tools/check_laser.py`, `tools/check_laser.cjs`. **Next: the user imports the two files from `tools/laser_sample.py` into LightBurn.** If the position is
+  not kept, set `GUIDE = True` in `laser_cmd.py`; the plan has the other cases. Then tests L1-L6 in `design/FUSION-TEST-HANDOFF.md`.
 - **Picture docs, rest of the art brief** (`design/art-brief/KTools-art-brief.md`): per-setting hover
   pictures (extend `common.tip()` to set `toolClipFilename` from `resources/settings/<command>/<slug>.png`),
-  priority-2 glyphs, and the Wheel Mold tool clip and diagram. The 1.4.0 art is wired in (see above).
+  priority-2 glyphs, and the Wheel Mold diagram. The 1.4.0 art is wired in (see above).
 
 ## Open questions for the team
 
@@ -245,6 +263,10 @@ python3 -m pytest -q tests          # about a minute; needs pytest, pillow, nump
 python3 tools/golden.py             # core/ gives exactly the same geometry as v1.4.3, with timings (under a minute)
 python3 tools/check_editing.py      # make, edit, pairs and existing history on a stand-in timeline
 python3 tools/check_dialogs.py      # builds every dialog with simulated Fusion inputs
+python3 tools/check_laser.py        # Laser Sheet from picks to a saved DXF, stand-in Fusion
+node tools/check_laser.cjs          # Laser Sheet: 200 random sheets packed by the panel, checked by core/laser.py
+python3 tools/check_cnc.py         # CNC Plate from picked plates to saved files, stand-in Fusion
+python3 tools/check_mold.py        # Wheel Mold command on real solids; needs manifold3d
 cd tools && python3 check_live.py   # preview timer and event handling
 node tools/check_search.cjs         # Parts Library search: quality and speed
 python3 tools/make_docs.py          # regenerate design/SETTINGS.md from commands/help_text.py

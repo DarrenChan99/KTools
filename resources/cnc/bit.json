@@ -1,0 +1,102 @@
+{
+ "BMC": "carbide",
+ "GRADE": "Mill Generic",
+ "description": "Kalipso",
+ "expressions": {
+  "tool_bodyLength": "19.05 mm",
+  "tool_coolant": "'disabled'",
+  "tool_description": "'Kalipso'",
+  "tool_diameter": "3.175 mm",
+  "tool_feedCutting": "600 mmpm",
+  "tool_feedEntry": "600 mm/min",
+  "tool_feedPlunge": "200 mm/min",
+  "tool_feedRamp": "300 mm/min",
+  "tool_fluteLength": "12 mm",
+  "tool_material": "'carbide'",
+  "tool_numberOfFlutes": "1",
+  "tool_overallLength": "38.5 mm",
+  "tool_rampSpindleSpeed": "24000 rpm",
+  "tool_shaftDiameter": "3.175 mm",
+  "tool_shoulderLength": "12 mm",
+  "tool_spindleSpeed": "24000 rpm",
+  "tool_stepdown": "1.2 mm"
+ },
+ "geometry": {
+  "CSP": false,
+  "DC": 3.175,
+  "HAND": true,
+  "LB": 19.05,
+  "LCF": 12,
+  "NOF": 1,
+  "NT": 1,
+  "OAL": 38.5,
+  "RE": 0,
+  "SFDM": 3.175,
+  "TA": 0,
+  "TP": 0,
+  "assemblyGaugeLength": 19.05,
+  "maximum-length-below-holder": 38.5,
+  "shoulder-diameter": 3.175,
+  "shoulder-length": 12,
+  "thread-profile-angle": 60,
+  "tip-diameter": 3.175,
+  "tip-length": 0,
+  "tip-offset": 0
+ },
+ "guid": "f270e42d-eb72-4b31-8969-165f7468b5f0",
+ "post-process": {
+  "break-control": false,
+  "comment": "",
+  "diameter-offset": 1,
+  "length-offset": 1,
+  "live": true,
+  "manual-tool-change": false,
+  "number": 1,
+  "turret": 0
+ },
+ "product-id": "",
+ "product-link": "",
+ "start-values": {
+  "presets": [
+   {
+    "description": "",
+    "expressions": {
+     "tool_coolant": "'disabled'",
+     "tool_feedCutting": "600 mmpm",
+     "tool_feedEntry": "600 mm/min",
+     "tool_feedPlunge": "200 mm/min",
+     "tool_feedRamp": "300 mm/min",
+     "tool_rampSpindleSpeed": "24000 rpm",
+     "tool_spindleSpeed": "24000 rpm",
+     "tool_stepdown": "1.2 mm"
+    },
+    "f_n": 0.008333333333333333,
+    "f_z": 0.025,
+    "guid": "cf21b338-a5bd-48cb-bb53-ff0dfb5d9f91",
+    "material": {
+     "category": "all",
+     "query": "",
+     "use-hardness": false
+    },
+    "n": 24000,
+    "n_ramp": 24000,
+    "name": "Default preset",
+    "ramp-angle": 2,
+    "stepdown": 1.2,
+    "tool-coolant": "disabled",
+    "use-stepdown": true,
+    "use-stepover": false,
+    "v_c": 239.38936020354222,
+    "v_f": 600,
+    "v_f_leadIn": 600,
+    "v_f_leadOut": 600,
+    "v_f_plunge": 200,
+    "v_f_ramp": 300,
+    "v_f_transition": 600
+   }
+  ]
+ },
+ "type": "flat end mill",
+ "unit": "millimeters",
+ "vendor": ""
+}

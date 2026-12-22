@@ -138,13 +138,23 @@ def _parts():
     return out
 
 
+def _name(comp, number, name):
+    try:
+        comp.name = name
+    except Exception:                    # another component already has it
+        comp.name = '%s %s' % (name, number)
+
+
 def _place(root, parts, number, title, part, length, matrix):
     """One copy of a goBILDA part. The component is made once per design and reused, so the parts list counts copies."""
+    name = standoff.name(part, length)
     if number in parts:
+        if parts[number].name == number:     # made by an older KTools, which used part numbers as names
+            _name(parts[number], number, name)
         return root.occurrences.addExistingComponent(parts[number], matrix)
     occ = root.occurrences.addNewComponent(matrix)
     comp = occ.component
-    comp.name = number
+    _name(comp, number, name)
     comp.partNumber = number
     comp.description = 'goBILDA %s, %g mm' % (title, length)
     body = _solid(part, length)
@@ -152,11 +162,11 @@ def _place(root, parts, number, title, part, length, matrix):
         base = comp.features.baseFeatures.add()
         base.startEdit()
         try:
-            comp.bRepBodies.add(body, base).name = number
+            comp.bRepBodies.add(body, base).name = name
         finally:
             base.finishEdit()
     else:
-        comp.bRepBodies.add(body).name = number
+        comp.bRepBodies.add(body).name = name
     comp.attributes.add('KTools', 'standoff', number)
     parts[number] = comp
     return occ

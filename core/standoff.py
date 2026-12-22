@@ -40,6 +40,13 @@ def sku(part, length):
         raise StandoffError('no goBILDA part number for %g mm' % length)
 
 
+def name(part, length):
+    """Component name: 'Standoff 32 mm' or 'Square Beam 4 Hole 32 mm'."""
+    if part['shape'] == 'round':
+        return 'Standoff %g mm' % length
+    return 'Square Beam %d Hole %g mm' % (round(length / part['pitch']), length)
+
+
 def shape(part, length):
     """The goBILDA part as plain data: (solids to join, cutters to subtract), standing on z = 0 along +Z, in mm.
 

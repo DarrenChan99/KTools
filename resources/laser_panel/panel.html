@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Laser Sheet</title>
+<style>
+/* Fusion's panels run Chromium 122 (Fusion 2026-12): newer CSS, such as light-dark(), silently drops borders and colors. */
+:root{color-scheme:light;--panel:#fafafa;--bar:#eef0f1;--ink:#1f2429;--soft:#525a62;--line:#cdd2d6;--edge:#868f97;--field:#fff;--blue:#0678ad;--sel:#dff1fb;--deep:#0b5c8a;--bad:#b3261e;--badbg:#fde7e4;--warnbg:#fdf0d6;--warn:#8a5a00;--desk:#dfe3e6;--deskink:#30373e}
+:root[data-theme=dark]{color-scheme:dark;--panel:#33373c;--bar:#2a2e32;--ink:#eceef0;--soft:#b7bec5;--line:#4b5157;--edge:#858e96;--field:#24272b;--blue:#38b0e8;--sel:#1b4359;--deep:#9ad7f7;--bad:#ff9c92;--badbg:#54292a;--warnbg:#4a3a1c;--warn:#f1c36a;--desk:#3a3f45;--deskink:#d5dadf}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--panel);color:var(--ink);font:13px/1.4 "Artifakt Element","Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none;overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:var(--bar);border-bottom:1px solid var(--line)}.gap{flex:1}
+.b{min-height:32px;border:1px solid var(--edge);border-radius:4px;background:var(--field);padding:4px 11px;display:inline-flex;align-items:center;justify-content:center;gap:7px}.b:hover{border-color:var(--blue)}.b:disabled{opacity:.42;cursor:default}
+.b svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.b[aria-pressed=true]{background:var(--sel);border-color:var(--blue);color:var(--deep);font-weight:600}
+.go{background:#0a6fa6;border-color:#0a6fa6;color:#fff;font-weight:600}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 256px}
+.view{background:var(--desk);display:flex;flex-direction:column;min-height:0}
+#v{flex:1;min-height:0;width:100%;touch-action:none}#hint{padding:4px 14px 9px;color:var(--deskink)}
+#side{border-left:1px solid var(--line);padding:11px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+#side section{display:grid;gap:6px}h3{font-size:13px;margin:0;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two label{display:grid;gap:2px;color:var(--soft)}
+input{width:100%;height:31px;border:1px solid var(--edge);border-radius:4px;background:var(--field);padding:2px 8px;color:var(--ink);-webkit-user-select:text;user-select:text}
+.p{display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:2px 0}.p>svg{width:32px;height:32px}.p span{overflow-wrap:anywhere}.p small{display:block;color:var(--bad)}
+.q{display:flex;align-items:center}.q button{width:27px;height:34px;border:0;background:none;font-size:18px}.q input{width:46px;height:29px;text-align:center;padding:2px}
+.say{padding:7px 10px;border-radius:4px;background:var(--bar);border:1px solid var(--line);overflow-wrap:anywhere}.say.bad{background:var(--badbg);border-color:var(--bad)}.say.ok{background:var(--sel);border-color:var(--blue)}.say.warn{background:var(--warnbg);border-color:var(--warn)}
+.row{display:flex;gap:6px}.row .b{flex:1}
+#foot{padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}#foot .say{flex:1 1 240px}#foot label{display:flex;gap:8px;align-items:center;color:var(--soft)}#foot input{width:160px}
+/* Flat, like Fusion's own canvas: plain sheet, grey parts, blue only for what is selected. */
+.wood{fill:#efe6d3;stroke:#8d8069}
+.part{fill:#fbfbfa;stroke:#4d5965;fill-rule:evenodd;cursor:move}.part.on{fill:#cfe8f8;stroke:#0678ad}.part.no{fill:#fbdcd8;stroke:#c0362c}
+.gone{fill:url(#hx);stroke:#6b757e;cursor:move}.gone.on{stroke:#0678ad}.draw,.draw .part,.draw .gone{cursor:crosshair}.draw .on{cursor:move}
+.h{fill:#fff;stroke:#0678ad;cursor:nwse-resize}.h.x{cursor:nesw-resize}
+#v text{font-weight:600;fill:var(--deskink)}#v text.n{fill:var(--ink)}
+@media(max-width:700px){main{grid-template-columns:minmax(0,1fr) 220px}}
+</style></head>
+<body>
+<div class="bar" id="bar"></div>
+<main><div class="view"><svg id="v" role="img" aria-label="Wood sheet with parts and used areas"><g id="back"></g><g id="used"></g><g id="parts"></g><g id="top"></g></svg><div id="hint"></div></div><div id="side"></div></main>
+<div id="foot"></div>
+<script src="pack.js"></script><script src="panel.js"></script>
+</body></html>

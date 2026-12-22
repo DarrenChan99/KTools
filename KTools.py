@@ -18,13 +18,16 @@ from .commands.hole_cmd import SmartHoleCommand
 from .commands.standoff_cmd import StandoffCommand
 from .commands.mold_cmd import MoldCommand
 from .commands.parts_cmd import PartsCommand
+from .commands.review_cmd import ReviewCommand
+from .commands.cnc_cmd import CncCommand
+from .commands.laser_cmd import LaserCommand
 from .commands.ccdist_cmd import CCDistanceCommand
 from .commands.bolt_cmd import BoltPatternCommand
 
 PANEL_ID = 'KToolsPanel'
 SKETCH_DROP = 'KToolsSketchDrop'
-COMMANDS = [PulleyCommand(), BeltCommand(), GearCommand(), LightenCommand(), SmartHoleCommand(), StandoffCommand(), PartsCommand(),
-            MoldCommand(), CCDistanceCommand(), BoltPatternCommand()]
+COMMANDS = [PulleyCommand(), BeltCommand(), GearCommand(), LightenCommand(), SmartHoleCommand(), StandoffCommand(), PartsCommand(), ReviewCommand(),
+            CncCommand(), LaserCommand(), MoldCommand(), CCDistanceCommand(), BoltPatternCommand()]
 SKETCH_TOOLS = ('KToolsCCDistance', 'KToolsBolt')
 
 
@@ -93,3 +96,13 @@ def stop(context):
         common.handlers.clear()
     except Exception:
         adsk.core.Application.get().userInterface.messageBox(common.support.explain('KTools', 'closing', sys.exc_info()[1]))
+    finally:
+        _forget()
+
+
+def _forget():
+    """Drop KTools' own modules, so the next Run reads the files again. Python would otherwise bring back the old code after an
+    update until Fusion itself is restarted."""
+    base = common.__name__[:-len('commands.common')]
+    for name in [n for n in sys.modules if n.startswith((base + 'commands', base + 'core'))]:
+        del sys.modules[name]

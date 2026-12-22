@@ -414,6 +414,23 @@ def icon_hole():
     return I
 
 
+def icon_review():
+    """A plate with a magnifier over one of its holes."""
+    I = Icon()
+    I.extrude(rounded_rect(44, 40, 4), 0, 7, 'grey', holes=[circle(4.5, 32, (-12, 9)), circle(4.5, 32, (12, 9)), circle(4.5, 32, (-12, -9))], order=0)
+
+    def glass(lw):
+        x, y, _ = proj((8, -4, 7))
+        r = 13.0
+        a = r * 0.7071
+        s = '<path d="M%.2f,%.2fL%.2f,%.2f" stroke="%s" stroke-width="7" stroke-linecap="round"/>' % (x + a + 2, y + a + 2, x + a + 11, y + a + 11, PAL['blue']['line'])
+        s += '<circle cx="%.2f" cy="%.2f" r="%.2f" fill="#ffffff" fill-opacity=".82" stroke="%s" stroke-width="4"/>' % (x, y, r, BLUE)
+        s += '<path d="M%.2f,%.2fl4,4.500l7.500,-9" fill="none" stroke="%s" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/>' % (x - 5.7, y + .5, PAL['blue']['line'])
+        return s, [(x - r - 2, y - r - 2), (x + a + 14.500, y + a + 14.500)]
+    I.flat(glass)
+    return I
+
+
 def _flat(draw):
     """Sketch icons are drawn flat (top view) in a 64 box centred on 0."""
     def f(lw):
@@ -473,6 +490,7 @@ ICONS = {
     'gear': icon_gear,
     'lighten': icon_lighten,
     'hole': icon_hole,
+    'review': icon_review,
     'ccdist': icon_ccdist,
     'bolt': icon_bolt,
 }
@@ -486,7 +504,7 @@ def svg_for(name, size):
 # Pulley, Belt, Gear, Lighten and Centre Distance come from the approved art sheet; Standoff from its own
 # approved card (resources/icons_src/art/standoff-card.png, see tools/icons_from_art.py)
 # (tools/icons_from_art.py). This script draws only what is listed here; None = every size.
-OUTPUT = {'hole': None, 'bolt': None, 'ccdist': ['16x16.png']}
+OUTPUT = {'hole': None, 'review': None, 'bolt': None, 'ccdist': ['16x16.png']}
 
 SIZES = [(16, '16x16.png'), (32, '16x16@2x.png'), (32, '32x32.png'), (64, '32x32@2x.png'), (64, '64x64.png'), (128, '64x64@2x.png')]
 

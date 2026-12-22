@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>CNC Plate</title>
+<style>
+/* Same look as the Design Review panel. Fusion's panels run Chromium 122: no light-dark(). */
+:root{color-scheme:light;--panel:#fff;--bar:#f3f4f6;--ink:#262b31;--soft:#545d66;--line:#b4bcc4;--edge:#7f8a94;--field:#fff;--blue:#0678ad;--sel:#e1f2fc;--deep:#0b5c8a;--bad:#a3281f;--look:#7a5200}
+:root[data-theme=dark]{color-scheme:dark;--panel:#30353b;--bar:#282d33;--ink:#e6e9ec;--soft:#adb6bf;--line:#5b656e;--edge:#8a959f;--field:#23272c;--blue:#38b0e8;--sel:#173f55;--deep:#8bd0f5;--bad:#ff9c92;--look:#f3b93f}
+*{box-sizing:border-box}html,body{height:100%;margin:0}[hidden]{display:none!important}
+body{display:flex;flex-direction:column;background:var(--panel);color:var(--ink);font:12.5px/1.4 "Artifakt Element","Segoe UI",system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.55}:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+main{flex:1;overflow:auto;padding:12px;min-height:0;overflow-wrap:anywhere}
+h1{font-size:14px;margin:0 0 8px}h2{font-size:12.5px;margin:16px 0 6px}p{margin:0 0 8px}.soft{color:var(--soft)}.bad{color:var(--bad)}.look{color:var(--look)}
+ul{list-style:none;margin:0;padding:0}li.op{display:flex;gap:8px;align-items:center;padding:3px 0}li.op i{width:10px;height:10px;border-radius:50%;background:#55aeea;flex:none}li.op.four i{background:#ff9d3c}
+label{display:flex;gap:8px;align-items:flex-start;padding:5px 0}label input{margin:2px 0 0;flex:none;accent-color:var(--blue)}
+ol{margin:0;padding-left:20px}ol li{margin-bottom:8px}
+.file{border:1px solid var(--line);border-radius:4px;padding:8px;margin-bottom:6px;user-select:text;-webkit-user-select:text}.file b{display:block}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:0 0 10px}.bar i{display:block;width:35%;height:100%;border-radius:3px;background:var(--blue);animation:slide 1.4s ease-in-out infinite alternate}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(186%)}}
+@media (prefers-reduced-motion:reduce){.bar i{width:100%;animation:none;opacity:.6}}
+footer{flex:none;padding:10px 12px;background:var(--bar);border-top:1px solid var(--edge)}
+.main{width:100%;border:1px solid var(--blue);border-radius:4px;background:var(--sel);color:var(--deep);font-weight:600;padding:7px 12px}
+</style></head>
+<body><main id="page" aria-live="polite"></main><footer id="foot" hidden><button class="main" id="save" disabled>Save cut files</button></footer>
+<script src="panel.js"></script></body></html>

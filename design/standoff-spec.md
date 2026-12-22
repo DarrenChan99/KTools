@@ -10,7 +10,8 @@ Status: approved in chat 2026-12-20. Plan: `design/standoff-plan.md`.
   10.1 mm deep per end (8 mm of thread) with a solid middle. 1106 has 4 mm holes every 8 mm on both side axes and
   is tapped from each end to the second cross hole. Volumes fall between an M4 minor and major diameter bore on 12
   files, from 3 to 60 mm. The thread itself is a plain 3.3 mm hole, so mass reads 1 to 9 % high.
-- One component per part number in the top level, reused by later runs, so the parts list counts copies.
+- One component per part number in the top level, reused by later runs, so the parts list counts copies. Named
+  `Standoff 32 mm` or `Square Beam 4 Hole 32 mm`; the goBILDA number is the Part Number.
 - Rigid as-built joints: every part to the picked plate, one to the far plate if a part reaches it. A plate that is a
   loose body in the top level cannot be jointed, so the part is grounded.
 - Square beam sides follow the longest straight edge of the plate face around the hole.

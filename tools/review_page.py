@@ -32,9 +32,13 @@ TOOLS = [
     ('Smart Hole', 'hole', 'New', 'Solid > KTools', 'Pick sketch points, choose fastener and fit, get the right size for printing or CNC.',
      'Clearance, tap, heat-set insert, counterbore and bearing press fit. Uses Fusion\'s own Hole feature, so it stays editable.'),
     ('Standoff', 'standoff', 'New', 'Solid > KTools', 'Pick hole edges on one plate: real goBILDA standoffs or square beam fill the gap to the next plate, jointed in place.',
-     'Shaped like goBILDA\'s own CAD files and named by part number, so the parts list counts them. Never longer than the gap; any gap left over is shown.'),
-    ('Wheel Mold', 'mold', 'New', 'Solid > KTools', 'Pick a wheel body: a printable two-part or peel-off mold around it, with a cast-in gear insert for the shaft.',
-     'Works from the body itself, so any wheel design works. Checks whether the wheel lifts out, twists out or needs a peel-off mold.'),
+     'Shaped like goBILDA\'s own CAD files and named by size, with the goBILDA part number for the parts list. Never longer than the gap; any gap left over is shown.'),
+    ('CNC Plate', 'cnc', 'New', 'Solid > KTools', 'Pick aluminum plates: they are arranged on a sheet in a new file, with toolpaths made and one cut file per bit saved to Downloads.',
+     'Every cut file is read back before it is saved. One that uses the wrong bit, speed or depth, enters the clamp border or cuts into a plate is refused.'),
+    ('Laser Sheet', 'laser', 'New', 'Solid > KTools', 'Pick flat parts, draw what is already cut out of the wood, and they pack around it. Saves one DXF for LightBurn.',
+     'Any number of copies. Drag or turn parts; anything that overlaps turns red and cannot be saved. The exact shapes are checked again before the file is written.'),
+    ('Wheel Mold', 'mold', 'New', 'Solid > KTools', 'Pick a wheel body: a printable mold around it, with a cast-in gear insert for the shaft.',
+     'Works from the body itself, so any wheel design works. Picks a reusable two-part or a peel-off mold by checking how the wheel comes out. Every mold is open at the top.'),
     ('Centre Distance', 'ccdist', 'New', 'Sketch > Create > KTools', 'Exact spacing for HTD, GT2, #25 chain and gear pairs, drawn and dimensioned in your sketch.',
      'Pick the line again to edit it. Belt can build from it.'),
     ('Bolt Pattern', 'bolt', 'New', 'Sketch > Create > KTools', 'Stamp a goBILDA Sonic Hub, channel, square beam, motor, servo or bearing pattern around a point, then cut Smart Holes there.',
@@ -108,15 +112,17 @@ CHANGES = {
                    'Saved sizes live in your user folder (my_sizes.json), so KTools updates never wipe them. Bolt Pattern uses them too.',
                    'New Countersink fit for flat-head screws (90° metric, 82° #10), with a check that the cone fits the plate.',
                    'Made by is filled in from the body material. Flip moved under Options.'],
+    'CNC Plate': ['New. The sheet size, clamp border and tabs you used last are remembered.', 'After OK, a panel beside the toolpaths shows a checklist, then the steps at the machine.'],
+    'Laser Sheet': ['New. The dialog only picks parts; everything else is on the sheet that opens after OK.', 'Warns about pockets and countersinks, which a laser would cut right through, and about mixed thicknesses.'],
     'Wheel Mold': ['New. Mold type, Insert and Shaft are dropdowns, and only the settings for your choice are shown.',
-                   'Errors say what to change: hole too small for the shaft, base too thin for the screws, wheel locks in a two-part mold.'],
+                   'Errors say what to change: hole too small for the shaft, base too thin for the screws, wheel locks in the chosen mold.'],
     'Centre Distance': ['Pick a KTools line as Start to edit it.', 'Belt teeth or links takes chain links for chain. Module and Helix appear for gears.'],
     'Bolt Pattern': ['Layout is open: pick a preset, then change its numbers right there (e.g. rows and columns for the goBILDA 8 mm grid).', 'New goBILDA face layout: set the number of 14 mm bearing holes and rows of 4 mm holes for any channel length.',
                      'Holes are real Smart Holes with the fit you choose; bearing holes get the press-fit allowance for the process.'],
 }
 
-ICON_ORDER = ['pulley', 'belt', 'gear', 'lighten', 'hole', 'standoff', 'mold', 'ccdist', 'bolt']
-ICON_NAMES = dict(pulley='Pulley', belt='Belt', gear='Herringbone Gear', lighten='Lighten', hole='Smart Hole', standoff='Standoff', mold='Wheel Mold', ccdist='Centre Distance', bolt='Bolt Pattern')
+ICON_ORDER = ['pulley', 'belt', 'gear', 'lighten', 'hole', 'standoff', 'cnc', 'laser', 'mold', 'ccdist', 'bolt']
+ICON_NAMES = dict(pulley='Pulley', belt='Belt', gear='Herringbone Gear', lighten='Lighten', hole='Smart Hole', standoff='Standoff', cnc='CNC Plate', laser='Laser Sheet', mold='Wheel Mold', ccdist='Centre Distance', bolt='Bolt Pattern')
 
 
 def img(name, f):

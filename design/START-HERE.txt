@@ -1,8 +1,8 @@
-KTools 1.5.1    /    Kalipso 23346
+KTools 1.6.0    /    Kalipso 23346
 Fusion add-in for Windows and macOS
 
 1   Review
-Open KTools-Review-1.5.1.html in a browser. Tabs: Tools, Screens, Icons.
+Open KTools-Review-1.6.0.html in a browser. Tabs: Tools, Screens, Icons.
 
 2   Install or update
 Stop the running KTools in Scripts and Add-Ins. Keep a copy of any edited
@@ -37,13 +37,22 @@ Note the command, the inputs and the help code, and send a screenshot of
 the dialog. Logs: %USERPROFILE%\KTools\KTools.log or ~/KTools/KTools.log.
 
 5   What was checked here
-186 Python checks pass, including gear outlines (closed from root to tip
+294 Python checks pass, including gear outlines (closed from root to tip
 for 8 to 90 teeth), a pixel test that a gear pair never overlaps through
 a full tooth of rotation, centre distances that agree with the belt
 solver, and all hole fits and bolt presets. Simulated dialogs open and
 update for every command. Real Fusion features (sweep with twist,
 mirror, hole features, sketch text) have not run. Hole sizes and bolt
 presets marked "check" are starting values: print a test card first.
+
+New in 1.6.0 - quick checks (use a copy of a design)
+- Design Review: show the whole robot, Check all, click a finding: Fusion zooms
+  to it. The status line shows the time.
+- Laser Sheet: pick two flat parts, OK, drag a used area, Save DXF. Import it
+  in LightBurn and measure one hole before cutting.
+- CNC Plate: only for the OMIO X8 and its bits. Pick one plate, OK, simulate,
+  then run the file in the air above the metal before any real cut.
+- Parts Library: it still opens and adds a part.
 
 New in 1.5.1 - quick check
 - Hover over Parts Library and wait: a picture of goBILDA parts appears.

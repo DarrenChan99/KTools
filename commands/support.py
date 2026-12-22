@@ -19,6 +19,7 @@ GUIDE = {
     'Smart Hole': 'Put the sketch on the part face and pick its points. Try Clearance first.',
     'Bolt Pattern': 'Pick a sketch point on the part face. Turn off Cut holes to check the layout first.',
     'Centre Distance': 'Pick a sketch point to start from. Check the belt or chain length.',
+    'CNC Plate': 'Nothing was saved. Close the new file without saving it and try again with one plate.',
     'Pulley': 'Try 22 teeth, HTD 5 mm and a round bore. Turn off mounting holes and hub cuts to isolate the problem.',
 }
 

@@ -68,6 +68,13 @@ def test_every_length_has_a_gobilda_part_number():
         standoff.sku(P1501, 33)
 
 
+def test_names_say_what_the_part_is():
+    assert standoff.name(P1501, 32) == 'Standoff 32 mm'
+    # goBILDA's own hole count is the second block of the part number
+    for L in BEAM:
+        assert standoff.name(PBEAM, L) == 'Square Beam %d Hole %d mm' % (int(standoff.sku(PBEAM, L).split('-')[1]), L)
+
+
 def _depth_on_axis(part, length):
     """Deepest point the hole reaches from the z = 0 end, along the axis."""
     add, cut = standoff.shape(part, length)
