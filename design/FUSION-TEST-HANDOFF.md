@@ -1,6 +1,6 @@
 # KTools: Fusion test handoff (for an agent that can drive Fusion)
 
-You are testing **KTools 1.4.4**, a Fusion add-in made by FTC team 23346 (Kalipso). You control the user's Fusion through
+You are testing **KTools 1.5.0**, a Fusion add-in made by FTC team 23346 (Kalipso). You control the user's Fusion through
 an MCP connection. The code was only ever tested outside Fusion. Your job is to run every test below inside real
 Fusion, measure the results and write one report. **Lighten matters most:** do section L first and do it thoroughly.
 
@@ -42,6 +42,23 @@ For each test, record **pass / fail / blocked**. Record what you saw: body count
 (`body.physicalProperties.volume`), the timeline features added and their health (any red or yellow), the info
 line text at the bottom of the dialog, and the time OK took. Take a screenshot of the dialog and of the result
 when your MCP allows it. Save screenshots in `design/test-reports/img/`.
+
+## D. By distance, pairs and existing timelines (new in 1.5.0)
+
+Start with a design that already has a few features of its own, saved.
+
+| id | steps | expect |
+|---|---|---|
+| D1 | Herringbone Gear, By distance, 60 mm, ratio 3, OK | Two gears in mesh, centres 60.00 mm apart. Two icons per gear (component, gear). No "capture position" message. Your earlier features are still in the timeline |
+| D2 | Double-click the second gear's icon, set 48 mm and ratio 2.35, OK | Both gears change and the second moves to 48.00 mm. Undo once restores all of it |
+| D3 | Pulley, By distance, 120 mm, ratio 2, OK | Two pulleys and a belt. Measured distance matches the dialog's, and the belt teeth sit in both pulleys |
+| D4 | Pick two holes in Between, then OK | Parts are centred on the holes. The dialog says how loose or tight the belt is |
+| D5 | Drag the second gear of D1 round the first, then edit the distance | It stays on its new side at the new distance |
+| D6 | Joint the second gear, then edit the distance | It stays put and a message gives the distance to set |
+| D7 | Turn on Hide all inactive features (gear icon at the right of the timeline). Activate one of your components, make a gear | The same component is still active, with its history showing. The gear is inside it |
+| D8 | Drag the timeline marker back between your own features, make a gear, then edit it | The marker is just after the gear both times and your later features are still there |
+| D9 | Edit, press Update preview, then Cancel | Both original parts are visible again |
+| D10 | Save, close and reopen, then edit | Same as D2 |
 
 ## A. Art (new in 1.4.0)
 
@@ -92,6 +109,20 @@ Corner radius 1.8. Reinforced: 4.31 / 4.48 / 4.95. Competition: 4.88 / 5.0 / 5.4
 | C2 | Centre Distance | **Fixed in 1.4.2:** pick the C1 line again, change the belt to 120 T, pick a Direction line in the same sketch. OK | The line updates with no error |
 | BP1 | Bolt Pattern | A sketch point on F1's face, preset goBILDA Sonic Hub. OK | Four Ø4.5 holes on a 16 mm square, plus a Ø14 centre hole |
 | R1 | All | Stop KTools and Run it again | One KTools panel and one sketch menu, no duplicates |
+
+## PL. Parts Library (adding worked on 2026-12-21; fixes since then not yet run)
+
+Needs internet. Write down seconds for PL2, PL3 and PL4, and a screenshot of the timeline for PL2 and PL4.
+
+| id | steps | expect |
+|---|---|---|
+| PL1 | KTools > Parts Library | A panel docks on the right with pictures, and clear outlines on the search box, buttons, parts and sizes. Clicking the button again keeps one panel |
+| PL2 | New design. Search `uchannel 5 hole`, double-click the first result | `U-Channel 5 Hole` appears once, selected, silver. The search box is empty again. One timeline item or one collapsed group. No "capture position" message |
+| PL3 | Double-click it again | A copy beside the first, almost at once, same component |
+| PL4 | Add `312 rpm motor` (17 MB file) | `Yellow Jacket Motor 312 RPM`: yellow label, black gearbox, silver front. One item or one collapsed group. Time it. No new "Position" or "Timeline group" lines in KTools.log |
+| PL5 | Star two parts, restart Fusion | Both are under Favorites; recent parts are on the start page |
+| PL7 | Untick Color parts, add a part that is not in the design yet; tick it and add the part again | Plain first, then both copies colored |
+| PL6 | Wi-Fi off, add a part never used before; then one used before | A plain message in the panel; the used one still works |
 
 ## Report
 

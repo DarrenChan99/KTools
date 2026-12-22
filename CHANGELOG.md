@@ -2,6 +2,27 @@
 
 Downloads are on the [releases page](https://github.com/DarrenChan99/KTools/releases).
 
+## 1.5.0
+
+Adding parts, their names and colors, and By distance were tried in Fusion. Editing from the timeline and the Smart Hole and
+Centre Distance fixes were not yet.
+
+- New: **Parts Library**. Search goBILDA parts in a panel docked in Fusion and add them, named and colored, with a double-click.
+  1,635 parts, best sellers first, with favorites.
+- **By distance**: Herringbone Gear, Pulley and Belt can start from a centre distance and a ratio, decimals included.
+  Type the distance or pick two holes. Gears land exactly on it. Pulleys go to the nearest distance a whole-tooth belt
+  fits, and the dialog says how close that is. The ratio is written 1 : x and starts at 1 : 1.
+- Pairs stay together: editing one gear, pulley or belt of a pair updates all of it and moves the parts to the new distance.
+- Shorter Gear, Pulley and Belt dialogs: the less common settings are under More options.
+- Making or editing a part leaves the rest of your timeline alone: a rolled-back marker, closed groups and the active
+  component stay as they were.
+- **Edit parts from the timeline**: gears, pulleys, belts and Lighten cuts are one icon each. Double-click it to change any setting.
+- **Smart Hole** and **Centre Distance** open again: both tried to rename a field, which Fusion does not allow.
+- Starting KTools while an older copy is still loaded now replaces the old buttons. 1.4.4 showed "KTools could not finish
+  starting" and left the old version's buttons in use.
+- Steps are named Bore, not Bore (1): their sketches now have their own names, such as Bore sketch.
+- KTools logs it when Fusion makes no timeline group.
+
 ## 1.4.4
 
 Not run in Fusion yet.

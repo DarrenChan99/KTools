@@ -51,7 +51,7 @@ class CCDistanceCommand(common.Command):
         add_dd(inputs, 'kind', 'Drive', ccdist.KINDS, 'HTD 5mm')
         inputs.addIntegerSpinnerCommandInput('t1', 'Teeth at start', 6, 400, 1, 16)
         inputs.addIntegerSpinnerCommandInput('t2', 'Teeth at end', 6, 400, 1, 36)
-        tip(inputs.addIntegerSpinnerCommandInput('length', 'Belt teeth', 10, 2000, 1, 104), 'Teeth on the stock belt, or links for chain (even numbers).')
+        tip(inputs.addIntegerSpinnerCommandInput('length', 'Belt teeth or links', 10, 2000, 1, 104), 'Teeth on the stock belt, or links for chain (even numbers).')
         inputs.addFloatSpinnerCommandInput('module', 'Module', '', 0.3, 10.0, 0.25, 1.0)
         common.add_angle(inputs, 'helix', 'Helix angle', 30)
         tip(add_len(inputs, 'extra', 'Extra spacing', 0), 'Added to the exact distance, e.g. 0.1 mm for a printed gear pair or belt tension.')
@@ -101,7 +101,6 @@ class CCDistanceCommand(common.Command):
             kind = dd_value(inputs.itemById('kind'))
             gear = kind == 'Gear'
             inputs.itemById('length').isVisible = not gear
-            inputs.itemById('length').name = 'Chain links' if kind in ccdist.CHAINS else 'Belt teeth'
             inputs.itemById('module').isVisible = gear
             inputs.itemById('helix').isVisible = gear
             a = self._read(inputs)

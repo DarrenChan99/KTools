@@ -123,7 +123,7 @@ class SmartHoleCommand(common.Command):
         tip(add_dd(inputs, 'process', 'Made by', fits.PROCESSES, '3D print', icons='process'), 'Filled in from the body material. Printed holes come out small, so they get a larger size.')
 
         g = common.group(inputs, 'g_sizes', 'Sizes')
-        tip(add_len(g, 'dia', 'Hole', 4), 'Change it to suit your printer or inserts. KTools remembers it for this fastener, fit and process.')
+        tip(add_len(g, 'dia', 'Hole or seat', 4), 'Change it to suit your printer or inserts. KTools remembers it for this fastener, fit and process.')
         add_len(g, 'depth', 'Depth', 5)
         add_len(g, 'cbore_dia', 'Head pocket', 8)
         add_len(g, 'cbore_depth', 'Pocket depth', 4)
@@ -161,7 +161,6 @@ class SmartHoleCommand(common.Command):
         for k, v in values.items():
             inp = common.find_input(inputs, k)
             inp.value = math.radians(v) if k == 'csk_angle' else v * MM
-        common.find_input(inputs, 'dia').name = 'Seat' if fit == 'Press fit' else 'Hole'
 
     def _values(self, inputs):
         out = {}

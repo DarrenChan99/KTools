@@ -3,8 +3,8 @@
   "type": "addin",
   "id": "b6c1f0a2-5d0e-4a57-9a7e-2f1d6c3e9a41",
   "author": "KTools / 23346",
-  "description": {"": "Pulleys, belts, herringbone gears, lightening, smart holes, bolt patterns and centre distances."},
-  "version": "1.4.4",
+  "description": {"": "goBILDA parts library, pulleys, belts, herringbone gears, lightening, smart holes, standoffs, bolt patterns and centre distances."},
+  "version": "1.5.0",
   "runOnStartup": true,
   "supportedOS": "windows|mac",
   "editEnabled": true

@@ -26,7 +26,7 @@ core = NS(CommandCreatedEventHandler=object, CommandEventHandler=object,
           ValueInput=NS(createByReal=float,
                         createByString=lambda s: math.radians(float(s.split()[0])) if s.strip().endswith('deg') else float(s.split()[0])),
           GroupCommandInput=NS(cast=lambda x: x if getattr(x, 'kind', '') == 'group' else None),
-          CustomEventHandler=object, DropDownStyles=NS(TextListDropDownStyle=1, LabeledIconDropDownStyle=0),
+          CustomEventHandler=object, HTMLEventHandler=object, DropDownStyles=NS(TextListDropDownStyle=1, LabeledIconDropDownStyle=0),
           Line3D=NS(classType=lambda: 'line'), Circle3D=NS(classType=lambda: 'circle'),
           Point3D=NS(create=lambda x, y, z: NS(x=x, y=y, z=z)))
 sys.modules['adsk'] = NS(core=core, fusion=NS())
@@ -35,7 +35,7 @@ sys.modules['adsk.fusion'] = sys.modules['adsk'].fusion
 from KTools.KTools import COMMANDS  # noqa: E402
 
 KINDS = {'addValueInput': 'value', 'addIntegerSpinnerCommandInput': 'int', 'addFloatSpinnerCommandInput': 'float',
-         'addBoolValueInput': 'bool', 'addDropDownCommandInput': 'dd', 'addSelectionInput': 'sel',
+         'addBoolValueInput': 'bool', 'addDropDownCommandInput': 'dd', 'addRadioButtonGroupCommandInput': 'dd', 'addSelectionInput': 'sel',
          'addTextBoxCommandInput': 'text', 'addStringValueInput': 'string', 'addGroupCommandInput': 'group',
          'addImageCommandInput': 'image'}
 
@@ -297,6 +297,8 @@ def main(out):
     specs = []
     depth = {'Lighten': 2, 'Smart Hole': 3}
     for cmd in COMMANDS:
+        if cmd.NAME == 'Parts Library':          # a panel (resources/parts_panel/panel.html), not a dialog
+            continue
         spec = record(cmd, max_depth=depth.get(cmd.NAME, 2))
         print('%-18s %4d states' % (cmd.NAME, len(spec['states'])), file=sys.stderr)
         specs.append(spec)

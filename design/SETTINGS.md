@@ -11,69 +11,73 @@ Every dialog ends with Auto preview, the Update preview button and a result line
 
 ## Pulley
 
-Create an HTD timing pulley with clean filleted teeth.
+Create an HTD timing pulley, or two pulleys and their belt from a centre distance and a ratio.
 
 ![Pulley flange settings in half cross-section](img/dg1.png)
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| **Belt profile** | HTD 5mm | Tooth shape. Must match your belt: HTD 5 mm for most goBILDA and REV belts, HTD 3 mm for small, light drives. |
+| **Size by** | By teeth | By teeth makes one part from its tooth count. By distance makes parts that fit a centre distance and a ratio. |
+| **Between** |  | Optional. Pick two holes, sketch circles or sketch points: KTools measures the distance and puts the parts there, centred on the first pick's plane. |
+| **Centre distance** | 120 mm | Distance between the two centres. Gears hit it exactly. Belts have whole teeth, so the parts go to the nearest distance the belt fits; the result line says how close that is. |
+| **Ratio    1 :** | 1 | First part to second part. 1 : 2 gives the second part twice the teeth, so it turns at half the speed. Decimals and sums work: 2, 2.35 or 84/26. Below 1 makes the second part the smaller one. |
+| **Best match** |  | Tooth counts that fit your distance and ratio, best first. The first one is right for most uses. |
 | **Teeth** | 22 | Number of teeth around the pulley. More teeth make a bigger pulley; the result line shows the outside, pitch and root diameters. |
+| **Belt type** | HTD 5mm | Tooth shape. Must match your belt: HTD 5 mm for most goBILDA and REV belts, HTD 3 mm for small, light drives. |
 | **Tooth width** | 10 mm | Height of the toothed part. Use the belt width plus about 1 mm, so a 9 mm belt gets 10 mm. |
+| **Belt width** | 9 mm | Width of the belt. The toothed part of each pulley is made 1 mm wider. |
+| **Bore** | Round | Shape of the centre hole. Hex locks onto a hex shaft with no set screw; round needs a hub, key or set screw. |
+| **Bore size** | 12 mm | Size of the centre hole: the diameter for round, or the distance across flats for hex (8 mm for goBILDA REX, 5 mm for REV hex). |
+| **Add the belt** | On | Also makes the belt, already in mesh with both pulleys. |
 | **Auto preview** | Off | Rebuilds the preview by itself after you pause typing. Off by default: on a slow computer, change everything first and press Update preview. OK always builds the full part either way. |
 | **Update preview** |  | Shows a quick preview of the current settings. Gears preview with straight teeth, belts without teeth, and Lighten as pocket outlines; OK builds the full part. |
 
-### Bore
+### More options (collapsed at first)
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| **Shape** | Round | Shape of the centre hole. Hex locks onto a hex shaft with no set screw; round needs a hub, key or set screw. |
-| **Size** | 12 mm | Size of the centre hole: the diameter for round, or the distance across flats for hex (8 mm for goBILDA REX, 5 mm for REV hex). |
-| **Fit allowance** | 0.2 mm | Extra size added to the bore and hub cuts so parts slide together. About 0.2 mm for 3D prints, 0 to 0.05 mm for machined parts. |
-
-### Flanges (collapsed at first)
-
-| Setting | Default | What it does |
-| --- | --- | --- |
+| **Bore of pulley 2** | Same as first | Centre hole of the second part. Change it when the two shafts differ. |
+| **Size** | 8 mm | Size of the second centre hole: diameter for round, across flats for hex. |
 | **Add flanges** | On | Adds a rim on each side so the belt cannot walk off. Leave on unless another part already guides the belt. |
 | **Lip above teeth** | 0.5 mm | How far the flange stands above the tooth tips before it starts to slope outwards. 0.5 mm is enough to start guiding the belt. |
 | **Slope height** | 1 mm | Height of the sloped part of each flange. The slope gently pushes a wandering belt back onto the teeth. |
 | **Slope angle** | 55 deg | Angle of the flange slope, measured from the pulley face. Lower is a gentler ramp; 55 degrees prints without supports. |
 | **Flat thickness** | 0.5 mm | Thickness of the flat outer ring of each flange, after the slope. Thicker is stronger but makes the pulley taller. |
-
-### Hub and mounting (collapsed at first)
-
-| Setting | Default | What it does |
-| --- | --- | --- |
 | **Mounting holes** | Simple | Four M4 holes on the goBILDA 16 mm square pattern, so the pulley bolts to a hub. Counterbore or Countersink hides the screw heads. |
 | **Hub recess (32 x 8 mm)** | Off | Cuts a 32 mm wide, 8 mm deep pocket so a goBILDA hub sits inside the pulley instead of on its face. Needs a tall enough pulley. |
 | **Hub pilot (14 x 2.5 mm)** | On | Cuts a 14 mm wide, 2.5 mm deep step that centres the pulley on the boss of a goBILDA hub. |
+| **Fit allowance** | 0.2 mm | Extra size added to the bore and hub cuts so parts slide together. About 0.2 mm for 3D prints, 0 to 0.05 mm for machined parts. |
 
 ## Belt
 
-Create a timing belt around two or three pulleys and up to two idlers.
+Create a timing belt around pulleys and idlers, or from a centre distance and a ratio.
 
 ![The six belt layouts and Wrap both runs](img/dg2.png)
 
 | Setting | Default | What it does |
 | --- | --- | --- |
+| **Size by** | By teeth | By teeth makes one part from its tooth count. By distance makes parts that fit a centre distance and a ratio. |
+| **Between** |  | Optional. Pick two holes, sketch circles or sketch points: KTools measures the distance and puts the parts there, centred on the first pick's plane. |
+| **Centre distance** | 120 mm | Distance between the two centres. Gears hit it exactly. Belts have whole teeth, so the parts go to the nearest distance the belt fits; the result line says how close that is. |
+| **Ratio    1 :** | 1 | First part to second part. 1 : 2 gives the second part twice the teeth, so it turns at half the speed. Decimals and sums work: 2, 2.35 or 84/26. Below 1 makes the second part the smaller one. |
+| **Best match** |  | Tooth counts that fit your distance and ratio, best first. The first one is right for most uses. |
 | **Place on** |  | Optional. Pick two KTools pulleys, or one Centre Distance line, and the belt is measured and placed there. Leave empty to type the layout. |
+| **Pulley 1 teeth** | 16 | Teeth on the first pulley. The belt is drawn with this pulley at the origin. |
+| **Pulley 2 teeth** | 16 | Teeth on the second pulley, placed along X at the centre distance. |
+| **Centre distance** | 220 mm | Distance between the centres of pulley 1 and pulley 2. |
+| **Belt teeth** | 104 | Teeth on the stock belt you will buy (the number on the packet, e.g. 104 for an HTD 5 mm 520 mm belt). |
 | **Belt type** | HTD 5mm | Tooth profile of the belt. Must match the pulleys. |
 | **Belt width** | 9 mm | Width of the belt across its back. Common sizes are 9 and 15 mm for HTD 5 mm. |
-| **Layout** | 2 Pulleys | How the belt runs: around 2 or 3 pulleys, with or without idlers pressing on the back of the belt. |
-| **Model the teeth** | On | On models every belt tooth. Off makes a plain band, which is much faster and fine for checking the layout. |
 | **Auto preview** | Off | Rebuilds the preview by itself after you pause typing. Off by default: on a slow computer, change everything first and press Update preview. OK always builds the full part either way. |
 | **Update preview** |  | Shows a quick preview of the current settings. Gears preview with straight teeth, belts without teeth, and Lighten as pocket outlines; OK builds the full part. |
 
-### Pulleys and spacing
+### More options (collapsed at first)
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| **Pulley 1 teeth** | 16 | Teeth on the first pulley. The belt is drawn with this pulley at the origin. |
-| **Pulley 2 teeth** | 16 | Teeth on the second pulley, placed along X at the centre distance. |
 | **Set spacing by** | Centre distance | Centre distance: you type the spacing and KTools finds the belt length. Stock belt: you type a belt you can buy and KTools finds the spacing. |
-| **Centre distance** | 220 mm | Distance between the centres of pulley 1 and pulley 2. |
-| **Belt teeth** | 104 | Teeth on the stock belt you will buy (the number on the packet, e.g. 104 for an HTD 5 mm 520 mm belt). |
+| **Layout** | 2 Pulleys | How the belt runs: around 2 or 3 pulleys, with or without idlers pressing on the back of the belt. |
+| **Model the teeth** | On | On models every belt tooth. Off makes a plain band, which is much faster and fine for checking the layout. |
 
 ### Pulley 3 (from pulley 1)
 
@@ -102,42 +106,41 @@ Create a timing belt around two or three pulleys and up to two idlers.
 
 ## Herringbone Gear
 
-Create a complete herringbone gear in one step, with an optional mating gear at the right spacing.
+Create a herringbone gear from its teeth, or a matching pair from a centre distance and a ratio.
 
 ![Helix angle, profile shift, mating gear and the goBILDA mount](img/dg3.png)
 
 | Setting | Default | What it does |
 | --- | --- | --- |
+| **Size by** | By teeth | By teeth makes one part from its tooth count. By distance makes parts that fit a centre distance and a ratio. |
+| **Between** |  | Optional. Pick two holes, sketch circles or sketch points: KTools measures the distance and puts the parts there, centred on the first pick's plane. |
+| **Centre distance** | 60 mm | Distance between the two centres. Gears hit it exactly. Belts have whole teeth, so the parts go to the nearest distance the belt fits; the result line says how close that is. |
+| **Ratio    1 :** | 1 | First part to second part. 1 : 2 gives the second part twice the teeth, so it turns at half the speed. Decimals and sums work: 2, 2.35 or 84/26. Below 1 makes the second part the smaller one. |
+| **Best match** |  | Tooth counts that fit your distance and ratio, best first. The first one is right for most uses. |
+| **Teeth** | 24 | Number of teeth. Under about 14 teeth the teeth get undercut and weak; raise Profile shift under More options to fix that. |
 | **Module** | 1 | Tooth size. Bigger module means bigger, stronger teeth. Pitch diameter = teeth x module / cos(helix). 1 to 1.5 suits most printed robot gears. |
-| **Teeth** | 24 | Number of teeth. Under about 14 teeth the teeth get undercut and weak; raise Profile shift under Advanced to fix that. |
 | **Face width** | 12 mm | Total thickness of the gear, both halves of the herringbone together. |
-| **Helix angle** | 30 deg | How steeply the teeth slant. 20 to 30 degrees is typical; more is smoother and quieter. Herringbone cancels the side push. |
+| **Bore** | Hex | Shape of the centre hole: Hex locks to a hex shaft, Round needs a hub or set screw, None leaves the gear solid. |
+| **Bore size** | 8 mm | Size of the centre hole: diameter for round, across flats for hex. 8 mm hex suits goBILDA REX, 5 mm hex suits REV. |
 | **Auto preview** | Off | Rebuilds the preview by itself after you pause typing. Off by default: on a slow computer, change everything first and press Update preview. OK always builds the full part either way. |
 | **Update preview** |  | Shows a quick preview of the current settings. Gears preview with straight teeth, belts without teeth, and Lighten as pocket outlines; OK builds the full part. |
 
-### Bore
-
-| Setting | Default | What it does |
-| --- | --- | --- |
-| **Shape** | Hex | Shape of the centre hole: Hex locks to a hex shaft, Round needs a hub or set screw, None leaves the gear solid. |
-| **Size** | 8 mm | Size of the centre hole: diameter for round, across flats for hex. 8 mm hex suits goBILDA REX, 5 mm hex suits REV. |
-| **Fit allowance** | 0.2 mm | Extra size added to the bore so the gear slides onto the shaft. About 0.2 mm for prints. |
-| **Mounting holes** | None | Adds four M4 holes on the goBILDA 16 mm pattern so the gear bolts to a hub. |
-
-### Mating gear
+### More options (collapsed at first)
 
 | Setting | Default | What it does |
 | --- | --- | --- |
 | **Add mating gear** | Off | Also builds the gear it meshes with, placed at the exact centre distance and already turned into mesh. |
-| **Teeth** | 48 | Teeth on the mating gear. Ratio = mating teeth / teeth; the result line shows it and the centre distance. |
-
-### Advanced (collapsed at first)
-
-| Setting | Default | What it does |
-| --- | --- | --- |
-| **Pressure angle** | 20 deg | Angle of the tooth flanks. 20 degrees is the standard; only change it to match an existing gear. |
-| **Profile shift** | 0 | Moves the teeth outwards to thicken small gears and stop undercut. Try 0.3 for gears under 17 teeth; 0 otherwise. |
+| **Mating gear teeth** | 48 | Teeth on the mating gear. Ratio = mating teeth / teeth; the result line shows it and the centre distance. |
+| **Bore of gear 2** | Same as first | Centre hole of the second part. Change it when the two shafts differ. |
+| **Size** | 8 mm | Size of the second centre hole: diameter for round, across flats for hex. |
+| **Module** | Automatic | Tooth size for the pair. Automatic picks one near 1; choose a larger one for stronger teeth. |
+| **Extra spacing** | 0 mm | Extra room between the gears: they are sized for this much less than the centre distance. 0 suits most prints, since Backlash already gives play. |
+| **Helix angle** | 30 deg | How steeply the teeth slant. 20 to 30 degrees is typical; more is smoother and quieter. Herringbone cancels the side push. |
+| **Mounting holes** | None | Adds four M4 holes on the goBILDA 16 mm pattern so the gear bolts to a hub. |
+| **Fit allowance** | 0.2 mm | Extra size added to the bore so the gear slides onto the shaft. About 0.2 mm for prints. |
 | **Backlash** | 0.15 mm | Total play between meshing teeth, taken off each tooth. 0.1 to 0.2 mm for prints so they do not bind. |
+| **Profile shift** | 0 | Moves the teeth outwards to thicken small gears and stop undercut. Try 0.3 for gears under 17 teeth; 0 otherwise. |
+| **Pressure angle** | 20 deg | Angle of the tooth flanks. 20 degrees is the standard; only change it to match an existing gear. |
 
 ## Lighten
 
@@ -196,7 +199,7 @@ Pick sketch points, choose the fastener and fit. KTools sizes the hole for 3D pr
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| **Hole** | 4.5 mm | Diameter that will be cut. Change it to suit your printer or inserts; with Remember on, KTools uses your size next time. |
+| **Hole or seat** | 4.5 mm | Diameter that will be cut. Change it to suit your printer or inserts; with Remember on, KTools uses your size next time. |
 | **Depth** | 5 mm | How deep the hole goes. If the part is thinner than this, the hole goes all the way through. |
 | **Head pocket** | 8 mm | Diameter of the pocket for the screw head. |
 | **Pocket depth** | 4 mm | Depth of the pocket for the screw head. A little more than the head height so it sits below the surface. |
@@ -274,7 +277,7 @@ Draw the exact centre distance for a belt, chain or gear pair in a sketch. Pick 
 | **Drive** | HTD 5mm | What connects the two parts: a belt type, #25 chain, or a gear pair. Sets which formula is used. |
 | **Teeth at start** | 16 | Teeth on the part at the start point. |
 | **Teeth at end** | 36 | Teeth on the part at the other end. |
-| **Belt teeth** | 104 | Teeth on the stock belt you will buy, or links in the chain (must be even). KTools finds the spacing that fits it exactly. |
+| **Belt teeth or links** | 104 | Teeth on the stock belt you will buy, or links in the chain (must be even). KTools finds the spacing that fits it exactly. |
 | **Module** | 1 | Gear tooth size; must match the gears. Same meaning as in Herringbone Gear. |
 | **Helix angle** | 30 deg | Helix angle of the gears; 0 for spur gears. Same meaning as in Herringbone Gear. |
 | **Extra spacing** | 0 mm | Added to the exact distance: about 0.1 mm for a printed gear pair, or a little belt tension allowance. |

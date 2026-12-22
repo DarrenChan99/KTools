@@ -221,7 +221,11 @@ def add_bool(inputs, id_, name, value):
 
 def dd_select(inp, name):
     for it in inp.listItems:
-        it.isSelected = it.name == name
+        if it.name == name:
+            it.isSelected = True
+    for it in inp.listItems:         # after the new choice, so a list is never left without one
+        if it.name != name and it.isSelected:
+            it.isSelected = False
 
 
 def collection(items):
@@ -240,34 +244,6 @@ def offset_plane(comp, z):
     plane = comp.constructionPlanes.add(pi)
     plane.isLightBulbOn = False
     return plane
-
-
-def cut_loops(comp, body, loops, z=None, depth=None, label='Cut', taper=None):
-    """Cut closed loops drawn on an XY-parallel plane at height z (mm).
-    depth None cuts through everything in both directions, else depth mm in +Z with an optional taper."""
-    s = comp.sketches.add(offset_plane(comp, z))
-    s.name = label
-    draw_loops(s, loops)
-    if s.profiles.count != len(loops):
-        raise ValueError('The ' + label.lower() + ' sketch did not close. Check the dimensions.')
-    ext = comp.features.extrudeFeatures
-    ci = ext.createInput(all_profiles(s), adsk.fusion.FeatureOperations.CutFeatureOperation)
-    if depth is None:   # past the whole body both ways; Through All can fail with "No target body"
-        bb = body.boundingBox
-        reach = adsk.fusion.DistanceExtentDefinition.create(
-            adsk.core.ValueInput.createByReal(bb.minPoint.distanceTo(bb.maxPoint) + 0.1))
-        ci.setTwoSidesExtent(reach, reach)
-    else:
-        extent = adsk.fusion.DistanceExtentDefinition.create(vreal(depth))
-        angle = adsk.core.ValueInput.createByString('%g deg' % (taper or 0))
-        ci.setOneSideExtent(extent, adsk.fusion.ExtentDirections.PositiveExtentDirection, angle)
-    ci.participantBodies = [body]
-    feature = check_health(ext.add(ci), 'The ' + label.lower())
-    try:
-        feature.name = label
-    except Exception:
-        pass
-    return feature
 
 
 def check_health(feature, what='The cut'):
@@ -355,6 +331,40 @@ def marker():
         return None
 
 
+class Place(object):
+    """Where the user was working: the active component and a rolled-back timeline marker. Fusion can show only the active
+    component's history, so leaving either one changed looks as if the design's history had gone or come back."""
+
+    def __init__(self):
+        self.opened = []                 # timeline groups an edit had to open
+        self.marker = None               # only when the user had rolled back
+        d = design()
+        self.active = d.activeOccurrence
+        try:
+            if d.timeline.markerPosition < d.timeline.count:
+                self.marker = d.timeline.markerPosition
+        except Exception:                # a design without a timeline
+            pass
+
+    def restore(self, edited):
+        try:
+            d = design()
+            if d.activeOccurrence != self.active:
+                if self.active:
+                    self.active.activate()
+                else:
+                    d.activateRootComponent()
+            for g in self.opened:
+                g.isCollapsed = True
+            if edited and self.marker is not None:       # new steps move the marker along by themselves
+                d.timeline.markerPosition = self.marker
+        except Exception as err:
+            support.record('KTools', 'Timeline', 'The part is complete, but the timeline marker or active component changed.', str(err))
+
+
+place = None                  # the Place of the command that is running
+
+
 def tidy(start, name):
     """After OK: hide the sketches inside new components and fold this run's timeline items into one named group."""
     try:
@@ -365,17 +375,18 @@ def tidy(start, name):
         if start is None or end is None or end - start < 2:
             return
         group = design().timeline.timelineGroups.add(start, end - 1)
-        if group:
-            group.name = ' + '.join(occ.component.name for occ in created) or name
-            group.isCollapsed = True
+        if not group:
+            raise RuntimeError('Fusion made no group for steps %d to %d' % (start, end - 1))
+        group.name = ' + '.join(occ.component.name for occ in created) or name
+        group.isCollapsed = True
     except Exception as err:         # for example, the timeline marker sits inside another group
         support.record(name, 'Timeline group', 'The part is complete, but its steps are not grouped.', str(err))
 
 
 class _Created(adsk.core.CommandCreatedEventHandler):
-    def __init__(self, cmd):
+    def __init__(self, cmd, edit=False):
         super().__init__()
-        self.cmd = cmd
+        self.cmd, self.edit = cmd, edit
 
     def notify(self, args):
         try:
@@ -392,7 +403,13 @@ class _Created(adsk.core.CommandCreatedEventHandler):
                 self.cmd.queue = PreviewQueue(command, self.cmd.NAME, self.cmd.DELAY)
             except Exception as err:
                 support.record(self.cmd.NAME, 'Preview', 'Using immediate previews instead of the timer.', str(err))
+            self.cmd.part = None
+            if self.edit:
+                from . import icon
+                self.cmd.part = icon.Part()      # read the pick first: the dialog can drop it
             self.cmd.build(command, command.commandInputs)
+            if self.edit:
+                self.cmd.reopen(command.commandInputs)
             from . import help_text
             help_text.apply(self.cmd.ID, command.commandInputs)
             for evt, cls in ((command.execute, _Execute), (command.executePreview, _Preview),
@@ -410,11 +427,17 @@ class _Execute(adsk.core.CommandEventHandler):
         self.cmd = cmd
 
     def notify(self, args):
+        global place
         try:
+            from . import icon
             created.clear()
+            icon.packed.clear()
+            place = Place()
             start = marker()
             self.cmd.execute(args.command.commandInputs, False)
-            tidy(start, self.cmd.NAME)
+            if not icon.packed:          # an icon already holds the steps; a group would hide it
+                tidy(start, self.cmd.NAME)
+            place.restore(bool(self.cmd.part))
         except Exception as e:
             args.executeFailed = True
             args.executeFailedMessage = support.explain(self.cmd.NAME, 'creating the part', e)
@@ -486,6 +509,9 @@ class Command(object):
     RELEASED = True           # False keeps the button off the toolbar (still built by the checks and review page)
     DIALOG = None             # (width, height) or None to let Fusion size the dialog
     DELAY = .35               # seconds to wait after typing before the preview runs
+    EDITABLE = False          # True: the part becomes one timeline icon that reopens this dialog (icon.py)
+    MORE_ICONS = {}           # {key: (name, picture folder)}: icons for other parts this dialog makes
+    part = None               # the icon.Part being edited, or None for a new part
     queue = None
     requested = False         # the Update preview button was just pressed
     TYPED = ('ValueCommandInput', 'IntegerSpinnerCommandInput', 'FloatSpinnerCommandInput', 'StringValueCommandInput',
@@ -516,6 +542,12 @@ class Command(object):
 
     def build(self, command, inputs):
         pass
+
+    def reopen(self, inputs):
+        """Fill a new dialog with the settings of the part being edited."""
+        from . import icon
+        icon.fill(inputs, self.part.inputs)
+        self.changed(inputs, None)
 
     def execute(self, inputs, preview):
         pass
@@ -552,6 +584,9 @@ class Command(object):
         h = _Created(self)
         d.commandCreated.add(h)
         handlers.append(h)
+        if self.EDITABLE:
+            from . import icon
+            icon.register(self)
         return d
 
     def register(self, panel, promoted=None):
@@ -576,4 +611,7 @@ class Command(object):
         d = ui().commandDefinitions.itemById(self.ID)
         if d:
             d.deleteMe()
+        if self.EDITABLE:
+            from . import icon
+            icon.unregister(self)
         self._defined = False

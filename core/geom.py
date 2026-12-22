@@ -162,6 +162,12 @@ def transform_segs(segs, fn):
     return out
 
 
+def turn(deg):
+    """Point function for transform_segs: rotate about the origin."""
+    c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    return lambda q: (q[0] * c - q[1] * s, q[0] * s + q[1] * c)
+
+
 def scan_mask(loops, x0, y0, h, nx, ny):
     """Even-odd fill of polygon loops onto a grid of points. Returns rows of bytearray (1 = inside)."""
     rows = [bytearray(nx) for _ in range(ny)]

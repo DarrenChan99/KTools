@@ -3,38 +3,68 @@ import json
 import math
 import adsk.core
 import adsk.fusion
-from . import common
+from . import common, icon, pair
 from .common import MM, vreal, add_dd, add_len, dd_value
-from ..core import belt
+from ..core import belt, drive
 
+STAYS = '<br>The belt stays centred where it is. Move it if the spacing changes.'
 EXTRA = {'idler1': ('2 Pulleys 1 Idler', '2 Pulleys 2 Idlers', '3 Pulleys 1 Idler', '3 Pulleys 2 Idlers'),
          'idler2': ('2 Pulleys 2 Idlers', '3 Pulleys 2 Idlers'),
          'pulley3': ('3 Pulleys', '3 Pulleys 1 Idler', '3 Pulleys 2 Idlers')}
 
 
+def match(o):
+    return '%dT : %dT, %dT belt' % (o['t1'], o['t2'], o['teeth'])
+
+
+def summary(inputs, part, o):
+    """Info lines for a belt found from a distance and ratio: how close it gets is always shown."""
+    c, ratio, stays = pair.wanted(inputs, part)
+    text, near = drive.closeness(c, o, stays)
+    return '<b>%s</b><br>%s%s<br>%s' % (match(o), '' if near else '<b>Check:</b> ', text, drive.ratio_text(ratio, o['ratio']))
+
+
+def band(steps, r, width):
+    """The belt body of a belt.build() result."""
+    op, xy = adsk.fusion.FeatureOperations, steps.comp.xYConstructionPlane
+    full = lambda f: f.setSymmetricExtent(vreal(width), True)
+
+    def ring(sk):
+        rings = [p for p in sk.profiles if p.profileLoops.count == 2]
+        if len(rings) > 1:
+            raise ValueError('The band formed multiple rings. Check for crossed spans or overlapping wheels.')
+        if not rings:
+            raise ValueError('The belt band did not form a closed ring. Check the wheel positions.')
+        return rings[0]
+    steps.extrude('Band', lambda: steps.sketch(xy, [r['back'], r['land']], 'band'), op.NewBodyFeatureOperation, full, pick=ring)
+    if r['teeth']:
+        steps.extrude('Teeth', lambda: steps.sketch(xy, r['teeth'], 'belt teeth'), op.JoinFeatureOperation, full, join=True)
+
+
 class BeltCommand(common.Command):
     ID, NAME, ICON = 'KToolsBelt', 'Belt', 'belt'
     DELAY = 0.35
-    TIP = 'Create a timing belt around two or three pulleys and up to two idlers.'
+    EDITABLE = True
+    TIP = 'Create a timing belt around pulleys and idlers, or from a centre distance and a ratio.'
 
     def build(self, command, inputs):
-        tip = common.tip
+        pair.add_by(inputs)
+        pair.add_fields(inputs, 120)
         sel = inputs.addSelectionInput('pick', 'Place on', 'Optional: two KTools pulleys, or a KTools centre distance line')
         sel.addSelectionFilter('Occurrences')
         sel.addSelectionFilter('SketchLines')
         sel.setSelectionLimits(0, 2)
-        tip(sel, 'Leave empty to type the layout. Pick two KTools pulleys, or one Centre Distance line, to measure and place the belt.')
-        tip(add_dd(inputs, 'profile', 'Belt type', list(belt.PROFILES), 'HTD 5mm'), 'Tooth profile.')
+        inputs.addIntegerSpinnerCommandInput('p1', 'Pulley 1 teeth', 6, 400, 1, 16)
+        inputs.addIntegerSpinnerCommandInput('p2', 'Pulley 2 teeth', 6, 400, 1, 16)
+        add_len(inputs, 'c2c', 'Centre distance', 220)
+        inputs.addIntegerSpinnerCommandInput('belt_teeth', 'Belt teeth', 10, 2000, 1, 104)
+        add_dd(inputs, 'profile', 'Belt type', list(belt.PROFILES), 'HTD 5mm')
         add_len(inputs, 'width', 'Belt width', 9)
-        add_dd(inputs, 'config', 'Layout', belt.LAYOUTS, '2 Pulleys', icons='layout')
 
-        g = common.group(inputs, 'g_size', 'Pulleys and spacing')
-        g.addIntegerSpinnerCommandInput('p1', 'Pulley 1 teeth', 6, 400, 1, 16)
-        g.addIntegerSpinnerCommandInput('p2', 'Pulley 2 teeth', 6, 400, 1, 16)
-        tip(add_dd(g, 'set_by', 'Set spacing by', ['Centre distance', 'Stock belt'], 'Centre distance'),
-            'Stock belt solves the centre distance for a belt you can buy.')
-        add_len(g, 'c2c', 'Centre distance', 220)
-        g.addIntegerSpinnerCommandInput('belt_teeth', 'Belt teeth', 10, 2000, 1, 104)
+        g = common.group(inputs, 'g_more', 'More options', expanded=False)
+        add_dd(g, 'set_by', 'Set spacing by', ['Centre distance', 'Stock belt'], 'Centre distance')
+        add_dd(g, 'config', 'Layout', belt.LAYOUTS, '2 Pulleys', icons='layout')
+        common.add_bool(g, 'teeth_on', 'Model the teeth', True)
 
         g = inputs.addGroupCommandInput('g_p3', 'Pulley 3 (from pulley 1)')
         g.children.addIntegerSpinnerCommandInput('p3', 'Teeth', 6, 400, 1, 16)
@@ -50,7 +80,6 @@ class BeltCommand(common.Command):
         add_len(g.children, 'i2_x', 'X', 186)
         add_len(g.children, 'i2_y', 'Y', 3)
 
-        tip(inputs.addBoolValueInput('teeth_on', 'Model the teeth', True, '', True), 'Off gives a plain band: faster, and fine for layout.')
         common.add_footer(inputs, '', 3)
         self.changed(inputs, None)
 
@@ -74,6 +103,8 @@ class BeltCommand(common.Command):
     def _picked(self, inputs):
         """Two picked pulley occurrences -> (occ1, occ2, teeth1, teeth2, c2c in mm), or None."""
         sel = common.find_input(inputs, 'pick')
+        if pair.by_distance(inputs):
+            return None
         cc = self._ccline(inputs)
         if cc:
             data, line = cc
@@ -138,6 +169,15 @@ class BeltCommand(common.Command):
         c2c = v('c2c') / MM
         if v('width') <= 0:
             raise ValueError('Enter a belt width greater than zero.')
+        if pair.by_distance(inputs):
+            c, ratio, stays = pair.wanted(inputs, self.part)
+            options = drive.belts(prof, c, ratio)
+            o = pair.choose(inputs, options, match)
+            c2c = c if stays else o['c']
+            r = belt.build(prof, belt.layout('2 Pulleys', False, c2c, o['t1'], o['t2']), o['teeth'],
+                           v('teeth_on') and not report_only and not preview)
+            r.update(turn=0.0, grooves=None, p=(o['t1'], o['t2']), warnings=[], options=options, option=o, stays=stays)
+            return r, c2c, prof, None
         picked = self._picked(inputs)
         if picked and (cfg!='2 Pulleys' or self._fit(inputs)):
             raise ValueError('For picked pulleys, choose 2 Pulleys and turn off fitting. Their actual spacing sets the belt length.')
@@ -156,21 +196,32 @@ class BeltCommand(common.Command):
         if picked and picked[1]:             # real pulleys can be turned: follow where that groove points now
             _, x, y, _ = self._axes(picked)
             up = [o.transform2.getAsCoordinateSystem()[2] for o in picked[:2]]
-            grooves = [math.atan2(u.dotProduct(y), u.dotProduct(x)) for u in up]
+            grooves = [math.atan2(u.dotProduct(y), u.dotProduct(x)) + math.radians(
+                json.loads(o.component.attributes.itemByName('KTools', 'pulley').value).get('turn', 0.0)) for u, o in zip(up, picked)]
+        turned = bool(picked and picked[1])
+        if self.part and 'grooves' in self.part.extra:     # made on real pulleys: keep meshing with them
+            grooves, turned = self.part.extra['grooves'], True
         r = belt.build(prof, make(c2c), teeth, v('teeth_on') and not report_only and not preview, grooves[0])
-        r['turn'] = math.degrees(belt.mesh_turn(r, 1, p2, grooves[1])) if picked and picked[1] else 0.0
+        r['turn'] = math.degrees(belt.mesh_turn(r, 1, p2, grooves[1])) if turned else 0.0
+        r['grooves'], r['p'] = (grooves if turned else None), (p1, p2)
         return r, c2c, prof, picked
 
     def changed(self, inputs, changed_input):
-        cfg = dd_value(common.find_input(inputs, 'config'))
-        common.find_input(inputs, 'g_i1').isVisible = cfg in EXTRA['idler1']
-        common.find_input(inputs, 'g_i2').isVisible = cfg in EXTRA['idler2']
-        common.find_input(inputs, 'g_p3').isVisible = cfg in EXTRA['pulley3']
-        fit = self._fit(inputs)
-        common.find_input(inputs, 'belt_teeth').isVisible = fit
-        common.find_input(inputs, 'c2c').isVisible = not fit
         try:
+            on = pair.show(self, inputs)
+            cfg = None if on else dd_value(common.find_input(inputs, 'config'))
+            for g, name in (('g_i1', 'idler1'), ('g_i2', 'idler2'), ('g_p3', 'pulley3')):
+                common.find_input(inputs, g).isVisible = cfg in EXTRA[name]
+            fit = self._fit(inputs)
+            pair.visible(inputs, not on, 'p1', 'p2', 'set_by', 'config')
+            pair.visible(inputs, not on and fit, 'belt_teeth')
+            pair.visible(inputs, not on and not fit, 'c2c')
+            pair.visible(inputs, not on and not self.part, 'pick')          # an edited belt stays where it is
             r, c2c, prof, _ = self._solve(inputs, True)
+            if on:
+                pair.fill_matches(inputs, r['options'], match)
+                self.note(inputs, summary(inputs, self.part, r['option']) + (STAYS if self.part else ''))
+                return
             text = '<b>%d T belt</b>  ·  pitch length %.2f mm (%.2f T)  ·  C %.3f mm' % (
                 r['teeth_count'], r['length'], r['exact_teeth'], c2c)
             if r['warnings']:
@@ -178,9 +229,15 @@ class BeltCommand(common.Command):
             if abs(r['turn']) >= 0.1:
                 text += '<br>The belt meshes with pulley 1. Turn pulley 2 by %.1f° %s (seen from the +Z side of pulley 1) to mesh it too.' % (
                     abs(r['turn']), 'anticlockwise' if r['turn'] > 0 else 'clockwise')
+            if self.part:
+                text += STAYS
             self.note(inputs, text)
         except Exception as e:
             self.note(inputs, common.support.inline(self.NAME,'checking the layout',e))
+
+    def reopen(self, inputs):
+        super().reopen(inputs)
+        pair.reopen(self, inputs)
 
     def valid(self, inputs):
         try:
@@ -193,48 +250,29 @@ class BeltCommand(common.Command):
         r, c2c, prof, picked = self._solve(inputs, preview=preview)
         width = common.find_input(inputs, 'width').value / MM
         name = '%s belt %dT' % (prof, r['teeth_count'])
-        parent, at = common.active_parent()
-        place = None
-        if picked:
+        part = None if preview else self.part
+        place = parent = None
+        if self.part:
+            if not part:
+                place, parent = self.part.stand_in()
+        elif picked:
             try:
                 a, x, y, z = self._axes(picked)
                 h = c2c * MM / 2.0
-                org = adsk.core.Point3D.create(a.x + x.x * h, a.y + x.y * h, a.z + x.z * h)
-                if at:                       # the picks are in the top level's space; the belt goes into the active component
-                    at.invert()
-                    for v in (org, x, y, z):
-                        v.transformBy(at)
-                place = adsk.core.Matrix3D.create()
-                place.setWithCoordinateSystem(org, x, y, z)
+                place, parent = pair.frame(adsk.core.Point3D.create(a.x + x.x * h, a.y + x.y * h, a.z + x.z * h), x, y, z)
             except Exception as exc:
                 raise ValueError('The belt could not be placed on the selection. Check the alignment or clear the selection.') from exc
-        occ = common.new_component(name, place, parent)
-        comp = occ.component
-        ext = comp.features.extrudeFeatures
-        op = adsk.fusion.FeatureOperations
-        sk = comp.sketches.add(comp.xYConstructionPlane)
-        sk.name = 'Band'
-        common.draw_loops(sk, [r['back'], r['land']])
-        ring = None
-        for i in range(sk.profiles.count):
-            p = sk.profiles.item(i)
-            if p.profileLoops.count == 2:
-                if ring is not None:
-                    raise ValueError('The band formed multiple rings. Check for crossed spans or overlapping wheels.')
-                ring = p
-        if ring is None:
-            raise ValueError('The belt band did not form a closed ring. Check the wheel positions.')
-        ei = ext.createInput(ring, op.NewBodyFeatureOperation)
-        ei.setSymmetricExtent(vreal(width), True)
-        body = common.label(ext.add(ei), 'Band').bodies.item(0)
-        body.name = name
-        if r['teeth']:
-            sk2 = comp.sketches.add(comp.xYConstructionPlane)
-            sk2.name = 'Teeth'
-            common.draw_loops(sk2, r['teeth'])
-            ti = ext.createInput(common.all_profiles(sk2), op.JoinFeatureOperation)
-            ti.setSymmetricExtent(vreal(width), True)
-            ti.participantBodies = [body]
-            common.label(ext.add(ti), 'Teeth')
+        elif pair.holes(inputs):
+            first, parent = pair.start(inputs)
+            place = pair.spread(first, None, c2c)['belt']
+        comp = part.comp if part else common.new_component(name, place, parent).component
+        steps = icon.Steps(comp, part)
+        band(steps, r, width)
+        if not preview:
+            saved = icon.settings(inputs)
+            if picked:       # the dialog that reopens has no picks, so keep what they gave
+                saved.update(p1=r['p'][0], p2=r['p'][1], c2c=[c2c * MM, '%.6f mm' % c2c], set_by='Centre distance')
+            steps.finish(self, name, saved, dict(grooves=r['grooves']) if r['grooves'] else dict(fixed=c2c) if r.get('stays') else {})
+        icon.rename(comp, part, name)
         if r['warnings'] and not preview:
             common.ui().messageBox('\n'.join(r['warnings']), 'KTools Belt')

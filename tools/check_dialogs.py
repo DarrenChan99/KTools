@@ -11,6 +11,7 @@ core = NS(CommandCreatedEventHandler=object, CommandEventHandler=object,
           GroupCommandInput=NS(cast=lambda x:x if hasattr(x,'children') else None),
           CustomEventHandler=object,DropDownStyles=NS(TextListDropDownStyle=1,LabeledIconDropDownStyle=0), Line3D=NS(classType=lambda:'line'),
           Circle3D=NS(classType=lambda:'circle'), Point3D=NS(create=lambda x,y,z:NS(x=x,y=y,z=z)), Command=NS(cast=lambda x:x))
+core.HTMLEventHandler=object
 sys.modules['adsk']=NS(core=core, fusion=NS())
 sys.modules['adsk.core']=core
 sys.modules['adsk.fusion']=sys.modules['adsk'].fusion
@@ -23,13 +24,16 @@ class Items(list):
         self.append(NS(name=name,isSelected=selected,icon=icon))
 
 class Input(NS):
+    def __setattr__(self,k,v):
+        assert k!='name', 'Fusion inputs cannot be renamed after they are made'
+        super().__setattr__(k,v)
     @property
     def formattedText(self): return self.text
     @formattedText.setter
     def formattedText(self,v): self.text=v
     @property
     def selectedItem(self):
-        return next(x for x in self.listItems if x.isSelected)
+        return next((x for x in self.listItems if x.isSelected),None)
 
 class Inputs(dict):
     itemById=dict.get
@@ -83,7 +87,7 @@ def art(name,inputs):
 def tool_clips():
     """Every released command has its hover picture at 1x and 2x."""
     for c in COMMANDS:
-        if c.NAME=='Wheel Mold':
+        if c.NAME in ('Wheel Mold','Parts Library'):      # not drawn yet
             continue
         for f in ('toolclip.png','toolclip@2x.png'):
             assert os.path.isfile(os.path.join(common.ROOT,'resources',c.ICON,f)), (c.NAME,f)
@@ -223,6 +227,41 @@ def one_timeline_group():
         assert common.active_parent()[0] is want
     common.design=keep
 
+def starts_over_an_older_copy():
+    """An older KTools that is still loaded keeps its buttons; starting replaces them instead of failing like 1.4.4 did."""
+    from KTools import KTools as addin
+    class Registry(dict):
+        def itemById(self,k): return self.get(k)
+        def put(self,k,**kw):
+            assert k not in self, 'InternalValidationError : res'      # Fusion refuses a second control with the same id
+            self[k]=NS(id=k,deleteMe=lambda:self.pop(k),**kw)
+            return self[k]
+        def addButtonDefinition(self,k,*a): return self.put(k,commandCreated=NS(add=lambda h:None),owner=owner)
+        def addCommand(self,d): return self.put(d.id,definition=d)
+        def addSeparator(self,k): return self.put(k)
+        def addDropDown(self,n,icon,k): return self.put(k,controls=Registry())
+        def add(self,k,*a): return self.put(k,controls=Registry())
+    defs,panels,sketch=Registry(),Registry(),NS(controls=Registry())
+    boxes=[]
+    tab=NS(toolbarPanels=panels)
+    ui=NS(commandDefinitions=defs,messageBox=boxes.append,allToolbarPanels=NS(itemById=lambda k:sketch),
+          workspaces=NS(itemById=lambda k:NS(toolbarTabs=NS(itemById=lambda k:tab))))
+    keep,keep_app=common.ui,getattr(core,'Application',None)
+    common.ui=lambda:ui
+    core.Application=NS(get=lambda:NS(userInterface=ui))
+    owner='old'
+    addin.run(None)
+    for c in COMMANDS: c._defined=False      # the new copy is a separate load: it knows nothing of the old one
+    owner='new'
+    addin.run(None)
+    assert not boxes, boxes
+    shown=panels['KToolsPanel'].controls
+    assert [k for k in shown if k!='KToolsSep']==[c.ID for c in COMMANDS if c.RELEASED]
+    assert all(c.definition.owner=='new' for k,c in shown.items() if k!='KToolsSep')
+    addin.stop(None)
+    assert not boxes and not defs and not panels and not sketch.controls
+    common.ui,core.Application=keep,keep_app
+
 def splines_share_points():
     """Tooth flanks run through their neighbours' end points, so nothing is merged; if Fusion refuses, they are merged as before."""
     from KTools.core import gear
@@ -262,6 +301,95 @@ def belt_on_turned_pulleys(cmd):
         cmd.changed(inputs,None)
         text=inputs['info'].text
         assert '104 T' in text and (want in text if want else 'Turn pulley' not in text), (turns,text)
+
+def parts_library(lib):
+    """Panel message -> download -> import, against a stand-in design (cm)."""
+    import json,threading
+    from KTools.core import parts
+    core.Vector3D=NS(create=Vec)
+    class M:
+        def __init__(self): self.translation=Vec(0,0,0)
+        create=staticmethod(lambda:M())
+        def asArray(self): return (self.translation.x,self.translation.y,self.translation.z)
+    core.Matrix3D=M
+    log=[]
+    class Occ:
+        def __init__(self,comp): self.component,self.m,self.moves,self.stuck=comp,M(),[],False
+        def _initial(self,m):
+            if self.stuck: raise RuntimeError('3 : Cannot be edited before rolling back')
+            self.moves.append('initial'); self.m=m
+        timelineObject=property(lambda s:NS(rollTo=lambda before:(s.moves.append('roll'),setattr(s,'stuck',False),setattr(timeline,'markerPosition',0))))
+        transform2=property(lambda s:s.m,lambda s,m:(s.moves.append('drag'),setattr(s,'m',m)))
+        initialTransform=property(lambda s:s.m,_initial)
+        @property
+        def boundingBox(self):
+            t=self.m.translation
+            return NS(minPoint=Vec(t.x,t.y-.4,t.z-.4),maxPoint=Vec(t.x+7.2,t.y+.4,t.z+.4))
+    piece=lambda n:NS(component=NS(id=n,name=n,bRepBodies=[NS(appearance=None)]))
+    def beam():
+        a={}
+        return NS(name='',bRepBodies=[NS(appearance=None)],allOccurrences=[piece(n) for n in inside],boundingBox=NS(minPoint=Vec(0,-.4,-.4),maxPoint=Vec(7.2,.4,.4)),sketches=[],attributes=NS(itemByName=lambda g,k:a.get(k),add=lambda g,k,v:a.__setitem__(k,NS(value=v))))
+    timeline=NS(markerPosition=3,timelineGroups=NS(add=lambda a,b:groups.append(NS(span=(a,b))) or groups[-1]))
+    class Occs(list):
+        count=property(len)
+        def item(self,i): return self[i]
+        def addExistingComponent(self,c,m): log.append('copy'); self.append(Occ(c)); self[-1].m=m; timeline.markerPosition+=1; return self[-1]
+    occs,comps,groups,sent,queue,picked=Occs([NS()]),[],[],[],[],[]
+    root=NS(occurrences=occs,bRepBodies=NS(count=0),boundingBox=NS(minPoint=Vec(0,0,0),maxPoint=Vec(14.4,4.8,.25)))
+    steps,stuck,inside,looks=[1],[False],[],{}
+    core.AppearanceSurfaceTypes=NS(MetallicAppearanceSurface=1,OpaqueAppearanceSurface=0)
+    core.Color=NS(create=lambda *c:c)
+    colors=NS(itemByName=looks.get,add=lambda n,k:looks.setdefault(n,NS(name=n,metal=k)))
+    def imported(options,target):
+        assert options.isViewFit is False
+        log.append('import'); comps.append(beam()); occs.append(Occ(comps[-1])); occs[-1].stuck=stuck[0]; timeline.markerPosition+=steps[0]
+        return True
+    panel=NS(sendInfoToHTML=lambda a,d:sent.append((a,json.loads(d))))
+    app=NS(fireCustomEvent=lambda i,d:queue.append(d),activeViewport=NS(refresh=lambda:None),
+           importManager=NS(createSTEPImportOptions=lambda p:NS(path=p),importToTarget2=imported))
+    keep=common.design,common.app,common.ui,parts.fetch,threading.Thread,parts.has_colors
+    parts.has_colors=lambda p:'2004' in p
+    common.design=lambda:NS(rootComponent=root,allComponents=comps,timeline=timeline,appearances=colors)
+    common.app=lambda:app
+    common.ui=lambda:NS(palettes=NS(itemById=lambda k:panel),activeSelections=NS(clear=picked.clear,add=picked.append))
+    parts.fetch=lambda v,s,u:'/tmp/%s.step'%s
+    threading.Thread=lambda target,args,daemon:NS(start=lambda:target(*args))
+    def ask(sku,name='Square Beam 9 Hole',full='1106 Series Square Beam (9 Hole)'):
+        lib.message('add',dict(v='g',s=sku,n=full,u='',t=name))
+        assert not log or log[-1]!='import' or queue, 'the import must wait for the custom event'
+        lib.fired(json.loads(queue.pop()))
+    try:
+        # beside the design, one timeline step, selected, no position to capture
+        ask('1106-0009-0072')
+        occ=occs[-1]
+        assert log==['import'] and picked==[occ] and occ.moves==['initial'], (log,occ.moves)
+        assert abs(occ.boundingBox.minPoint.x-16.4)<1e-9 and not groups and occ.component.partNumber=='1106-0009-0072'
+        assert parts.load_mine()['used']=={'1106-0009-0072':1} and sent[-1][1]['text']=='Added Square Beam 9 Hole.'
+        assert occ.component.name=='Square Beam 9 Hole' and occ.component.bRepBodies[0].appearance.name=='KTools aluminum'
+        # again: a copy of the same component, not another import
+        ask('1106-0009-0072')
+        assert log==['import','copy'] and occs[-1].component is occ.component and not occs[-1].moves
+        assert abs(occs[-1].m.translation.x-16.4)<1e-9
+        # an import that makes several steps becomes one collapsed group
+        # (a Fusion that wants the timeline rolled back first gets that, and its marker back)
+        steps[0]=3; stuck[0]=True; inside[:]=['5000-0002-0001 motor shield','5103 Gearbox Barrel']; at=timeline.markerPosition
+        ask('5203-2402-0019','Yellow Jacket Motor 312 RPM','5203 Series Yellow Jacket Planetary Gear Motor (312 RPM)')
+        assert occs[-1].moves==['roll','initial'] and timeline.markerPosition==at+3, occs[-1].moves
+        assert [o.component.bRepBodies[0].appearance.name for o in occs[-1].component.allOccurrences]==['KTools yellow','KTools black']
+        steps[0]=1; stuck[0]=False; inside.clear()
+        assert [g.span for g in groups]==[(5,7)] and groups[0].isCollapsed and groups[0].name=='Yellow Jacket Motor 312 RPM'
+        # a file with its own colors keeps them, and so does everything while Color parts is off
+        ask('2004-0025-0002'); assert occs[-1].component.bRepBodies[0].appearance is None
+        lib.message('color',dict(on=False)); ask('1106-0002-0016'); assert occs[-1].component.bRepBodies[0].appearance is None
+        lib.message('color',dict(on=True)); ask('1106-0002-0016'); assert occs[-1].component.bRepBodies[0].appearance.name=='KTools aluminum'
+        # a failed download says so and the next part still works
+        def refuse(*a): raise parts.PartsError('goBILDA has no STEP file for X-1.')
+        good,parts.fetch=parts.fetch,refuse
+        ask('X-1-2'); assert sent[-1][1]==dict(text='goBILDA has no STEP file for X-1.',error=True,busy=False)
+        parts.fetch=good; n=len(occs); ask('1106-0009-0072'); assert len(occs)==n+1
+    finally:
+        common.design,common.app,common.ui,parts.fetch,threading.Thread,parts.has_colors=keep
+    print('Parts Library -> import, copy, name, color, group, failed download ok')
 
 def main():
     import tempfile
@@ -406,6 +534,7 @@ def main():
     inputs['part'].selectionCount=1
 
     one_timeline_group()
+    starts_over_an_older_copy()
     splines_share_points()
     # the same settings are solved once (OK after a preview); any change solves again
     from KTools.core import lighten
@@ -422,6 +551,7 @@ def main():
     lighten.run=solve
 
     standoff_build(by['Standoff'])
+    parts_library(by['Parts Library'])
     belt_on_turned_pulleys(by['Belt'])
 
 if __name__=='__main__':

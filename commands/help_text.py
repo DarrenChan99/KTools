@@ -8,6 +8,13 @@ the setting does, when to change it, and a sensible starting value.
 COMMON = {
     'preview': 'Rebuilds the preview by itself after you pause typing. Off by default: on a slow computer, change '
                'everything first and press Update preview. OK always builds the full part either way.',
+    'by': 'By teeth makes one part from its tooth count. By distance makes parts that fit a centre distance and a ratio.',
+    'between': 'Optional. Pick two holes, sketch circles or sketch points: KTools measures the distance and puts the parts there, centred on the first pick\'s plane.',
+    'dist': 'Distance between the two centres. Gears hit it exactly. Belts have whole teeth, so the parts go to the nearest distance the belt fits; the result line says how close that is.',
+    'ratio': 'First part to second part. 1 : 2 gives the second part twice the teeth, so it turns at half the speed. Decimals and sums work: 2, 2.35 or 84/26. Below 1 makes the second part the smaller one.',
+    'match': 'Tooth counts that fit your distance and ratio, best first. The first one is right for most uses.',
+    'bore2_type': 'Centre hole of the second part. Change it when the two shafts differ.',
+    'bore2': 'Size of the second centre hole: diameter for round, across flats for hex.',
     'update': 'Shows a quick preview of the current settings. Gears preview with straight teeth, belts without '
               'teeth, and Lighten as pocket outlines; OK builds the full part.',
 }
@@ -17,6 +24,8 @@ HELP = {
         'profile': 'Tooth shape. Must match your belt: HTD 5 mm for most goBILDA and REV belts, HTD 3 mm for small, light drives.',
         'teeth': 'Number of teeth around the pulley. More teeth make a bigger pulley; the result line shows the outside, pitch and root diameters.',
         'length': 'Height of the toothed part. Use the belt width plus about 1 mm, so a 9 mm belt gets 10 mm.',
+        'belt_w': 'Width of the belt. The toothed part of each pulley is made 1 mm wider.',
+        'belt': 'Also makes the belt, already in mesh with both pulleys.',
         'bore_type': 'Shape of the centre hole. Hex locks onto a hex shaft with no set screw; round needs a hub, key or set screw.',
         'bore': 'Size of the centre hole: the diameter for round, or the distance across flats for hex (8 mm for goBILDA REX, 5 mm for REV hex).',
         'tol': 'Extra size added to the bore and hub cuts so parts slide together. About 0.2 mm for 3D prints, 0 to 0.05 mm for machined parts.',
@@ -53,7 +62,7 @@ HELP = {
     },
     'KToolsGear': {
         'module': 'Tooth size. Bigger module means bigger, stronger teeth. Pitch diameter = teeth x module / cos(helix). 1 to 1.5 suits most printed robot gears.',
-        'teeth': 'Number of teeth. Under about 14 teeth the teeth get undercut and weak; raise Profile shift under Advanced to fix that.',
+        'teeth': 'Number of teeth. Under about 14 teeth the teeth get undercut and weak; raise Profile shift under More options to fix that.',
         'width': 'Total thickness of the gear, both halves of the herringbone together.',
         'helix': 'How steeply the teeth slant. 20 to 30 degrees is typical; more is smoother and quieter. Herringbone cancels the side push.',
         'bore_type': 'Shape of the centre hole: Hex locks to a hex shaft, Round needs a hub or set screw, None leaves the gear solid.',
@@ -62,6 +71,8 @@ HELP = {
         'mount': 'Adds four M4 holes on the goBILDA 16 mm pattern so the gear bolts to a hub.',
         'mate': 'Also builds the gear it meshes with, placed at the exact centre distance and already turned into mesh.',
         'mate_teeth': 'Teeth on the mating gear. Ratio = mating teeth / teeth; the result line shows it and the centre distance.',
+        'size': 'Tooth size for the pair. Automatic picks one near 1; choose a larger one for stronger teeth.',
+        'extra': 'Extra room between the gears: they are sized for this much less than the centre distance. 0 suits most prints, since Backlash already gives play.',
         'pressure': 'Angle of the tooth flanks. 20 degrees is the standard; only change it to match an existing gear.',
         'shift': 'Moves the teeth outwards to thicken small gears and stop undercut. Try 0.3 for gears under 17 teeth; 0 otherwise.',
         'backlash': 'Total play between meshing teeth, taken off each tooth. 0.1 to 0.2 mm for prints so they do not bind.',

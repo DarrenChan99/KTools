@@ -1,8 +1,8 @@
-KTools 1.4.4    /    Kalipso 23346
+KTools 1.5.0    /    Kalipso 23346
 Fusion add-in for Windows and macOS
 
 1   Review
-Open KTools-Review-1.4.4.html in a browser. Tabs: Tools, Screens, Icons.
+Open KTools-Review-1.5.0.html in a browser. Tabs: Tools, Screens, Icons.
 
 2   Install or update
 Stop the running KTools in Scripts and Add-Ins. Keep a copy of any edited
@@ -37,13 +37,26 @@ Note the command, the inputs and the help code, and send a screenshot of
 the dialog. Logs: %USERPROFILE%\KTools\KTools.log or ~/KTools/KTools.log.
 
 5   What was checked here
-126 Python checks pass, including gear outlines (closed from root to tip
+186 Python checks pass, including gear outlines (closed from root to tip
 for 8 to 90 teeth), a pixel test that a gear pair never overlaps through
 a full tooth of rotation, centre distances that agree with the belt
 solver, and all hole fits and bolt presets. Simulated dialogs open and
-update for all eight commands. Real Fusion features (sweep with twist,
+update for every command. Real Fusion features (sweep with twist,
 mirror, hole features, sketch text) have not run. Hole sizes and bolt
 presets marked "check" are starting values: print a test card first.
+
+New in 1.5.0 - quick checks (use a throwaway design)
+- Parts Library: search 312 rpm motor, double-click it. It lands beside your
+  design, named and colored, and the search clears. Needs internet the first
+  time you add each part.
+- Add a part to a design that already has steps: one new timeline item or
+  group, and Fusion does not ask to capture or revert a position.
+- Herringbone Gear, OK, then double-click its timeline icon, change the teeth,
+  OK. The same gear changes. Try Pulley, Belt and Lighten the same way.
+- Save, close and reopen the file, then edit that gear again.
+- Gear, Pulley or Belt, By distance: type a distance and Ratio 1 : 2, OK, and
+  measure the spacing. Edit one part: the other follows.
+- Smart Hole and Centre Distance: both open.
 
 New in 1.4.4 - quick checks (use a throwaway design)
 - Pulley, OK: one collapsed group in the timeline, named after the part.

@@ -41,7 +41,6 @@ TOOLS = [
      'goBILDA channel faces are built from the goBILDA rules: 4 mm holes on an 8 mm grid with 14 mm bearing holes every 24 mm. Set the bearing-hole count and rows to match any length.'),
 ]
 LATER = [
-    ('Edit command', 'Re-open any KTools part with its saved settings and rebuild it.'),
     ('Lighten keep-outs', 'Areas the pockets must avoid, such as under a motor or a bumper.'),
     ('Export plates', 'One DXF per flat part for the router, named with material and thickness.'),
     ('Weight report', 'Mass per part and total, from the KTools densities.'),
@@ -52,26 +51,23 @@ LATER = [
 # Dialog mock-ups: rows are (kind, label, value) — kind: sel, dd, num, chk, grp (label, expanded), info, end
 D = {
     'Pulley': [
-        ('dd', 'Belt profile', 'HTD 5mm'), ('num', 'Teeth', '22'), ('num', 'Tooth width', '10 mm'),
-        ('grp', 'Bore', True), ('dd', 'Shape', 'Round'), ('num', 'Size', '12 mm'), ('num', 'Fit allowance', '0.2 mm'), ('end',),
-        ('grp', 'Flanges', False), ('end',),
-        ('grp', 'Hub and mounting', False), ('end',),
-        ('info', '<b>OD 33.87</b> · pitch 35.01 · root 29.87 mm'),
+        ('dd', 'Size by', 'By distance'), ('sel', 'Between', 'Optional'), ('num', 'Centre distance', '120 mm'), ('num', 'Ratio    1 :', '2'),
+        ('dd', 'Best match', '30T : 60T, 94T belt'), ('dd', 'Belt type', 'HTD 5mm'), ('num', 'Belt width', '9 mm'),
+        ('dd', 'Bore', 'Round'), ('num', 'Bore size', '12 mm'), ('chk', 'Add the belt', True),
+        ('grp', 'More options', False), ('end',),
+        ('info', '<b>30T : 60T, 94T belt</b><br>120.12 mm apart: within 0.12 mm of the 120.00 mm you asked for<br>Ratio 1 : 2.000'),
     ],
     'Belt': [
-        ('sel', 'Place on', 'Optional'), ('dd', 'Belt type', 'HTD 5mm'), ('num', 'Belt width', '9 mm'), ('dd', 'Layout', '2 Pulleys'),
-        ('grp', 'Pulleys and spacing', True), ('num', 'Pulley 1 teeth', '16'), ('num', 'Pulley 2 teeth', '16'),
-        ('dd', 'Set spacing by', 'Stock belt'), ('num', 'Belt teeth', '104'), ('end',),
-        ('chk', 'Model the teeth', True), ('chk', 'Preview', True),
+        ('dd', 'Size by', 'By teeth'), ('sel', 'Place on', 'Optional'), ('num', 'Pulley 1 teeth', '16'), ('num', 'Pulley 2 teeth', '16'),
+        ('num', 'Centre distance', '220 mm'), ('dd', 'Belt type', 'HTD 5mm'), ('num', 'Belt width', '9 mm'),
+        ('grp', 'More options', False), ('end',),
         ('info', '<b>104 T belt</b> · pitch length 520.00 mm · C 220.000 mm'),
     ],
     'Herringbone Gear': [
-        ('num', 'Module', '1.00'), ('num', 'Teeth', '24'), ('num', 'Face width', '12 mm'), ('num', 'Helix angle', '30 deg'),
-        ('grp', 'Bore', True), ('dd', 'Shape', 'Hex'), ('num', 'Size', '8 mm'), ('num', 'Fit allowance', '0.2 mm'), ('dd', 'Mounting holes', 'None'), ('end',),
-        ('grp', 'Mating gear', True), ('chk', 'Add mating gear', True), ('num', 'Teeth', '48'), ('end',),
-        ('grp', 'Advanced', False), ('end',),
-        ('chk', 'Preview', True),
-        ('info', '<b>OD 29.71</b> · pitch 27.71 · twist 14.3° per half<br><b>Centre distance 41.569 mm</b> · ratio 2.000 : 1'),
+        ('dd', 'Size by', 'By distance'), ('sel', 'Between', 'Optional'), ('num', 'Centre distance', '60 mm'), ('num', 'Ratio    1 :', '3'),
+        ('dd', 'Best match', '27T : 81T, module 1'), ('num', 'Face width', '12 mm'), ('dd', 'Bore', 'Hex'), ('num', 'Bore size', '8 mm'),
+        ('grp', 'More options', False), ('end',),
+        ('info', '<b>27T : 81T, exactly 60.00 mm apart</b><br>Ratio 1 : 3.000 · helix 25.8°<br>Outside 32.0 and 92.0 mm'),
     ],
     'Lighten': [
         ('sel', 'Part', '1 selected'), ('dd', 'Material', 'Aluminum'), ('dd', 'Strength', 'Default'), ('style', 'Style', 'Bearing anchors'),
@@ -82,13 +78,13 @@ D = {
     ],
     'Smart Hole': [
         ('sel', 'Points', '4 selected'), ('dd', 'Fastener', 'M4'), ('dd', 'Fit', 'Heat-set insert'), ('dd', 'Made by', '3D print'),
-        ('grp', 'Sizes', True), ('num', 'Hole', '5.5 mm'), ('num', 'Depth', '9.1 mm'), ('chk', 'Remember my sizes', True), ('chk', 'Use KTools sizes', False), ('end',),
+        ('grp', 'Sizes', True), ('num', 'Hole or seat', '5.5 mm'), ('num', 'Depth', '9.1 mm'), ('chk', 'Remember my sizes', True), ('chk', 'Use KTools sizes', False), ('end',),
         ('grp', 'Options', False), ('end',),
         ('info', '<b>M4 insert 5.50 mm x 9.1 deep</b> · part 12.00 mm<br>Your new size is saved on OK.'),
     ],
     'Centre Distance': [
         ('sel', 'Start', '1 selected'), ('sel', 'Direction', 'Optional'), ('dd', 'Drive', 'HTD 5mm'),
-        ('num', 'Teeth at start', '16'), ('num', 'Teeth at end', '36'), ('num', 'Belt teeth', '104'), ('num', 'Extra spacing', '0 mm'),
+        ('num', 'Teeth at start', '16'), ('num', 'Teeth at end', '36'), ('num', 'Belt teeth or links', '104'), ('num', 'Extra spacing', '0 mm'),
         ('chk', 'Draw outside circles', True),
         ('info', '<b>C 194.348 mm</b> · HTD 5mm 16T : 36T 104 T belt'),
     ],
@@ -101,11 +97,11 @@ D = {
 }
 CHANGES = {
     'Pulley': ['Logo removed from every dialog.', '“Length (belt width + clearance)” is now “Tooth width”, with the hint in its tooltip.',
-               'Print tolerance moved into Bore and renamed Fit allowance.', 'Flanges and Hub start collapsed. The Preview box is gone: it always previews.'],
+               'By distance makes two pulleys and their belt from a centre distance and a ratio.', 'Flanges, hub and fit settings wait under More options.'],
     'Belt': ['Pick two pulleys or one Centre Distance line at the top.', 'The fit-to-belt checkbox became “Set spacing by”, which shows only the field you need.',
              'Preview draws the plain band; teeth are added on OK.'],
-    'Herringbone Gear': ['One command, one body: no halves to copy.', 'Mating gear is placed at the exact centre distance and already in mesh.',
-                         'Pressure angle, profile shift and backlash wait under Advanced.'],
+    'Herringbone Gear': ['One command, one body: no halves to copy.', 'By distance makes a pair in mesh, exactly at your centre distance.',
+                         'Helix, backlash, profile shift and the mating gear by teeth wait under More options.'],
     'Lighten': ['“Material retention” is now “Strength”.', 'Result and depth sit right after Style, where you decide them.',
                 'Fine tune lists spacing, angle and variation first, then the sizes. Key-hole controls appear only when key holes are picked.'],
     'Smart Hole': ['New Sizes group shows the real numbers. Change one (say 5.5 mm for an M4 insert) and KTools remembers it for you, per fastener, fit and process.',
@@ -114,7 +110,7 @@ CHANGES = {
                    'Made by is filled in from the body material. Flip moved under Options.'],
     'Wheel Mold': ['New. Mold type, Insert and Shaft are dropdowns, and only the settings for your choice are shown.',
                    'Errors say what to change: hole too small for the shaft, base too thin for the screws, wheel locks in a two-part mold.'],
-    'Centre Distance': ['Pick a KTools line as Start to edit it.', 'Belt teeth becomes Chain links for chain, and Module and Helix appear for gears.'],
+    'Centre Distance': ['Pick a KTools line as Start to edit it.', 'Belt teeth or links takes chain links for chain. Module and Helix appear for gears.'],
     'Bolt Pattern': ['Layout is open: pick a preset, then change its numbers right there (e.g. rows and columns for the goBILDA 8 mm grid).', 'New goBILDA face layout: set the number of 14 mm bearing holes and rows of 4 mm holes for any channel length.',
                      'Holes are real Smart Holes with the fit you choose; bearing holes get the press-fit allowance for the process.'],
 }

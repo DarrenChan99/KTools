@@ -4,7 +4,7 @@ import os
 from ..core import savings
 import adsk.core
 import adsk.fusion
-from . import common
+from . import common, icon
 from .common import MM, vreal, add_dd, add_len, dd_value
 
 from ..core import lighten  # noqa: E402
@@ -96,6 +96,7 @@ class LightenCommand(common.Command):
     TIP = 'Pocket a flat part automatically around its holes, tuned to your material and strength level.'
 
     DELAY = .30
+    EDITABLE = True
     solved = None             # (settings, pockets) of the last layout
 
     def waiting(self, inputs):
@@ -147,6 +148,28 @@ class LightenCommand(common.Command):
         self._defaults(inputs)
         self.changed(inputs, None)
 
+    def reopen(self, inputs):
+        extra = self.part.extra
+        self.thickness, self.body_rho = extra['thickness'], extra['rho']
+        self._sorting = True
+        try:
+            self._styles(inputs, extra['styles'], self.part.inputs['mode'])
+        finally:
+            self._sorting = False
+        for k in ('part', 'keys'):               # an edit keeps the face and key holes it was made with
+            inputs.itemById(k).setSelectionLimits(0, 0)
+            inputs.itemById(k).isVisible = False
+        super().reopen(inputs)
+        self.note(inputs, 'Change any setting. The pockets are laid out again on the same face when you press OK.')
+
+    def _saved_face(self):
+        """The face the pockets were cut in. Roll the timeline to before the cut first."""
+        found = common.design().findEntityByToken(self.part.extra['face'])
+        face = adsk.fusion.BRepFace.cast(found[0]) if found else None
+        if not face:
+            raise ValueError('The face these pockets were cut in has changed too much. Delete the Lighten icon and run Lighten again.')
+        return _native(face)
+
     def _target(self, inputs):
         sel = inputs.itemById('part')
         if sel.selectionCount < 1:
@@ -183,6 +206,8 @@ class LightenCommand(common.Command):
         spacing = tune.itemById('span').value / MM
         if spacing < max(2 * tune.itemById('r').value / MM, tune.itemById('web').value / MM):
             return 'Set spacing at least as wide as the larger of the rib and cutter.'
+        if self.part and dd_value(inputs.itemById('output')) == OUTPUTS[2]:
+            return 'Choose a cut. Sketch only is for new pockets.'
         if dd_value(inputs.itemById('output')) == OUTPUTS[1]:
             depth=inputs.itemById('depth').value / MM
             if depth <= 0 or (self.thickness and depth>=self.thickness):
@@ -252,7 +277,7 @@ class LightenCommand(common.Command):
         tune.itemById('angle').isVisible = mode == 'Honeycomb'
         tune.itemById('seed').isVisible = mode == 'Voronoi'
         for name in ('key_extra','key_ring'):
-            tune.itemById(name).isVisible = inputs.itemById('keys').selectionCount > 0
+            tune.itemById(name).isVisible = bool(self.part.extra['keys'] if self.part else inputs.itemById('keys').selectionCount)
         if cid and cid != 'info':
             hint = {'Honeycomb':'Spacing sets the hexagon side length. Angle rotates the grid.',
                     'Voronoi':'Spacing sets cell size. Variation 0 selects a layout automatically.',
@@ -270,7 +295,7 @@ class LightenCommand(common.Command):
 
 
     def valid(self, inputs):
-        return inputs.itemById('part').selectionCount == 1 and not self._issue(inputs)
+        return bool(self.part or inputs.itemById('part').selectionCount == 1) and not self._issue(inputs)
 
     def execute(self, inputs, preview):
         indicator = None
@@ -291,7 +316,17 @@ class LightenCommand(common.Command):
                     common.support.record(self.NAME,'Preview','Could not hide the progress bar.',str(exc))
 
     def _generate(self, inputs, preview, indicator):
-        body, face = self._target(inputs)
+        steps = None
+        if self.part:
+            if preview:
+                self.part.before()
+            else:
+                steps = icon.Steps(self.part.comp, self.part)
+                steps.at('Pockets')
+            face = self._saved_face()
+            body = face.body
+        else:
+            body, face = self._target(inputs)
         if not body or not face:
             raise ValueError('Pick a flat part, or the flat face you want pocketed.')
         # Read and check every pick before the model changes: Fusion can drop the dialog's selections
@@ -300,7 +335,9 @@ class LightenCommand(common.Command):
             raise ValueError(self._issue(inputs) or 'Select a flat part.')
         key_centres = []
         ks = inputs.itemById('keys')
-        for i in range(ks.selectionCount):
+        if self.part:
+            key_centres = [adsk.core.Point3D.create(*q) for q in self.part.extra['keys']]
+        for i in range(0 if self.part else ks.selectionCount):
             g = _native(ks.selection(i).entity).geometry
             c = getattr(g, 'center', None) or getattr(g, 'origin', None)
             if not c:
@@ -308,9 +345,13 @@ class LightenCommand(common.Command):
             key_centres.append(c)
         mode = dd_value(inputs.itemById('mode'))
         comp = body.parentComponent
+        extra = self.part.extra if self.part else None if preview else dict(
+            face=face.entityToken, keys=[[c.x, c.y, c.z] for c in key_centres], thickness=self.thickness,
+            rho=getattr(self, 'body_rho', None), styles=[it.name for it in inputs.itemById('mode').listItems])
         # Never cut all profiles from a sketch that also projects the source face.
         sk = comp.sketches.addWithoutEdges(face)
-        sk.name = 'KTools Lighten'
+        if not steps:
+            sk.name = 'Pockets sketch'
         to2d = lambda p: (lambda q: (q.x / MM, q.y / MM))(sk.modelToSketchSpace(p))
 
         outer, inner = None, []
@@ -389,22 +430,24 @@ class LightenCommand(common.Command):
             if sk.profiles.count != st['pockets'] or any(
                     sk.profiles.item(i).profileLoops.count != 1 for i in range(sk.profiles.count)):
                 raise ValueError('Fusion profiles differ from the traced pockets. Use Sketch only to inspect the loops.')
-            ext = comp.features.extrudeFeatures
-            ci = ext.createInput(common.all_profiles(sk), adsk.fusion.FeatureOperations.CutFeatureOperation)
+            op = adsk.fusion.FeatureOperations.CutFeatureOperation
             n_sk = sk.xDirection.crossProduct(sk.yDirection)
             into = adsk.fusion.ExtentDirections.NegativeExtentDirection if n_sk.dotProduct(_normal(face)) > 0 \
                 else adsk.fusion.ExtentDirections.PositiveExtentDirection
-            if out == OUTPUTS[0]:
-                # A fixed distance longer than the whole part, not Through All: Through All failed with
-                # "No target body" on gears and in some multi-part designs.
-                bb = body.boundingBox
-                reach = bb.minPoint.distanceTo(bb.maxPoint) + 0.1
-                ci.setOneSideExtent(adsk.fusion.DistanceExtentDefinition.create(adsk.core.ValueInput.createByReal(reach)), into)
-            else:
-                depth = adsk.fusion.DistanceExtentDefinition.create(adsk.core.ValueInput.createByReal(inputs.itemById('depth').value))
-                ci.setOneSideExtent(depth, into)
-            ci.participantBodies = [body]
-            common.label(common.check_health(ext.add(ci), 'The pocket cut'), 'Pockets')
+            # Through is a fixed distance longer than the whole part, not Through All: that failed with
+            # "No target body" on gears and in some multi-part designs.
+            bb = body.boundingBox
+            far = bb.minPoint.distanceTo(bb.maxPoint) + 0.1 if out == OUTPUTS[0] else inputs.itemById('depth').value
+            distance = adsk.fusion.DistanceExtentDefinition.create(adsk.core.ValueInput.createByReal(far))
+            ext = comp.features.extrudeFeatures
+
+            def make(prof):
+                ci = ext.createInput(prof, op)
+                ci.participantBodies = [body]
+                return ext, ci
+            steps = steps or icon.Steps(comp)
+            steps.shape('Pockets', lambda: sk, make, lambda f: f.setOneSideExtent(distance, into))
+            steps.finish(self, 'Lighten', icon.settings(inputs), extra)
             sk.isLightBulbOn = False
         if res['warnings'] and not preview:
             common.ui().messageBox(text.replace('<br>', '\n').replace('<b>', '').replace('</b>', ''), 'KTools Lighten')

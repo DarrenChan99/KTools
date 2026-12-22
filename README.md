@@ -21,13 +21,13 @@
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-KTools adds eight buttons to Autodesk Fusion for the parts robotics teams draw over and over: pulleys, belts, gears,
-lightened plates, screw holes and standoffs. Type the numbers, check the preview, press OK. It is made by
+KTools adds nine buttons to Autodesk Fusion for the parts robotics teams draw over and over: pulleys, belts, gears,
+lightened plates, screw holes and standoffs. It also has a searchable library of goBILDA parts. Type the numbers, check the preview, press OK. It is made by
 FTC team 23346, Kalipso, around goBILDA and REV hardware.
 
 > [!NOTE]
-> The changes since 1.4.1 are tested outside Fusion but have not been run inside it yet. Try it in a copy of your design
-> first, and [tell us](https://github.com/DarrenChan99/KTools/issues) if something looks wrong.
+> Many recent changes are tested outside Fusion but have not been run inside it yet; the [changelog](CHANGELOG.md) says
+> which. Try it in a copy of your design first, and [tell us](https://github.com/DarrenChan99/KTools/issues) if something looks wrong.
 
 ## Tools
 
@@ -36,7 +36,7 @@ FTC team 23346, Kalipso, around goBILDA and REV hardware.
 <td width="50%" valign="top">
 <img src="resources/pulley/toolclip@2x.png" alt="Pulley" width="100%">
 <h3><img src="resources/pulley/32x32@2x.png" alt="" width="28" height="28" align="top"> Pulley</h3>
-<p>HTD 3 mm and 5 mm timing pulleys with filleted teeth, flanges, a round or hex bore and goBILDA hub holes.</p>
+<p>HTD 3 mm and 5 mm timing pulleys, or two and their belt from a centre distance and a ratio, with filleted teeth, flanges, a round or hex bore and goBILDA hub holes.</p>
 </td>
 <td width="50%" valign="top">
 <img src="resources/belt/toolclip@2x.png" alt="Belt" width="100%">
@@ -48,7 +48,7 @@ FTC team 23346, Kalipso, around goBILDA and REV hardware.
 <td width="50%" valign="top">
 <img src="resources/gear/toolclip@2x.png" alt="Herringbone Gear" width="100%">
 <h3><img src="resources/gear/32x32@2x.png" alt="" width="28" height="28" align="top"> Herringbone Gear</h3>
-<p>A whole herringbone gear in one step. Tick one box to add the mating gear, already in mesh at the right distance.</p>
+<p>A whole herringbone gear in one step, or a pair in mesh from a centre distance and a ratio.</p>
 </td>
 <td width="50%" valign="top">
 <img src="resources/lighten/toolclip@2x.png" alt="Lighten" width="100%">
@@ -78,6 +78,12 @@ FTC team 23346, Kalipso, around goBILDA and REV hardware.
 <img src="resources/bolt/toolclip@2x.png" alt="Bolt Pattern" width="100%">
 <h3><img src="resources/bolt/32x32@2x.png" alt="" width="28" height="28" align="top"> Bolt Pattern</h3>
 <p>Hole patterns for goBILDA, REV, servos and bearings, or your own circle, square or grid.</p>
+</td>
+</tr>
+<tr>
+<td colspan="2" valign="top">
+<h3><img src="resources/parts/32x32@2x.png" alt="" width="28" height="28" align="top"> Parts Library</h3>
+<p>Search 1,635 goBILDA parts in a panel beside your design and double-click to add one, named and colored. Keep favorites. A part downloads from goBILDA the first time you add it, so that needs internet.</p>
 </td>
 </tr>
 </table>
@@ -125,7 +131,8 @@ You should now see a **KTools** panel on the **Solid** tab. Centre Distance and 
 3. Replace the old `KTools` folder with the new one, in the same place.
 4. Run KTools again.
 
-Hole sizes you saved in Smart Hole are kept in your user folder, so updating does not touch them.
+Hole sizes you saved in Smart Hole, and your Parts Library favorites and downloaded parts, are kept in your user folder, so
+updating does not touch them.
 
 </details>
 

@@ -17,13 +17,14 @@ from .commands.lighten_cmd import LightenCommand
 from .commands.hole_cmd import SmartHoleCommand
 from .commands.standoff_cmd import StandoffCommand
 from .commands.mold_cmd import MoldCommand
+from .commands.parts_cmd import PartsCommand
 from .commands.ccdist_cmd import CCDistanceCommand
 from .commands.bolt_cmd import BoltPatternCommand
 
 PANEL_ID = 'KToolsPanel'
 SKETCH_DROP = 'KToolsSketchDrop'
-COMMANDS = [PulleyCommand(), BeltCommand(), GearCommand(), LightenCommand(), SmartHoleCommand(), StandoffCommand(), MoldCommand(),
-            CCDistanceCommand(), BoltPatternCommand()]
+COMMANDS = [PulleyCommand(), BeltCommand(), GearCommand(), LightenCommand(), SmartHoleCommand(), StandoffCommand(), PartsCommand(),
+            MoldCommand(), CCDistanceCommand(), BoltPatternCommand()]
 SKETCH_TOOLS = ('KToolsCCDistance', 'KToolsBolt')
 
 
@@ -49,8 +50,24 @@ def _sketch_drop(create):
         return None
 
 
+def _clear():
+    """Remove every KTools button. Also run at the start: a copy that is still loaded (an older version, or one that
+    crashed) keeps its buttons, and Fusion refuses to add ours beside them."""
+    drop = _sketch_drop(False)
+    if drop:
+        drop.deleteMe()
+    panel = _panel(False)
+    if panel:
+        for c in COMMANDS:
+            c.unregister(panel)
+        panel.deleteMe()
+    for c in COMMANDS:
+        c.undefine()
+
+
 def run(context):
     try:
+        _clear()
         panel = _panel(True)
         for i, c in enumerate(COMMANDS):
             if not c.RELEASED:
@@ -72,16 +89,7 @@ def stop(context):
         for command in COMMANDS:
             if hasattr(command, 'shutdown'):
                 command.shutdown()
-        drop = _sketch_drop(False)
-        if drop:
-            drop.deleteMe()
-        panel = _panel(False)
-        if panel:
-            for c in COMMANDS:
-                c.unregister(panel)
-            panel.deleteMe()
-        for c in COMMANDS:
-            c.undefine()
+        _clear()
         common.handlers.clear()
     except Exception:
         adsk.core.Application.get().userInterface.messageBox(common.support.explain('KTools', 'closing', sys.exc_info()[1]))

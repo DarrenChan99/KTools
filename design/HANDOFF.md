@@ -5,7 +5,7 @@ Read this first, then `design/README.md` for the rest of this folder.
 
 ## What KTools is
 
-A Fusion (Autodesk Fusion 360) Python add-in for FTC team 23346 (Kalipso). Eight commands:
+A Fusion (Autodesk Fusion 360) Python add-in for FTC team 23346 (Kalipso). Ten commands, nine released:
 
 | Command | Where | What it does |
 | --- | --- | --- |
@@ -15,6 +15,7 @@ A Fusion (Autodesk Fusion 360) Python add-in for FTC team 23346 (Kalipso). Eight
 | Lighten | Solid tab > KTools | Automatic pockets on a flat part, by material and strength level, several pattern styles |
 | Smart Hole | Solid tab > KTools | Hole sized by fastener, fit and process; remembers each user's sizes |
 | Standoff | Solid tab > KTools | goBILDA 1501 standoffs or 1106 square beam between two plates, by part number, jointed in place |
+| Parts Library | Solid tab > KTools | goBILDA parts: search panel, double-click to add |
 | Wheel Mold | Solid tab > KTools | Two-part (screwed ring) or peel-off mold around any wheel body, with a cast-in gear insert (unreleased) |
 | Centre Distance | Sketch > Create > KTools | Exact centre distance for belts, chain or gears, drawn as an editable sketch line |
 | Bolt Pattern | Sketch > Create > KTools | goBILDA, motor, servo and custom patterns, cut as Smart Holes |
@@ -153,6 +154,44 @@ PLA/PETG; plates mostly 3.175 mm, some 2.6 mm. goBILDA hardware first, REV secon
   - Check first in Fusion: the group is made on OK and undoes in one step; a belt on two pulleys inside an active, moved component
     lands on them; the mating gear sits at the centre distance; gear teeth close with shared spline points.
 
+- **1.5.0** (released 2026-12-21; adding parts, their names and colors, and By distance were tried in Fusion by the user, the rest was not):
+  - **Parts Library** (spec `design/parts-library-spec.md`): a palette that searches goBILDA parts (REV left out for now: `SHOPS` in
+    `tools/parts_catalog.py`) and adds them beside the design (no joints: team decision). First run in Fusion 2026-12-21: adding works;
+    outlines, colors, names and timeline position were fixed after it; the user confirmed names and colors, the rest is not reported yet. **Fusion panels are Chromium 122
+    (Qt WebEngine 6.8.3)**: check panel CSS there (PySide6 6.8.3 is the same engine), not in a current browser. Test
+    plan PL1-PL6 in `design/FUSION-TEST-HANDOFF.md`. Checks: `tests/test_parts.py`, `parts_library()` in `check_dialogs.py`,
+    `node tools/check_search.cjs`. Fusion calls to check first: the palette page loads and `fusionSendData` answers;
+    `importToTarget2` from a custom event gives exactly one new occurrence; `initialTransform` on an import, after rolling the timeline to before it, leaves nothing to capture. No tool clip yet.
+  - First Fusion run of 1.4.4 failed at startup (`addCommand`: "InternalValidationError : res"), most likely because an older copy
+    was still loaded. `KTools._clear()` now removes leftover buttons before adding ours. The user's gear screenshot with no
+    collapsed group probably came from the old copy, so the 1.4.4 timeline group is still unconfirmed.
+  - **Editable timeline icons** (`commands/icon.py`): Gear, Pulley, Belt and Lighten cuts become one icon that reopens the dialog.
+    `Steps` makes the steps and, on an edit, changes the same ones in place; `Part` is the icon being edited; `settings`/`fill` save and
+    restore every input. A command opts in with `EDITABLE = True` and calls `steps.finish()`. If Fusion refuses the icon, the run falls back
+    to the timeline group. Standoff, Smart Hole and Bolt Pattern stay as they are. `python3 tools/check_editing.py` runs make, edit and
+    re-edit against a stand-in timeline that enforces the rules listed at the top of `icon.py`.
+  - Proven in real Fusion only by `tools/GearIconTest` (throwaway, not in the repo or the zip): make, icon, double-click, width edit, teeth edit.
+    `icon.py` itself has not run in Fusion. Check first: swapping an extrude's or revolve's profile, turning a step on or off in an edit, the
+    hidden part during an edit preview comes back after Cancel, Lighten finding its face again, reopening a saved file.
+    The API is an Autodesk preview that they say not to ship; the user chose to go ahead after being told a Fusion update could break it.
+  - Smart Hole did not open in Fusion and Centre Distance had the same bug: `CommandInput.name` is read-only. Fixed; `check_dialogs.py`
+    now fails on it.
+  - **By distance** (approved 2026-12-21, mock-up `design/distance-ratio-ui.html`): `core/drive.py` finds tooth counts for a
+    distance and ratio, `commands/pair.py` holds the dialog fields, picked holes, positions and pair edits. Gears are exact
+    because the helix angle (15 to 35 degrees) takes up the remainder. Belts have their own exact distance: typed distance
+    moves the pulleys there, picked holes keep them on the holes and the info line says how loose or tight the belt is.
+    More than 0.1 mm off (`drive.NEAR`) gets a "Check".
+  - A pair shares an ID (component attribute `KTools/pair`, and `extra` in each icon) and every icon stores the same settings.
+    An edit finds the others, changes them all, then `pair.settle` moves the second part and the belt along the line between
+    the first two. It leaves parts with joints or several copies where they are and tells the user the distance.
+    A single part cannot be turned into a pair by editing. A pulley pair's belt opens the Pulley dialog.
+  - The second pulley's teeth are turned so the belt meshes with both; `turn` in its `pulley` attribute tells Belt.
+  - **Existing timelines** (`common.Place`): users of 1.4.3 reported their history showing up or going missing after a
+    gear. Not reproduced. Fusion's "Hide all inactive features" shows only the active component's history, and 1.4.3
+    always built at the top level, moved the mating gear afterwards and left loose steps; 1.4.4 changed those three.
+    Every run now also restores the active component, and an edit restores a rolled-back marker and closed groups.
+  - `tools/GearIconTest` has done its job and no longer matches the code. Delete it once the icons are confirmed in Fusion.
+
 ## Not verified
 
 1.4.1 had one test run inside Fusion (`design/test-reports/`), mostly without real dialogs. The 1.4.2 fixes and the 1.4.3 and 1.4.4 changes have not run in Fusion. For 1.3.0 check first: the Update preview push button
@@ -200,8 +239,10 @@ counts, Sonic Hub centre hole, Yellow Jacket / REV / servo presets, flat-head an
 ```bash
 python3 -m pytest -q tests          # about a minute; needs pytest, pillow, numpy
 python3 tools/golden.py             # core/ gives exactly the same geometry as v1.4.3, with timings (under a minute)
+python3 tools/check_editing.py      # make, edit, pairs and existing history on a stand-in timeline
 python3 tools/check_dialogs.py      # builds every dialog with simulated Fusion inputs
 cd tools && python3 check_live.py   # preview timer and event handling
+node tools/check_search.cjs         # Parts Library search: quality and speed
 python3 tools/make_docs.py          # regenerate design/SETTINGS.md from commands/help_text.py
 python3 tools/review_page.py        # regenerate design/review/review.html (clickable dialogs)
 python3 tools/icons_from_art.py resources/icons_src/art/sheet.png && python3 tools/icons.py   # icons

@@ -9,6 +9,14 @@ Press **Update preview** to see the current settings. With **Auto preview** tick
 short pause (0.25 s for holes and Centre Distance, 0.3 to 0.35 s for most tools, 0.45 s for the gear) and then previews
 once; picks, lists and checkboxes preview at once. Change `DELAY` on a command class to tune it.
 
+## By teeth or By distance
+
+Gear, Pulley and Belt start with this choice. By teeth makes one part from its tooth count. By distance takes a centre
+distance and a ratio such as 2, 2.35 or 84/26, and lists the tooth counts that fit under Best match. Pick two holes under
+Between to measure the distance and put the parts there. Gears hit the distance exactly. Belts have whole teeth, so pulleys
+go to the nearest distance the belt fits and the result line says how close it is. On picked holes they stay on the holes,
+and the line says how loose or tight the belt is. Double-click any part of a pair in the timeline to change all of it.
+
 ## Pulley
 
 HTD 3 mm and 5 mm, built as one clean outline (filleted groove corners) plus flanges, round or hex bore, 16 mm M4 mounting
@@ -21,14 +29,14 @@ pulley against a real belt before making a batch.
 ## Belt
 
 HTD 5/3, GT2 3/2 and XL. Layouts: two or three pulleys with up to two back-side idlers, and pulley 3 on one or both runs.
-The dialog reports pitch length and how many teeth that is. "Fit centre distance to a stock belt" solves the centre distance
+The dialog reports pitch length and how many teeth that is. Under More options, "Set spacing by: Stock belt" solves the centre distance
 for a tooth count. Pick two KTools pulleys to measure the distance and place the belt between them (two-pulley layout).
 
 ## Herringbone Gear
 
 Module, teeth, face width and helix angle make the whole double-helical gear as one body. One half is swept with a twist and
 mirrored, so the halves always match; if the twist sweep fails, KTools retries with a loft through rotated sections. Bore
-(round, hex or none) with a fit allowance, optional goBILDA 16 mm M4 holes. "Add mating gear" places the second gear at the
+(round, hex or none) with a fit allowance, optional goBILDA 16 mm M4 holes. "Add mating gear" under More options places the second gear at the
 exact centre distance, already in mesh and with the opposite hand. Advanced holds pressure angle, profile shift (try 0.3
 below 17 teeth) and backlash (taken off each tooth; 0.1 to 0.2 mm for prints).
 
@@ -40,6 +48,18 @@ will use. Change one and, with **Remember my sizes** on, it is saved on OK for t
 fastener) and filled in next time; **Use KTools sizes** forgets it. Saved sizes are yours only, in `my_sizes.json` under
 `%APPDATA%\KTools` (Windows) or `~/Library/Application Support/KTools` (Mac), so updating KTools never overwrites them.
 Bolt Pattern uses the same saved sizes. Base sizes come from `config/hardware.json`. Holes are Fusion Hole features, so they stay editable. KTools tries both directions.
+
+## Parts Library
+
+Opens a panel on the right with goBILDA parts. Type a name, size or part number; typos are fine. Double-click a part (or
+press Enter) to add it beside your design; click it once to see its sizes, and double-click a size to add that one. The search
+clears itself after each part. Joint or align parts with Fusion's own tools. Star the parts you use most.
+
+Parts get a short name ("U-Channel 5 Hole"); the part number is in the component's properties and the parts list. **Color parts**
+gives them their real colors as you add them. To color a part that is already in the design, add it again with the box ticked.
+**All** clears the search.
+
+The first time you add a part KTools downloads it from the shop, so you need internet. After that it is kept on your computer.
 
 ## Standoff
 
