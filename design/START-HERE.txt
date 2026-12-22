@@ -1,8 +1,8 @@
-KTools 1.6.0    /    Kalipso 23346
+KTools 1.6.1    /    Kalipso 23346
 Fusion add-in for Windows and macOS
 
 1   Review
-Open KTools-Review-1.6.0.html in a browser. Tabs: Tools, Screens, Icons.
+Open KTools-Review-1.6.1.html in a browser. Tabs: Tools, Screens, Icons.
 
 2   Install or update
 Stop the running KTools in Scripts and Add-Ins. Keep a copy of any edited
@@ -44,6 +44,9 @@ solver, and all hole fits and bolt presets. Simulated dialogs open and
 update for every command. Real Fusion features (sweep with twist,
 mirror, hole features, sketch text) have not run. Hole sizes and bolt
 presets marked "check" are starting values: print a test card first.
+
+New in 1.6.1 - quick check
+- Hover over Design Review, CNC Plate and Laser Sheet: each shows its new picture.
 
 New in 1.6.0 - quick checks (use a copy of a design)
 - Design Review: show the whole robot, Check all, click a finding: Fusion zooms

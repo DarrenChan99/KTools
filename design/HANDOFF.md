@@ -202,6 +202,7 @@ PLA/PETG; plates mostly 3.175 mm, some 2.6 mm. goBILDA hardware first, REV secon
 - **1.6.0** (released 2026-12-21, on the user's word that Design Review, CNC Plate and Laser Sheet work): three new tools, Standoff names by size, fresh code
   after Stop and Run. Not all of tests DR, C and L in `design/FUSION-TEST-HANDOFF.md` were done, and nothing has been cut. The user reports bugs as they come.
   Wheel Mold is in the code but hidden.
+- **1.6.1** (released 2026-12-21): new README and hover pictures for those three tools, nothing else.
 
 ## Not verified
 
@@ -231,7 +232,7 @@ counts, Sonic Hub centre hole, Yellow Jacket / REV / servo presets, flat-head an
   reads the design, `commands/review_cmd.py` and `resources/review_panel/` are the panel, `commands/panel.py` is shared with Parts Library.
   Checks: `tests/test_review.py`, `tools/check_review.py`. The scan ran on the real robot (results at the end of the spec); **the panel and
   the fixes after the third run have not run in Fusion** (tests DR1-DR8). First to check: the time, and Floating with the drivetrain shown.
-  Released in 1.6.0. The hover picture is drawn by `design/art-src/review_toolclip.cjs`.
+  Released in 1.6.0. The hover pictures of Design Review, Laser Sheet and CNC Plate are cut from the user's `design/art-src/toolclips_1.6.png`; `laser_toolclip.svg` and `cnc_toolclip.svg` there are older drafts.
 - **Performance pass, step 3** (`design/performance-spec.md`): needs `tools/KToolsBench` run in Fusion on 1.4.3 and on this code first.
   Team rule for this pass: nothing the user sees may change except speed.
 - **Wheel mold**: rebuilt for any wheel, unreleased, **not run in Fusion** (tests M1-M6 in `design/FUSION-TEST-HANDOFF.md`). Spec

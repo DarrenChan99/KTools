@@ -2,6 +2,10 @@
 
 Downloads are on the [releases page](https://github.com/DarrenChan99/KTools/releases).
 
+## 1.6.1
+
+- New README and hover pictures for **Design Review**, **CNC Plate** and **Laser Sheet**. The tools themselves are unchanged.
+
 ## 1.6.0
 
 Three new tools. The team has opened them in Fusion, but not every test has been done, and no part has been cut with them yet.
