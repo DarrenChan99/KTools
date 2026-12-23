@@ -129,7 +129,7 @@ class MoldCommand(common.Command):
         g = common.group(inputs, 'g_insert', 'Insert')
         add_dd(g, 'shaft', 'Shaft', list(mold.SHAFTS), mold.SHAFTS[0])
         add_len(g, 'fit', 'Fit allowance', 0.2)
-        common.add_footer(inputs, '', 3)
+        common.add_footer(inputs, '', 3, auto=False)
         self.changed(inputs, None)
 
     def _read(self, inputs):

@@ -22,6 +22,8 @@ from ..core import fits, review
 MM = review_scan.MM
 PICTURES = 6
 WIDE = (30.0, 90.0)          # how much to show around a finding, mm
+RED, YELLOW, BLUE = (225, 45, 45), (255, 205, 0), (0, 80, 255)       # first part, second part, the spot. Same as in panel.html
+MARKED = 40                  # ponytail: a larger loose group gets only its first 40 bodies colored; all of them are selected
 
 
 class ReviewCommand(PanelCommand):
@@ -35,10 +37,16 @@ class ReviewCommand(PanelCommand):
         self.run = 0                 # events of an earlier run are not for this one
         self.scan = self.steps = None
         self.rows, self.turn, self.made, self.step = [], {}, '', ''
+        self.marks = self.at = None  # the colors in the view, and the (line, place) they show
 
     def shutdown(self):
         self.steps = None
+        self.leave()
         super().shutdown()
+
+    def closed(self):
+        self.leave()
+        self.send('end', {})
 
     def problem(self, stage, err):
         self.steps = None
@@ -63,7 +71,10 @@ class ReviewCommand(PanelCommand):
                 self.say(str(err), error=True)
         elif self.scan and not self.steps:
             if action == 'show':
-                self.point_at(int(data['row']))
+                self.point_at(int(data['row']), data.get('place'))
+            elif action == 'end':
+                self.leave()
+                common.ui().activeSelections.clear()
             elif action in ('ignore', 'restore'):
                 self.ignore(int(data['row']), action == 'ignore')
             elif action == 'copy':
@@ -80,6 +91,7 @@ class ReviewCommand(PanelCommand):
         if selected and not only:
             self.say('Select one or more parts first.', error=True)
             return
+        self.leave()
         self.scan = review_scan.Scan(design, review.load_limits(), fits.load(), only)
         self.steps, self.rows, self.turn, self.step = self.scan.steps(), [], {}, ''
         self.run += 1
@@ -177,16 +189,64 @@ class ReviewCommand(PanelCommand):
 
     # ---- showing a finding ----
 
-    def point_at(self, k):
-        """Select and zoom to a finding. Pressing the same line again goes to the next place."""
+    def point_at(self, k, place=None):
+        """Select, color and zoom to a finding. Without a place, the same line again goes to its next place."""
         row = self.rows[k]
-        n = self.turn[k] = (self.turn.get(k, -1) + 1) % row['count']
+        n = self.turn[k] = (self.turn.get(k, -1) + 1 if place is None else int(place)) % row['count']
+        finding = row['items'][n]
+        self.leave()
         try:
-            self.look(row['items'][n])
+            self.look(finding)
         except Exception:                        # a body was deleted, or the design is closed
             self.say('This part has changed. Check again.', error=True)
             return
-        self.say('%s%s' % ('%d of %d: ' % (n + 1, row['count']) if row['count'] > 1 else '', row['items'][n].text))
+        self.at = (k, n)
+        parts = [dict(name=self.scan.bodies[i].name, second=c == YELLOW) for i, c in self.colors(finding)] if self.marks else []
+        self.send('at', dict(row=k, place=n, text=finding.text, parts=parts))
+
+    @staticmethod
+    def colors(finding):
+        """[(body id, color)]: two parts get a color each, a loose group one color."""
+        ids = list(finding.bodies)
+        return list(zip(ids, (RED, YELLOW))) if len(ids) == 2 else [(i, RED) for i in ids[:MARKED]]
+
+    def mark(self, finding, wide):
+        """Color the parts and the spot in the view, seen through whatever is in front. Only drawn: nothing goes into the design."""
+        self.unmark()
+        try:
+            group = self.marks = self.scan.design.rootComponent.customGraphicsGroups.add()
+
+            def draw(body, rgb, opacity, at=None):
+                g = group.addBRepBody(body)
+                if at:
+                    m = adsk.core.Matrix3D.create()
+                    m.setWithArray(list(at))
+                    g.transform = m
+                g.color = adsk.fusion.CustomGraphicsShowThroughColorEffect.create(adsk.core.Color.create(*rgb, 255), opacity)
+                g.isSelectable = False           # a click still picks the part itself
+            for i, rgb in self.colors(finding):
+                body, at = self.scan.placed(i)
+                draw(body, rgb, 0.45, at)
+            if finding.check != 'Floating':      # that is about the whole part, not a spot
+                p = adsk.core.Point3D.create(*[v * MM for v in finding.at])
+                draw(adsk.fusion.TemporaryBRepManager.get().createSphere(p, wide * 0.025 * MM), BLUE, 1.0)
+        except Exception as err:                 # the parts are still selected
+            self.unmark()
+            support.record(self.NAME, 'Colors', 'The parts could not be colored in the view.', str(err))
+
+    def unmark(self):
+        group, self.marks = self.marks, None
+        try:
+            if group and group.isValid:
+                group.deleteMe()
+                common.app().activeViewport.refresh()
+        except Exception:                        # its design is closed, and the colors with it
+            pass
+
+    def leave(self):
+        """Take the colors out of the view."""
+        self.unmark()
+        self.at = None
 
     def look(self, finding):
         things = [self.scan.entities[i] for i in finding.bodies]
@@ -201,7 +261,9 @@ class ReviewCommand(PanelCommand):
             wide = math.dist([min(b[0][k] for b in boxes) for k in range(3)], [max(b[1][k] for b in boxes) for k in range(3)])
         else:
             wide = min(WIDE[1], min(math.dist(*b) for b in boxes))
-        self.aim(finding.at, max(WIDE[0], wide))
+        wide = max(WIDE[0], wide)
+        self.mark(finding, wide)
+        self.aim(finding.at, wide)
 
     @staticmethod
     def aim(at, wide):
@@ -259,6 +321,9 @@ class ReviewCommand(PanelCommand):
                 except Exception as err:
                     support.record(self.NAME, 'Pictures', 'A picture could not be made.', str(err))
         finally:
+            self.unmark()
+            if self.at:                          # the line the user was at
+                self.mark(self.rows[self.at[0]]['items'][self.at[1]], WIDE[0])
             sel.clear()
             for e in picked:
                 try:

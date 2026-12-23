@@ -5,7 +5,7 @@ Read this first, then `design/README.md` for the rest of this folder.
 
 ## What KTools is
 
-A Fusion (Autodesk Fusion 360) Python add-in for FTC team 23346 (Kalipso). Thirteen commands, twelve released:
+A Fusion (Autodesk Fusion 360) Python add-in for FTC team 23346 (Kalipso). Fourteen commands, thirteen released:
 
 | Command | Where | What it does |
 | --- | --- | --- |
@@ -13,6 +13,7 @@ A Fusion (Autodesk Fusion 360) Python add-in for FTC team 23346 (Kalipso). Thirt
 | Belt | Solid tab > KTools | Timing belt around 2 or 3 pulleys and idlers, as one body; can build from a Centre Distance line |
 | Herringbone Gear | Solid tab > KTools | Whole herringbone gear in one command, optional mating gear placed in mesh |
 | Lighten | Solid tab > KTools | Automatic pockets on a flat part, by material and strength level, several pattern styles |
+| Smooth | Solid tab > KTools | Fillets on every corner of plates and prints, each sized for its strength and weight |
 | Smart Hole | Solid tab > KTools | Hole sized by fastener, fit and process; remembers each user's sizes |
 | Standoff | Solid tab > KTools | goBILDA 1501 standoffs or 1106 square beam between two plates, by part number, jointed in place |
 | Parts Library | Solid tab > KTools | goBILDA parts: search panel, double-click to add |
@@ -55,7 +56,7 @@ PLA/PETG; plates mostly 3.175 mm, some 2.6 mm. goBILDA hardware first, REV secon
   - Preview of all three levels on three gears: `design/review/gear-lighten.png`.
 
 - **1.3.0** (released 2026-12-21, not yet run in Fusion): preview on demand (spec `design/preview-button-spec.md`, plan `design/preview-button-plan.md`).
-  - Every dialog ends with **Auto preview** (off by default), an **Update preview** button and the info line
+  - Every dialog ends with **Auto preview** (off by default until after 1.6.1), an **Update preview** button and the info line
     (`common.add_footer`). With Auto off an edit builds nothing; the info line says to press Update preview.
     Auto on brings back the 1.2.0 typing timer. The preview decision lives only in `common._Preview`; commands
     no longer override `wants_preview`.
@@ -203,6 +204,23 @@ PLA/PETG; plates mostly 3.175 mm, some 2.6 mm. goBILDA hardware first, REV secon
   after Stop and Run. Not all of tests DR, C and L in `design/FUSION-TEST-HANDOFF.md` were done, and nothing has been cut. The user reports bugs as they come.
   Wheel Mold is in the code but hidden.
 - **1.6.1** (released 2026-12-21): new README and hover pictures for those three tools, nothing else.
+- **1.7.0** (released 2026-12-23, not run in Fusion): the items below, `config/team_parts.json` (two robots, `design/test-reports/parts-usage-2026-12-22.md`), and CNC Plate no longer refuses good hole files (`design/cnc-plate-spec.md`, third run).
+- **Design Review one by one, 1.7.0** (2026-12-22, not run in Fusion): card with Previous and Next, parts colored in the view with custom
+  graphics (`design/design-review-spec.md`; tests DR9 and DR10). Check first: the colors sit exactly on moved copies, and Undo.
+- **Parts Library sizes, 1.7.0** (2026-12-22): the STEP files are at the right scale (`design/parts-library-spec.md`, Scale), and the panel now
+  shows each part's size (test PL9). Still failing in Fusion on 1.6.1 (log, 2026-12-22): setting the position of a first import ("Associated
+  feature is invalid"), so the position is captured instead, and the timeline group ("dcFeature").
+- **Smooth, 1.7.0** (2026-12-23, not run in Fusion; spec `design/smooth-spec.md`, tests S1-S9): `core/smooth.py` chooses corners and sizes,
+  `commands/smooth_cmd.py` reads the solids and makes one native fillet per body. `tools/check_smooth.py` runs the real command on OpenCascade
+  solids (`pip install cadquery-ocp`; `tools/occ_fusion.py` is the stand-in) and draws before and after pictures if given a folder. Check first:
+  S2, because how tight Fusion's G2 curve is decides plate corner sizes. The strength shares are starting values, not calibrated on real parts.
+- **Auto preview, 1.7.0**: it starts on in the quick tools (Belt, Lighten, Smooth, Smart Hole, Standoff, Bolt
+  Pattern, Centre Distance) and off in Pulley, Herringbone Gear and Wheel Mold (`common.add_footer(..., auto=False)`). Team decision:
+  tools that rebuild a whole part wait for Update preview. Tests L12, L14 and L15.
+- **Parts Library by use, 1.7.0**: stars on single sizes, **Used most** on the start page, and use before best sellers
+  in searches and sizes (`design/parts-library-spec.md`). `config/team_parts.json` was made by a Fusion agent from two of five
+  planned robots (`design/handoffs/parts-usage-handoff.md`); piece counts of motors and pods are too high, the ranking is usable. U1-U6 are not done. Checks: `tools/check_search.cjs`, `tests/test_parts.py`,
+  `tests/test_team_parts.py`; the panel was also clicked through in Chrome, not in Fusion's Chromium 122.
 
 ## Not verified
 
@@ -267,6 +285,7 @@ python3 tools/check_dialogs.py      # builds every dialog with simulated Fusion 
 python3 tools/check_laser.py        # Laser Sheet from picks to a saved DXF, stand-in Fusion
 node tools/check_laser.cjs          # Laser Sheet: 200 random sheets packed by the panel, checked by core/laser.py
 python3 tools/check_cnc.py         # CNC Plate from picked plates to saved files, stand-in Fusion
+python3 tools/check_smooth.py      # Smooth command on real solids; needs cadquery-ocp
 python3 tools/check_mold.py        # Wheel Mold command on real solids; needs manifold3d
 cd tools && python3 check_live.py   # preview timer and event handling
 node tools/check_search.cjs         # Parts Library search: quality and speed

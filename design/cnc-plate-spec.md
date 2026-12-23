@@ -89,6 +89,9 @@ touch metal still there; refused files are kept as `.txt` in the user's KTools f
 Posting is the slow part KTools cannot shorten, so each file is posted once to check it and once to save it. Do not add trial posts or extra
 `read_plate` calls: each Fusion call costs far more on a slow computer.
 
+**Third run (1.6.1, 2026-12-21 21:05):** the 3.175 mm file passed every check, fast moves included, with six tabs. The hole file was refused by
+mistake: the check rounded positions to 0.1 mm and -34.85 rounds either way. Fixed in 1.7.0 by matching each hole to its nearest one.
+
 First real use: simulate, then an air cut above the metal, then one plate.
 
 Tests outside Fusion: `tests/test_cnc.py` (rules and file checks) and `tools/check_cnc.py` (the whole command against a stand-in Fusion that

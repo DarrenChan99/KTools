@@ -80,10 +80,12 @@ def test_favorites_and_use_counts_survive_and_a_broken_file_is_not_fatal(home):
     parts.favorite('g|A', True)
     parts.favorite('g|B', True)
     parts.favorite('g|A', False)
+    for s, on in (('SKU-1', True), ('SKU-2', True), ('SKU-1', False)):
+        parts.star(s, on)
     parts.color(False)
     for s in ('1', '2', '1'):
         parts.used(s)
-    assert parts.load_mine() == dict(favorites=['g|B'], used={'1': 2, '2': 1}, recent=['1', '2'], color=False)
+    assert parts.load_mine() == dict(favorites=['g|B'], sizes=['SKU-2'], used={'1': 2, '2': 1}, recent=['1', '2'], color=False)
     (home / 'my_parts.json').write_text('{broken')
     assert parts.load_mine()['favorites'] == []
 

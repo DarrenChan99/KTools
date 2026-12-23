@@ -181,7 +181,19 @@ def tidy_name(text, sku):
     return re.sub(r'\s+', ' ', re.sub(r'[\\/:*?"<>|]', ' ', str(text or ''))).strip()[:80] or sku
 
 
-# ---- favorites and how often each part was added ----
+# ---- favorites and how often each part is used ----
+
+TEAM = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'config', 'team_parts.json')
+
+
+def load_team(path=None):
+    """{part number: [designs it is in, pieces]} for the whole team, made by tools/team_parts.py. Empty if there is none."""
+    try:
+        with open(path or TEAM, encoding='utf8') as f:
+            return {str(k): [int(d), int(n)] for k, (d, n) in json.load(f)['parts'].items()}
+    except (OSError, ValueError, KeyError, AttributeError, TypeError):
+        return {}
+
 
 def _mine():
     return os.path.join(fits.user_dir(), 'my_parts.json')
@@ -191,11 +203,11 @@ def load_mine():
     try:
         with open(_mine(), encoding='utf8') as f:
             d = json.load(f)
-        return dict(favorites=[str(k) for k in d.get('favorites', [])],
+        return dict(favorites=[str(k) for k in d.get('favorites', [])], sizes=[str(k) for k in d.get('sizes', [])],
                     used={str(k): int(v) for k, v in d.get('used', {}).items()},
                     recent=[str(k) for k in d.get('recent', [])], color=bool(d.get('color', True)))
     except (OSError, ValueError, AttributeError, TypeError):
-        return dict(favorites=[], used={}, recent=[], color=True)
+        return dict(favorites=[], sizes=[], used={}, recent=[], color=True)
 
 
 def save_mine(d):
@@ -209,6 +221,16 @@ def save_mine(d):
 def favorite(key, on):
     d = load_mine()
     d['favorites'] = [k for k in d['favorites'] if k != key] + ([key] if on else [])
+    save_mine(d)
+    return d
+
+
+def star(sku, on):
+    """Star one size of a part."""
+    if not SKU.match(sku):
+        raise PartsError('This size has no part number.')
+    d = load_mine()
+    d['sizes'] = [k for k in d['sizes'] if k != sku] + ([sku] if on else [])
     save_mine(d)
     return d
 

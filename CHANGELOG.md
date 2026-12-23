@@ -2,6 +2,24 @@
 
 Downloads are on the [releases page](https://github.com/DarrenChan99/KTools/releases).
 
+## 1.7.0
+
+Tested outside Fusion. The new parts of this version have not been run inside Fusion yet, so try them in a copy of your design.
+
+- New: **Smooth**. Click plates or 3D prints and every corner gets its own fillet, sized from the material beside it and the strength
+  level. Pick **Strong spots** for larger corners and **Keep square** for corners that must not change. Holes, shaft bores, gear teeth
+  and edges on the print bed stay as they are, and inside corners of plates are sized to fit your cutter. The result is a normal Fusion
+  fillet. See the [guide](design/GUIDE.md#smooth).
+- **Parts Library** puts the parts you use most first, on the start page and in searches, and opens each part on the size you use most.
+  Star a single size, such as the 8 mm REX bore, to always get that one. Starred sizes are under Favorites. Until you star your own, the
+  order comes from the parts in two of our robots this season.
+- **Design Review** can go through the mistakes one by one: Previous and Next show each one in the design with its parts colored and a
+  blue ball on the spot, visible through the parts in front.
+- **Parts Library** shows the size of each part as it is added, so a wrong scale is easy to see.
+- Belt, Lighten, Smooth, Smart Hole, Standoff, Bolt Pattern and Centre Distance now preview by themselves shortly after you change a setting.
+  Pulley and Herringbone Gear still wait for **Update preview**, because they take longer to rebuild. Untick **Auto preview** to turn it off.
+- CNC Plate no longer refuses a correct cut file with "straight holes are not where the plates have them".
+
 ## 1.6.1
 
 - New README and hover pictures for **Design Review**, **CNC Plate** and **Laser Sheet**. The tools themselves are unchanged.

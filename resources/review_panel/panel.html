@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><title>Design Review</title>
 <style>
 /* Fusion's panels run Chromium 122 (Fusion 2026-12): newer CSS, such as light-dark(), silently drops borders and colors. */
-:root{color-scheme:light;--panel:#fff;--bar:#f3f4f6;--ink:#262b31;--soft:#545d66;--line:#b4bcc4;--edge:#7f8a94;--field:#fff;--blue:#0678ad;--sel:#e1f2fc;--deep:#0b5c8a;--bad:#a3281f;--look:#7a5200}
+:root{color-scheme:light;--panel:#fff;--bar:#f3f4f6;--ink:#262b31;--soft:#545d66;--line:#b4bcc4;--edge:#7f8a94;--field:#fff;--blue:#0678ad;--sel:#e1f2fc;--deep:#0b5c8a;--bad:#a3281f;--look:#7a5200;--one:#e12d2d;--two:#ffcd00;--spot:#0050ff}
 :root[data-theme=dark]{color-scheme:dark;--panel:#30353b;--bar:#282d33;--ink:#e6e9ec;--soft:#adb6bf;--line:#5b656e;--edge:#8a959f;--field:#23272c;--blue:#38b0e8;--sel:#173f55;--deep:#8bd0f5;--bad:#ff9c92;--look:#f3b93f}
 *{box-sizing:border-box}html,body{height:100%;margin:0}[hidden]{display:none!important}
 body{display:flex;flex-direction:column;background:var(--panel);color:var(--ink);font:12.5px/1.35 "Artifakt Element","Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none;overflow:hidden}
@@ -16,6 +16,10 @@ h2{font-size:12.5px;margin:12px 0 6px}h2:first-child{margin-top:0}.must{color:va
 .row{display:flex;margin-bottom:6px;border:1px solid var(--line);border-radius:4px}.row:hover{border-color:var(--blue)}.row.on{background:var(--sel);border-color:var(--blue)}
 .go{flex:1;min-width:0;text-align:left;border:0;background:none;padding:6px 8px;overflow-wrap:anywhere}.go b{display:block}.go span{display:block;color:var(--soft)}.go .kind{color:var(--ink)}
 .side{flex:none;border:0;border-left:1px solid var(--line);background:none;color:var(--deep);padding:0 9px}.side:hover{text-decoration:underline}
+#card{flex:none;padding:10px;border-bottom:1px solid var(--edge)}#card b{display:block;overflow-wrap:anywhere}#card p{margin:2px 0 8px;overflow-wrap:anywhere}
+.nav{display:flex;gap:8px;align-items:center;margin-bottom:10px}.nav b{flex:1;text-align:center;font-variant-numeric:tabular-nums}.nav .btn{min-width:84px}
+#key{list-style:none;margin:0 0 10px;padding:0}#key li{display:flex;gap:7px;align-items:baseline;overflow-wrap:anywhere}#key i{flex:none;width:11px;height:11px;border-radius:3px;border:1px solid var(--edge);background:var(--one);transform:translateY(1px)}#key .two{background:var(--two)}#key .spot{background:var(--spot);border-radius:50%}
+.acts{display:flex;gap:6px;flex-wrap:wrap}#walk{width:100%;margin-bottom:10px;padding:7px 12px}
 .msg{margin:0 0 8px;color:var(--soft)}.note{margin:0 0 8px;padding:6px 8px;border:1px solid var(--line);border-radius:4px;overflow-wrap:anywhere}.note.bad{color:var(--bad);border-color:var(--bad)}
 .more{border:0;background:none;color:var(--deep);padding:4px 0;text-decoration:underline}
 #limits{flex:none;max-height:60%;overflow:auto;border-top:1px solid var(--edge);background:var(--bar);padding:10px}#limits label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
@@ -25,6 +29,12 @@ h2{font-size:12.5px;margin:12px 0 6px}h2:first-child{margin-top:0}.must{color:va
 <body>
 <div class="top"><button class="btn main" id="all">Check all</button><button class="btn" id="some" title="Checks the selected parts against everything near them">Check selected</button><button class="btn" id="stop" hidden>Stop</button></div>
 <div id="run" hidden><b id="word" aria-hidden="true"></b><span id="step"></span><progress id="bar" max="1"></progress></div>
+<section id="card" hidden aria-label="One mistake at a time">
+<div class="nav"><button class="btn" id="prev">Previous</button><b id="pos"></b><button class="btn main" id="next">Next</button></div>
+<div aria-live="polite"><span id="kind"></span><b id="title"></b><p id="text"></p></div>
+<ul id="key"></ul>
+<div class="acts"><button class="btn" id="place">Next place</button><button class="btn" id="skip" title="Hides this line for everyone who opens this design, until it gets worse. The design has to be saved.">Ignore</button><button class="btn" id="end">Close</button></div>
+</section>
 <div id="list"></div>
 <form id="limits" hidden></form>
 <div class="foot"><button class="btn" id="copy" disabled title="Copies the list as text for an AI chat and saves pictures of the first six. Nothing is sent anywhere.">Copy for Agent</button><button class="btn" id="open" aria-expanded="false">Limits</button></div>

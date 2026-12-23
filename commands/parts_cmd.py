@@ -74,6 +74,12 @@ def color(comp, job):
     comp.attributes.add('KTools', 'color', '1')
 
 
+def size(comp):
+    """'56 x 8 x 8 mm', longest first, as Fusion measures the part: a quick check that it came in at the right scale."""
+    box = getattr(comp, 'preciseBoundingBox', None) or comp.boundingBox          # the plain box can be a little loose
+    return ' x '.join('%g' % round(v * 10, 1) for v in sorted((getattr(box.maxPoint, k) - getattr(box.minPoint, k) for k in 'xyz'), reverse=True)) + ' mm'
+
+
 def one_step(start, occ):
     """Fold everything since start into one collapsed timeline group named after the part."""
     common.created[:] = [occ]
@@ -106,9 +112,12 @@ class PartsCommand(PanelCommand):
     def message(self, action, data):
         if action == 'ready':
             self.send('theme', dict(name=self.theme()))
+            self.send('team', parts.load_team())         # before mine, which draws the start page
             self.send('mine', parts.load_mine())
         elif action == 'favorite':
             self.send('mine', parts.favorite(str(data['key'])[:200], bool(data['on'])))
+        elif action == 'star':
+            parts.star(str(data['s']), bool(data['on']))         # the page already shows it; an answer would redraw its lists
         elif action == 'color':
             parts.color(bool(data['on']))
         elif action == 'add':
@@ -151,7 +160,7 @@ class PartsCommand(PanelCommand):
         occ = self.bring_in(job)
         mine = parts.used(job['s'])
         self.send('mine', mine)
-        done = 'Added %s.' % occ.component.name
+        done = 'Added %s, %s.' % (occ.component.name, size(occ.component))
         if mine['color']:
             try:
                 color(occ.component, job)

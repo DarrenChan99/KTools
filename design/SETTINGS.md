@@ -29,7 +29,7 @@ Create an HTD timing pulley, or two pulleys and their belt from a centre distanc
 | **Bore** | Round | Shape of the centre hole. Hex locks onto a hex shaft with no set screw; round needs a hub, key or set screw. |
 | **Bore size** | 12 mm | Size of the centre hole: the diameter for round, or the distance across flats for hex (8 mm for goBILDA REX, 5 mm for REV hex). |
 | **Add the belt** | On | Also makes the belt, already in mesh with both pulleys. |
-| **Auto preview** | Off | Rebuilds the preview by itself after you pause typing. Off by default: on a slow computer, change everything first and press Update preview. OK always builds the full part either way. |
+| **Auto preview** | Off | Rebuilds the preview by itself after you pause typing. On for the quick tools. Off for Pulley, Herringbone Gear and Wheel Mold, which take longer to rebuild: change everything first, then press Update preview. Untick it on a slow computer. OK always builds the full part either way. |
 | **Update preview** |  | Shows a quick preview of the current settings. Gears preview with straight teeth, belts without teeth, and Lighten as pocket outlines; OK builds the full part. |
 
 ### More options (collapsed at first)
@@ -68,7 +68,7 @@ Create a timing belt around pulleys and idlers, or from a centre distance and a 
 | **Belt teeth** | 104 | Teeth on the stock belt you will buy (the number on the packet, e.g. 104 for an HTD 5 mm 520 mm belt). |
 | **Belt type** | HTD 5mm | Tooth profile of the belt. Must match the pulleys. |
 | **Belt width** | 9 mm | Width of the belt across its back. Common sizes are 9 and 15 mm for HTD 5 mm. |
-| **Auto preview** | Off | Rebuilds the preview by itself after you pause typing. Off by default: on a slow computer, change everything first and press Update preview. OK always builds the full part either way. |
+| **Auto preview** | On | Rebuilds the preview by itself after you pause typing. On for the quick tools. Off for Pulley, Herringbone Gear and Wheel Mold, which take longer to rebuild: change everything first, then press Update preview. Untick it on a slow computer. OK always builds the full part either way. |
 | **Update preview** |  | Shows a quick preview of the current settings. Gears preview with straight teeth, belts without teeth, and Lighten as pocket outlines; OK builds the full part. |
 
 ### More options (collapsed at first)
@@ -122,7 +122,7 @@ Create a herringbone gear from its teeth, or a matching pair from a centre dista
 | **Face width** | 12 mm | Total thickness of the gear, both halves of the herringbone together. |
 | **Bore** | Hex | Shape of the centre hole: Hex locks to a hex shaft, Round needs a hub or set screw, None leaves the gear solid. |
 | **Bore size** | 8 mm | Size of the centre hole: diameter for round, across flats for hex. 8 mm hex suits goBILDA REX, 5 mm hex suits REV. |
-| **Auto preview** | Off | Rebuilds the preview by itself after you pause typing. Off by default: on a slow computer, change everything first and press Update preview. OK always builds the full part either way. |
+| **Auto preview** | Off | Rebuilds the preview by itself after you pause typing. On for the quick tools. Off for Pulley, Herringbone Gear and Wheel Mold, which take longer to rebuild: change everything first, then press Update preview. Untick it on a slow computer. OK always builds the full part either way. |
 | **Update preview** |  | Shows a quick preview of the current settings. Gears preview with straight teeth, belts without teeth, and Lighten as pocket outlines; OK builds the full part. |
 
 ### More options (collapsed at first)
@@ -159,7 +159,7 @@ Pocket a flat part automatically around its holes, tuned to your material and st
 | **Result** | Sketch only | Sketch only draws the pockets so you can check them first. Sketch + through cut also cuts them out; Sketch + depth cut pockets to the depth below. |
 | **Pocket depth** | 1.587 mm | How deep the pockets go with Sketch + depth cut. Leave at least 1 mm of floor under them. |
 | **Key holes** |  | Optional. Pick bearing, shaft or main mounting holes: they get a thicker ring and direct ribs to the other holes. |
-| **Auto preview** | Off | Rebuilds the preview by itself after you pause typing. Off by default: on a slow computer, change everything first and press Update preview. OK always builds the full part either way. |
+| **Auto preview** | On | Rebuilds the preview by itself after you pause typing. On for the quick tools. Off for Pulley, Herringbone Gear and Wheel Mold, which take longer to rebuild: change everything first, then press Update preview. Untick it on a slow computer. OK always builds the full part either way. |
 | **Update preview** |  | Shows a quick preview of the current settings. Gears preview with straight teeth, belts without teeth, and Lighten as pocket outlines; OK builds the full part. |
 
 ### Fine tune (collapsed at first)
@@ -179,6 +179,30 @@ Pocket a flat part automatically around its holes, tuned to your material and st
 | **Key ring width (%)** | 150 | Width of the ring around key holes, as a percentage of the normal ring. 150% makes it half again as wide. |
 | **Density (g/cm³)** | 2.7 | Material density, used only for the weight estimate in the result line. 2.70 for aluminium, 1.41 for Delrin, 1.24 for PLA. |
 
+## Smooth
+
+Round the corners of plates and 3D prints in one go. Every corner gets a size that suits its strength and weight.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| **Parts** |  | Click one or more parts. Copies of the same component change together. |
+| **Made as** | Plate | Filled in from the material. Plate rounds only the corners you see from above, and never tighter than your cutter. 3D print rounds edges in every direction and makes corners larger where layers could pull apart. |
+| **Strength** | Default | How much material goes into inside corners. Default suits most parts. Higher levels are stronger and slightly heavier. |
+| **Strong spots** |  | Optional. Pick the holes, faces or edges that take the most load. Inside corners within 25 mm get a radius about 1.4 times larger. |
+| **Keep square** |  | Optional. Corners round unless you pick them here. On a plate, an outline edge keeps the corners at both ends, and the top face keeps all of them. |
+| **Print bed** |  | Optional. The face that sits on the printer. Left empty, KTools uses the largest flat face. Edges on the bed stay sharp so they print cleanly. |
+| **Auto preview** | On | Rebuilds the preview by itself after you pause typing. On for the quick tools. Off for Pulley, Herringbone Gear and Wheel Mold, which take longer to rebuild: change everything first, then press Update preview. Untick it on a slow computer. OK always builds the full part either way. |
+| **Update preview** |  | Shows a quick preview of the current settings. Gears preview with straight teeth, belts without teeth, and Lighten as pocket outlines; OK builds the full part. |
+
+### Fine tune (collapsed at first)
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| **Outside corners** | On | Also rounds corners that stick out. This removes sharp points and a little weight; it hardly changes strength. |
+| **Outside radius** | 3 mm | Radius for corners that stick out: 3 mm for plates, 1 mm for prints. Small parts and corners near a hole get less. |
+| **Largest radius** | 6 mm | No inside corner gets a larger radius than this. Lower it if the fillets get in the way of other parts. |
+| **Cutter diameter** | 3.175 mm | The bit that cuts the outline: 3.175 mm on our router. Inside corners are kept wide enough for it. Use 0 for a laser. |
+
 ## Smart Hole
 
 Pick sketch points, choose the fastener and fit. KTools sizes the hole for 3D printing or CNC, and remembers any size you change.
@@ -192,7 +216,7 @@ Pick sketch points, choose the fastener and fit. KTools sizes the hole for 3D pr
 | **Fit** | Clearance | What the hole is for: Clearance (bolt passes through), Tap (screw cuts its own thread), Heat-set insert, Counterbore (socket head sits below the surface), Countersink (flat head sits flush), or Press fit (bearing). |
 | **Bearing** | 608 (8 x 22 x 7) | Bearing or bushing to press in. The seat is sized from its outside diameter and depth. |
 | **Made by** | 3D print | How the part is made. 3D printed holes come out small, so they get bigger sizes. Laser and CNC share the same sizes. |
-| **Auto preview** | Off | Rebuilds the preview by itself after you pause typing. Off by default: on a slow computer, change everything first and press Update preview. OK always builds the full part either way. |
+| **Auto preview** | On | Rebuilds the preview by itself after you pause typing. On for the quick tools. Off for Pulley, Herringbone Gear and Wheel Mold, which take longer to rebuild: change everything first, then press Update preview. Untick it on a slow computer. OK always builds the full part either way. |
 | **Update preview** |  | Shows a quick preview of the current settings. Gears preview with straight teeth, belts without teeth, and Lighten as pocket outlines; OK builds the full part. |
 
 ### Sizes
@@ -227,7 +251,7 @@ Place goBILDA standoffs or square beam between two plates and joint them in plac
 | **Flip direction** | Off | KTools uses the nearer plate. Turn this on if the hole has a plate on both sides and you want the other one. |
 | **Allow two parts** | Off | Lets KTools put two parts end to end (joined with an M4 set screw) when one part is too short or a pair fits better. |
 | **Joint to the plates** | On | Adds rigid joints from each part to the plate you picked, and one to the far plate if a part reaches it, so everything moves together. If the plate is a loose body, not a component, the parts are grounded instead. |
-| **Auto preview** | Off | Rebuilds the preview by itself after you pause typing. Off by default: on a slow computer, change everything first and press Update preview. OK always builds the full part either way. |
+| **Auto preview** | On | Rebuilds the preview by itself after you pause typing. On for the quick tools. Off for Pulley, Herringbone Gear and Wheel Mold, which take longer to rebuild: change everything first, then press Update preview. Untick it on a slow computer. OK always builds the full part either way. |
 | **Update preview** |  | Shows a quick preview of the current settings. Gears preview with straight teeth, belts without teeth, and Lighten as pocket outlines; OK builds the full part. |
 
 ## CNC Plate
@@ -268,7 +292,7 @@ Make a printable mold around any wheel body, with a cast-in gear insert for the 
 | **Insert** | From the centre hole | The printed gear insert that is cast into the wheel centre for the shaft. From the centre hole fills the narrowest part of the hole through the wheel. |
 | **Insert body** |  | Your own insert body. It is cast into the wheel as it is. |
 | **Flip pour side** | Off | The largest flat face goes down and you pour into the other side. Turn this on to pour into the largest flat face instead. |
-| **Auto preview** | Off | Rebuilds the preview by itself after you pause typing. Off by default: on a slow computer, change everything first and press Update preview. OK always builds the full part either way. |
+| **Auto preview** | Off | Rebuilds the preview by itself after you pause typing. On for the quick tools. Off for Pulley, Herringbone Gear and Wheel Mold, which take longer to rebuild: change everything first, then press Update preview. Untick it on a slow computer. OK always builds the full part either way. |
 | **Update preview** |  | Shows a quick preview of the current settings. Gears preview with straight teeth, belts without teeth, and Lighten as pocket outlines; OK builds the full part. |
 
 ### Walls
@@ -309,7 +333,7 @@ Draw the exact centre distance for a belt, chain or gear pair in a sketch. Pick 
 | **Helix angle** | 30 deg | Helix angle of the gears; 0 for spur gears. Same meaning as in Herringbone Gear. |
 | **Extra spacing** | 0 mm | Added to the exact distance: about 0.1 mm for a printed gear pair, or a little belt tension allowance. |
 | **Draw outside circles** | On | Also draws the outside circles, so you can check that the parts clear the frame and each other. |
-| **Auto preview** | Off | Rebuilds the preview by itself after you pause typing. Off by default: on a slow computer, change everything first and press Update preview. OK always builds the full part either way. |
+| **Auto preview** | On | Rebuilds the preview by itself after you pause typing. On for the quick tools. Off for Pulley, Herringbone Gear and Wheel Mold, which take longer to rebuild: change everything first, then press Update preview. Untick it on a slow computer. OK always builds the full part either way. |
 | **Update preview** |  | Shows a quick preview of the current settings. Gears preview with straight teeth, belts without teeth, and Lighten as pocket outlines; OK builds the full part. |
 
 ## Bolt Pattern
@@ -324,7 +348,7 @@ Stamp a motor, servo, hub or bearing hole pattern around a sketch point, sized f
 | **Pattern** | goBILDA Sonic Hub (16 mm pattern) | Ready-made hole patterns for motors, hubs, goBILDA channel and grid, servos and bearings. Pick one, then adjust it under Layout. |
 | **** | resources/presets/pattern/gobilda-sonic-hub-16-mm-pattern.png |  |
 | **Rotation** | 0 deg | Turns the whole pattern around its centre. |
-| **Auto preview** | Off | Rebuilds the preview by itself after you pause typing. Off by default: on a slow computer, change everything first and press Update preview. OK always builds the full part either way. |
+| **Auto preview** | On | Rebuilds the preview by itself after you pause typing. On for the quick tools. Off for Pulley, Herringbone Gear and Wheel Mold, which take longer to rebuild: change everything first, then press Update preview. Untick it on a slow computer. OK always builds the full part either way. |
 | **Update preview** |  | Shows a quick preview of the current settings. Gears preview with straight teeth, belts without teeth, and Lighten as pocket outlines; OK builds the full part. |
 
 ### Layout

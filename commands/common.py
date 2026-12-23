@@ -169,9 +169,10 @@ def all_profiles(sketch):
     return coll
 
 
-def add_footer(inputs, text='', rows=3):
-    """Auto preview (off), the Update preview button and the info line, at the bottom of every dialog."""
-    add_bool(inputs, 'preview', 'Auto preview', False)
+def add_footer(inputs, text='', rows=3, auto=True):
+    """Auto preview, the Update preview button and the info line, at the bottom of every dialog.
+    auto=False for tools that rebuild a whole solid part, where every pause in typing would cost seconds."""
+    add_bool(inputs, 'preview', 'Auto preview', auto)
     # No label (it was cut off to "Update p..."): the words go on the button itself, next to the glyph.
     b = inputs.addBoolValueInput('update', '', False, os.path.join(ROOT, 'resources', 'options', 'footer', 'update-preview'), False)
     try:
@@ -458,7 +459,7 @@ class _Preview(adsk.core.CommandEventHandler):
             if (asked or auto) and self.cmd.valid(inputs):
                 start = time.perf_counter()
                 self.cmd.execute(inputs, True)
-                text = info_text(inputs)
+                text = re.sub(r'(<br ?/?>)?Preview [\d.]+ s$', '', info_text(inputs))     # Fusion can preview twice in a row
                 self.cmd.note(inputs, (text + '<br>' if text else '') + 'Preview %.1f s' % (time.perf_counter() - start))
         except Exception as e:
             self.cmd.note(inputs, support.inline(self.cmd.NAME,'previewing',e))

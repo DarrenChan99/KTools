@@ -234,6 +234,10 @@ class Scan(object):
         self.document = self._start[0]
         self._revisions = {}
 
+    def placed(self, i):
+        """A body as its component has it, and the matrix (cm) that puts it where this copy is, or None. KeyError if not known."""
+        return self.entities[i].nativeObject or self.entities[i], self._where[i]
+
     # ---- keeping track ----
 
     def _state(self):

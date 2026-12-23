@@ -431,6 +431,33 @@ def icon_review():
     return I
 
 
+def _angle(R, t, r_out):
+    """An L-shaped plate whose inside corner is filled with a blue fillet."""
+    I = Icon()
+    a, b = 20.0, 20.0 - t                                  # outer size, and where the inside walls stand
+    outer = [(-a, -a), (-b, -a), (-b, b), (a, b), (a, a), (-a, a)]
+    body = []
+    for i, p in enumerate(outer):
+        if i == 2:                                         # the inside corner stays square under the blue fillet
+            body.append(p)
+            continue
+        q0, q1 = outer[i - 1], outer[(i + 1) % 6]
+        body += _round_poly([q0, p, q1], r_out if i != 5 else r_out * 2.2, 7)[8:16]
+    I.extrude(body, 0, 15, 'grey', order=0)
+    c = (-b + R, b - R)
+    arc = [(c[0] + R * math.cos(math.radians(90 + 90 * k / 16)), c[1] + R * math.sin(math.radians(90 + 90 * k / 16))) for k in range(17)]
+    I.extrude([(-b, b)] + arc, 0, 15, 'blue', order=1)
+    return I
+
+
+def icon_smooth():
+    return _angle(15, 17, 3.6)
+
+
+def icon_smooth16():
+    return _angle(17, 16, 3.4)
+
+
 def _flat(draw):
     """Sketch icons are drawn flat (top view) in a 64 box centred on 0."""
     def f(lw):
@@ -491,6 +518,7 @@ ICONS = {
     'lighten': icon_lighten,
     'hole': icon_hole,
     'review': icon_review,
+    'smooth': icon_smooth,
     'ccdist': icon_ccdist,
     'bolt': icon_bolt,
 }
@@ -504,7 +532,7 @@ def svg_for(name, size):
 # Pulley, Belt, Gear, Lighten and Centre Distance come from the approved art sheet; Standoff from its own
 # approved card (resources/icons_src/art/standoff-card.png, see tools/icons_from_art.py)
 # (tools/icons_from_art.py). This script draws only what is listed here; None = every size.
-OUTPUT = {'hole': None, 'review': None, 'bolt': None, 'ccdist': ['16x16.png']}
+OUTPUT = {'hole': None, 'review': None, 'smooth': None, 'bolt': None, 'ccdist': ['16x16.png']}
 
 SIZES = [(16, '16x16.png'), (32, '16x16@2x.png'), (32, '32x32.png'), (64, '32x32@2x.png'), (64, '64x64.png'), (128, '64x64@2x.png')]
 

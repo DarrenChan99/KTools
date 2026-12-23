@@ -28,7 +28,7 @@ class Bag(list):
 core = NS(Point3D=NS(create=P), Vector3D=NS(create=P), ObjectCollection=NS(create=Bag),
           SurfaceTypes=NS(PlaneSurfaceType=0, CylinderSurfaceType=1),
           Line3D=NS(classType=lambda: 'line'), Circle3D=NS(classType=lambda: 'circle'), Arc3D=NS(classType=lambda: 'arc'))
-for name in ('CommandCreated', 'Command', 'InputChanged', 'ValidateInputs', 'Custom', 'HTML'):
+for name in ('CommandCreated', 'Command', 'InputChanged', 'ValidateInputs', 'Custom', 'HTML', 'UserInterfaceGeneral'):
     setattr(core, name + ('EventHandler'), object)
 fusion = NS(PointContainment=NS(PointInsidePointContainment=0), BRepEntityTypes=NS(BRepFaceEntityType=1), BRepFace=NS(cast=lambda f: f))
 sys.modules['adsk'] = NS(core=core, fusion=fusion)
@@ -259,6 +259,29 @@ def panel():
     review_cmd.adsk.doEvents = lambda: None
     review_cmd.threading = NS(Timer=lambda wait, f, args: NS(start=lambda: f(*args)))
     Placed.isValid = True
+    drawn = []                                   # the overlay groups that are in the view now
+
+    class Group:
+        isValid = True
+
+        def __init__(self):
+            self.bodies = []
+            drawn.append(self)
+
+        def addBRepBody(self, body):
+            if overlay[0]:
+                raise RuntimeError('no graphics')
+            self.bodies.append(NS(body=body, transform=None))
+            return self.bodies[-1]
+
+        def deleteMe(self):
+            drawn.remove(self)
+    overlay = [False]
+    design.rootComponent.customGraphicsGroups = NS(add=Group)
+    core.Color = NS(create=lambda *c: c)
+    core.Matrix3D = NS(create=lambda: NS(setWithArray=lambda a: None))
+    fusion.CustomGraphicsShowThroughColorEffect = NS(create=lambda c, o: c[:3])
+    fusion.TemporaryBRepManager = NS(get=lambda: NS(createSphere=lambda p, r: ('ball', p.x, p.y, p.z)))
 
     def go(selected=False, until=lambda: False):
         cmd.message('check', dict(selected=selected))
@@ -280,14 +303,34 @@ def panel():
     assert chosen == [occs[1].bRepBodies[0], occs[2].bRepBodies[0]] and abs(view.wide - 5.196) < .01, (chosen, view.wide)
     t = view.camera.target
     assert (t.x, t.y, round(t.z, 6)) == (1.5, 1.5, 2.5) and view.camera.eye.z == t.z + 100, view.camera
+    # both parts are colored where they are, and the spot has a ball
+    red, yellow, ball = drawn[0].bodies
+    assert (red.body, yellow.body) == (channel.body, motor.body) and red.transform and red.color != yellow.color, vars(red)
+    assert ball.body == ('ball', 1.5, 1.5, 2.5) and not ball.isSelectable and len(drawn) == 1, ball
+    assert sent[-1] == ('at', dict(row=by['Overlap']['id'], place=0, text=by['Overlap']['text'],
+                                   parts=[dict(name='Channel', second=False), dict(name='Motor', second=True)])), sent[-1]
+    cmd.message('show', dict(row=by['Floating']['id'], place=0))
+    assert len(drawn) == 1 and [b.body for b in drawn[0].bodies] == [lost.body], 'a loose part has no spot'
+    overlay[0] = True                            # no colors: still selected, no legend that would be wrong
+    cmd.message('show', dict(row=by['Overlap']['id'], place=0))
+    assert not drawn and len(chosen) == 2 and sent[-1][1]['parts'] == [], (drawn, sent[-1])
+    overlay[0] = False
+    cmd.message('show', dict(row=by['Overlap']['id'], place=0))
+    cmd.message('end', {})
+    assert not drawn and not chosen
+    cmd.message('show', dict(row=by['Overlap']['id'], place=0))
+    cmd.closed()
+    assert not drawn and sent[-1] == ('end', {})
     spots = []
     for _ in range(3):
         cmd.message('show', dict(row=by['Hole without clearance']['id']))
         spots.append(view.camera.target.x)
-    assert spots[0] == spots[2] != spots[1] and sent[-1][1]['text'].startswith('1 of 2: '), (spots, sent[-1])
+    assert spots[0] == spots[2] != spots[1] and sent[-1][1]['place'] == 0, (spots, sent[-1])
+    cmd.message('show', dict(row=by['Hole without clearance']['id'], place=0))
+    assert view.camera.target.x == spots[0], 'Next and Previous always start at the first place'
     Placed.isValid = False
     cmd.message('show', dict(row=0))
-    assert sent[-1][1] == dict(text='This part has changed. Check again.', error=True, busy=False), sent[-1]
+    assert sent[-1][1] == dict(text='This part has changed. Check again.', error=True, busy=False) and not drawn, sent[-1]
     Placed.isValid = True
 
     # ignored: kept in the design, still ignored after another check, and back again
@@ -302,6 +345,7 @@ def panel():
     before = view.camera
     review_cmd.ReviewCommand.clip = staticmethod(lambda text: clipped.append(text) or len(clipped) == 1)
     cmd.message('copy', {})
+    assert not drawn
     assert 'Copied' in sent[-1][1]['text'] and 'Some pictures' in sent[-1][1]['text'] and chosen == [occs[3].bRepBodies[0]] and view.camera == before
     assert 'Lost bracket' in clipped[0] and 'Channel and Motor' not in clipped[0] and 'ignore 1 more' in clipped[0], clipped[0]
     cmd.message('copy', {})
@@ -310,8 +354,10 @@ def panel():
     cmd.message('restore', dict(row=by['Overlap']['id']))
     assert sent[-1][0] == 'result' and not hidden()
 
+    cmd.message('show', dict(row=by['Overlap']['id'], place=0))
     # stopped halfway: what was measured is kept, Floating is not guessed
     go(until=lambda: sent[-1][1].get('text') == 'Reading holes')
+    assert not drawn, 'a new check starts with a clean view'
     n = len(sent)
     cmd.message('stop', {})
     action, r = sent[-1]

@@ -37,7 +37,7 @@ def kind(name):
 core = NS(Point3D=NS(create=V), Matrix3D=Matrix, Plane=kind('plane'), Cylinder=kind('cylinder'), Circle3D=kind('circle'), Arc3D=kind('arc'),
           ValueInput=NS(createByReal=float), GroupCommandInput=NS(cast=lambda x: x if hasattr(x, 'children') else None),
           DropDownStyles=NS(TextListDropDownStyle=1, LabeledIconDropDownStyle=0), DocumentTypes=NS(FusionDesignDocumentType=0))
-for name in ('CommandCreated', 'Command', 'InputChanged', 'ValidateInputs', 'Custom', 'HTML'):
+for name in ('CommandCreated', 'Command', 'InputChanged', 'ValidateInputs', 'Custom', 'HTML', 'UserInterfaceGeneral'):
     setattr(core, name + 'EventHandler', object)
 fusion = NS(Design=NS(cast=lambda d: d), DesignTypes=NS(ParametricDesignType=1))
 cam = NS(CAM=NS(cast=lambda c: c), OperationTypes=NS(MillingOperation=0), SetupStockModes=NS(RelativeBoxStock=1), Operation=NS(cast=lambda o: o),

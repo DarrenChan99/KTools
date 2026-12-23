@@ -5,9 +5,11 @@ How each tool works, its limits, and the numbers behind it. For a table of every
 
 ## Preview
 
-Press **Update preview** to see the current settings. With **Auto preview** ticked, typing in a number field waits for a
-short pause (0.25 s for holes and Centre Distance, 0.3 to 0.35 s for most tools, 0.45 s for the gear) and then previews
-once; picks, lists and checkboxes preview at once. Change `DELAY` on a command class to tune it.
+With **Auto preview** ticked, typing in a number field waits for a short pause (0.25 s for holes and Centre Distance, 0.3 to
+0.35 s for most tools, 0.45 s for the gear) and then previews once; picks, lists and checkboxes preview at once. It starts
+ticked for the quick tools: Belt, Lighten, Smooth, Smart Hole, Standoff, Bolt Pattern and Centre Distance. Pulley, Herringbone Gear
+and Wheel Mold rebuild a whole part, so there you press **Update preview** when you want to look. Untick Auto preview on a
+slow computer. Change `DELAY` on a command class to tune it.
 
 ## By teeth or By distance
 
@@ -57,9 +59,14 @@ Opens a panel on the right with goBILDA parts. Type a name, size or part number;
 press Enter) to add it beside your design; click it once to see its sizes, and double-click a size to add that one. The search
 clears itself after each part. Joint or align parts with Fusion's own tools. Star the parts you use most.
 
+The start page shows your favorites and the parts used most. Every size has its own star too: a starred size is offered first, then the
+size used most. Your most used bore, such as 8 mm REX, is also preferred in parts you have not used yet. A size you type always wins.
+
 Parts get a short name ("U-Channel 5 Hole"); the part number is in the component's properties and the parts list. **Color parts**
 gives them their real colors as you add them. To color a part that is already in the design, add it again with the box ticked.
 **All** clears the search.
+
+The line at the bottom gives the size of the part that was added, longest side first.
 
 The first time you add a part KTools downloads it from the shop, so you need internet. After that it is kept on your computer.
 
@@ -80,7 +87,10 @@ It works in short pieces, so you can press Stop at any time. On a slow computer 
 | Holes out of line | Holes in two touching parts that miss each other by 0.1 to 1.5 mm |
 | Duplicate, Stray body | A copy in exactly the same place; a body under 5 mm³ |
 
-Click a finding to select the parts and zoom in; click again for the next place. **Ignore** hides a line for everyone who opens the
+**Go through them one by one** shows one mistake at a time, worst first, with Previous and Next (or the arrow keys). The view zooms in, the
+parts turn red and yellow and a blue ball marks the spot; you see them through whatever is in front. The colors are only drawn on the
+screen and go away with Close, Finish or a new check. Click any finding in the list to jump to it; **Next place** goes to the next spot
+of the same mistake. **Ignore** hides a line for everyone who opens the
 design, until it gets worse or there are more of them. It is saved in the design, so save the file. **Limits** changes the numbers
 above, for you only. **Copy for Agent** copies the list as text for any AI chat and saves pictures of the first six findings in the
 `review` folder of your KTools folder. KTools sends nothing anywhere.
@@ -149,7 +159,7 @@ from memory: measure the part before cutting.
 
 ## Lighten
 
-Select a flat face and choose a thumbnail, then press Update preview. The first result is Sketch only. The preview always shows pocket outlines only; OK cuts them as Result says (through cut or depth cut). Cancel discards the preview. With Auto preview ticked, style changes preview immediately and numeric edits wait 300 ms after the last edit. The time to compute the pockets is additional. The Fusion status bar shows activity while the preview is calculated. If the timer cannot be set up, Fusion's normal immediate previews still work.
+Select a flat face and choose a thumbnail; the preview follows by itself. The first result is Sketch only. The preview always shows pocket outlines only; OK cuts them as Result says (through cut or depth cut). Cancel discards the preview. With Auto preview ticked, style changes preview immediately and numeric edits wait 300 ms after the last edit. The time to compute the pockets is additional. The Fusion status bar shows activity while the preview is calculated. If the timer cannot be set up, Fusion's normal immediate previews still work.
 
 The estimate assumes uniform solid stock. Removed grams equal pocket area in mm² times cut depth in mm times density in g/cm³ divided by 1,000. The percentage is relative to the selected face extruded by the detected plate thickness. Sketch only shows the potential savings from a through cut. A depth cut scales the mass percentage by depth divided by thickness. Verify thickness and density on stepped, hollow or printed parts. Fine tune lets you change the preset density. Material and part selection reset it. The preset densities are estimates, especially for hardboard and printed stock. Unknown thickness suppresses unavailable estimates.
 
@@ -173,6 +183,43 @@ Select a planar face, verify the material, then choose a pattern. Use Staggered 
 Choose Default, Reinforced or Competition. Default sets the minimum rib, ring, border and corner radius values for the selected material and thickness. For 3.175 mm aluminum these are 3.75, 4, 4.5 and 1.8 mm respectively. Changing the part, material or level refreshes preset dimensions. Switching styles resets pattern spacing. Check the resulting area each time, as moving the cells may change how many fit.
 
 Under Fine tune, adjust dimensions, spacing, extra cutter clearance and minimum opening area. Set the area to zero for automatic filtering. Select key holes to expose extra ring and rib controls. Preview the result before cutting. Holes and slots can block small pockets. When a contour fails verification the add-in may retry, then leave the area solid and report it. Settings in config/materials.json are starting points. Check fastener access, cutter diameter and loads separately.
+
+## Smooth
+
+Rounds the corners of plates and 3D prints. Click the parts, check **Made as**, press OK. Each part gets one normal Fusion fillet that
+holds every radius, so you can edit or delete it like any other.
+
+![Five parts before and after Smooth: an L bracket, a thin frame, the same frame with one side kept square, a printed post and a round boss](review/smooth-results.png)
+
+*Made by running the tool on solid models outside Fusion. New surfaces are blue.*
+
+| Setting | What it does |
+| --- | --- |
+| Made as | **Plate** rounds the corners you see from above. **3D print** rounds edges in every direction. It is filled in from the material of the first part you click |
+| Strength | Inside corners get 0.20, 0.25 or 0.30 of the material's width beside them for Default, Reinforced and Competition |
+| Strong spots | Optional. Pick holes, faces or edges that take the most load. Inside corners within 25 mm get larger |
+| Keep square | Optional. Pick an edge or a face whose corners must stay square, such as where another part slides in |
+| Print bed | 3D prints only. The face on the printer; its edges stay sharp. The largest flat face if you pick nothing |
+| Outside corners, Outside radius | Under Fine tune. On, with up to 3 mm for plates and 1 mm for prints |
+| Largest radius | Under Fine tune. No inside corner gets larger than this, 6 mm to start, unless the cutter needs it |
+| Cutter diameter | Under Fine tune, plates only. Inside corners are made wide enough for it. Use 0 for a laser |
+
+**Keep square on a plate:** an upright edge keeps that corner, an outline edge or a side wall keeps the corners at its ends, and the top
+face keeps every corner. On a print, an edge keeps only itself and a face keeps all the edges around it.
+
+**Inside corners** are where parts crack, so their size comes from the material beside them, in 0.5 mm steps. Sharper corners get a
+smaller share because their fillets weigh more. In prints, a wall or post standing on a face gets more, because layers pull apart there.
+**Outside corners** are rounded for looks and handling, and use at most a quarter of the side beside them.
+
+**Always left alone:** holes, small square, hex and REX bores, gear teeth, the top and bottom rims of plates, print-bed and downward
+edges, and corners where another part sits. The line at the bottom says how many corners stayed sharp and why. Parts from a linked file
+have to be smoothed in their own file.
+
+**Curves are G2**, so they flow into the sides without a visible line. They are tighter in the middle than their radius says, so on plates
+KTools measures the finished curve and enlarges it, or uses a plain arc, until your cutter fits. If it cannot measure one, it says so.
+
+The sizes are rules of thumb, not a stress calculation: a higher level is stronger than a lower one on the same part, nothing more.
+Smooth has not been run inside Fusion yet, so look over the preview, and measure an inside corner before you cut a plate.
 
 ## Logs and support
 

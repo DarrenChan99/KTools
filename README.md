@@ -21,9 +21,9 @@
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-KTools adds twelve buttons to Autodesk Fusion for the parts robotics teams draw over and over: pulleys, belts, gears,
+KTools adds thirteen buttons to Autodesk Fusion for the parts robotics teams draw over and over: pulleys, belts, gears,
 lightened plates, screw holes and standoffs. It also has a searchable library of goBILDA parts, checks a design for mistakes,
-and prepares plates for a CNC router or laser cutter. Type the numbers, check the preview, press OK. It is made by
+rounds corners, and prepares plates for a CNC router or laser cutter. Type the numbers, check the preview, press OK. It is made by
 FTC team 23346, Kalipso, around goBILDA and REV hardware.
 
 > [!NOTE]
@@ -94,8 +94,13 @@ FTC team 23346, Kalipso, around goBILDA and REV hardware.
 </td>
 </tr>
 <tr>
-<td colspan="2" align="center" valign="top">
-<img src="resources/cnc/toolclip@2x.png" alt="CNC Plate" width="50%">
+<td width="50%" valign="top">
+<img src="resources/smooth/toolclip@2x.png" alt="Smooth" width="100%">
+<h3><img src="resources/smooth/32x32@2x.png" alt="" width="28" height="28" align="top"> Smooth</h3>
+<p>Rounds the corners of plates and 3D prints in one go. Each corner gets a size that suits its strength and weight, and holes, bores and gear teeth stay as they are.</p>
+</td>
+<td width="50%" valign="top">
+<img src="resources/cnc/toolclip@2x.png" alt="CNC Plate" width="100%">
 <h3><img src="resources/cnc/32x32@2x.png" alt="" width="28" height="28" align="top"> CNC Plate</h3>
 <p>Arranges aluminum plates on a sheet, makes the toolpaths in Fusion and saves one checked Mach3 file per bit. Made for our OMIO X8 router and its bits. Simulate and air cut first.</p>
 </td>
@@ -104,7 +109,7 @@ FTC team 23346, Kalipso, around goBILDA and REV hardware.
 <td colspan="2" valign="top">
 <img src="design/readme/parts-library.webp" alt="A goBILDA motor, U-channel, hub and beam in color, beside the Parts Library panel with a search for 312 rpm motor" width="100%">
 <h3><img src="resources/parts/32x32@2x.png" alt="" width="28" height="28" align="top"> Parts Library</h3>
-<p>Search 1,635 goBILDA parts in a panel beside your design and double-click to add one, named and colored. Keep favorites. A part downloads from goBILDA the first time you add it, so that needs internet.</p>
+<p>Search 1,635 goBILDA parts in a panel beside your design and double-click to add one, named and colored. The parts and sizes you use most come first, and you can star any part or size. A part downloads from goBILDA the first time you add it, so that needs internet.</p>
 </td>
 </tr>
 </table>
@@ -188,8 +193,8 @@ your designs.
 4. Press **Update preview** to see it. The line at the bottom shows the finished diameters.
 5. Press **OK**.
 
-Every tool works this way. Previews are simplified to stay quick, and OK builds the full part. To preview by itself
-as you type, tick **Auto preview**.
+Most other tools preview by themselves when you change a setting. Pulley and Herringbone Gear take longer to rebuild, so they
+wait for the button. **Auto preview** turns this on or off in any dialog. Previews are simplified, and OK builds the full part.
 
 Hover over any setting to see what it does and a good starting value. The [settings page](design/SETTINGS.md) has the same
 text with diagrams.
@@ -199,7 +204,7 @@ text with diagrams.
 ## Before you cut or print
 
 - Hole sizes are starting points. Print a small test piece and change the sizes to suit your machine.
-- Lighten sizes ribs with rules of thumb. It does not calculate loads or stress.
+- Lighten and Smooth size ribs and corners with rules of thumb. They do not calculate loads or stress.
 - Some hole patterns have not been checked against the real part. They are marked `check` in
   [`config/hardware.json`](config/hardware.json).
 

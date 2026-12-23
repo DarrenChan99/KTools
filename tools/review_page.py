@@ -29,6 +29,8 @@ TOOLS = [
      'Involute teeth with root fillets, backlash and profile shift. One half is swept with a twist and mirrored, so both halves always match.'),
     ('Lighten', 'lighten', 'Cleaned up', 'Solid > KTools', 'Automatic pockets around holes for your materials and strength levels.',
      'Logo removed. Strength replaces Material retention. Result sits next to Style. Fine tune is ordered pattern first, then sizes.'),
+    ('Smooth', 'smooth', 'New', 'Solid > KTools', 'Rounds every corner of plates and 3D prints in one go, each with its own radius.',
+     'Inside corners are sized from the material beside them and the strength level. Holes, shaft bores, gear teeth and print-bed edges are left alone. The result is a normal Fusion fillet.'),
     ('Smart Hole', 'hole', 'New', 'Solid > KTools', 'Pick sketch points, choose fastener and fit, get the right size for printing or CNC.',
      'Clearance, tap, heat-set insert, counterbore and bearing press fit. Uses Fusion\'s own Hole feature, so it stays editable.'),
     ('Standoff', 'standoff', 'New', 'Solid > KTools', 'Pick hole edges on one plate: real goBILDA standoffs or square beam fill the gap to the next plate, jointed in place.',
@@ -80,6 +82,11 @@ D = {
         ('chk', 'Live preview', True),
         ('info', '<b>If cut through · 103.4 g · 71.1% of plate mass</b><br>9 pockets · 0 key holes'),
     ],
+    'Smooth': [
+        ('sel', 'Parts', '2 selected'), ('dd', 'Made as', 'Plate'), ('dd', 'Strength', 'Default'), ('sel', 'Strong spots', 'Optional'), ('sel', 'Keep square', 'Optional'),
+        ('grp', 'Fine tune', False), ('end',),
+        ('info', '<b>12 corners, 2.5 to 3 mm</b> · about -0.1 g'),
+    ],
     'Smart Hole': [
         ('sel', 'Points', '4 selected'), ('dd', 'Fastener', 'M4'), ('dd', 'Fit', 'Heat-set insert'), ('dd', 'Made by', '3D print'),
         ('grp', 'Sizes', True), ('num', 'Hole or seat', '5.5 mm'), ('num', 'Depth', '9.1 mm'), ('chk', 'Remember my sizes', True), ('chk', 'Use KTools sizes', False), ('end',),
@@ -108,6 +115,8 @@ CHANGES = {
                          'Helix, backlash, profile shift and the mating gear by teeth wait under More options.'],
     'Lighten': ['“Material retention” is now “Strength”.', 'Result and depth sit right after Style, where you decide them.',
                 'Fine tune lists spacing, angle and variation first, then the sizes. Key-hole controls appear only when key holes are picked.'],
+    'Smooth': ['New. Click the parts and press OK; everything else is optional.', 'Made as is filled in from the material. Print bed shows only for prints, Cutter diameter only for plates.',
+               'The result line says how many corners were rounded, the sizes, the weight change, and why any were left sharp.'],
     'Smart Hole': ['New Sizes group shows the real numbers. Change one (say 5.5 mm for an M4 insert) and KTools remembers it for you, per fastener, fit and process.',
                    'Saved sizes live in your user folder (my_sizes.json), so KTools updates never wipe them. Bolt Pattern uses them too.',
                    'New Countersink fit for flat-head screws (90° metric, 82° #10), with a check that the cone fits the plate.',
@@ -121,8 +130,8 @@ CHANGES = {
                      'Holes are real Smart Holes with the fit you choose; bearing holes get the press-fit allowance for the process.'],
 }
 
-ICON_ORDER = ['pulley', 'belt', 'gear', 'lighten', 'hole', 'standoff', 'cnc', 'laser', 'mold', 'ccdist', 'bolt']
-ICON_NAMES = dict(pulley='Pulley', belt='Belt', gear='Herringbone Gear', lighten='Lighten', hole='Smart Hole', standoff='Standoff', cnc='CNC Plate', laser='Laser Sheet', mold='Wheel Mold', ccdist='Centre Distance', bolt='Bolt Pattern')
+ICON_ORDER = ['pulley', 'belt', 'gear', 'lighten', 'smooth', 'hole', 'standoff', 'cnc', 'laser', 'mold', 'ccdist', 'bolt']
+ICON_NAMES = dict(pulley='Pulley', belt='Belt', gear='Herringbone Gear', lighten='Lighten', smooth='Smooth', hole='Smart Hole', standoff='Standoff', cnc='CNC Plate', laser='Laser Sheet', mold='Wheel Mold', ccdist='Centre Distance', bolt='Bolt Pattern')
 
 
 def img(name, f):

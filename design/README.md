@@ -13,6 +13,7 @@ repository root; everything about *why* and *what next* lives here.
 | `review/review.html` | Clickable review page: tools, every dialog (light and dark), icons. Generated: `python3 tools/review_page.py`. |
 | `readme/` | Pictures for the main README. Generated: `python3 tools/readme_art.py`. |
 | `source-specs/` | Original specs the pulley and belt generators were ported from (Onshape handoffs). |
-| `handoffs/` | Older handoffs, kept for history. |
+| `handoffs/parts-usage-handoff.md` | How an agent in Fusion counts the parts in the team's robots for the Parts Library. Done for two robots; repeat each season. |
+| `handoffs/` | Otherwise older handoffs, kept for history. |
 
 Add new specs, decisions and handoffs here rather than in chat, so the next session can find them.

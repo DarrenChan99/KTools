@@ -1,0 +1,8 @@
+{
+	"autodeskProduct": "Fusion360",
+	"type": "script",
+	"author": "KTools / 23346",
+	"description": {"": "Lists the parts in the open design for the KTools Parts Library. Changes nothing."},
+	"supportedOS": "windows|mac",
+	"editEnabled": true
+}

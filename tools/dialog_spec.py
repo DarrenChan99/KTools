@@ -26,7 +26,7 @@ core = NS(CommandCreatedEventHandler=object, CommandEventHandler=object,
           ValueInput=NS(createByReal=float,
                         createByString=lambda s: math.radians(float(s.split()[0])) if s.strip().endswith('deg') else float(s.split()[0])),
           GroupCommandInput=NS(cast=lambda x: x if getattr(x, 'kind', '') == 'group' else None),
-          CustomEventHandler=object, HTMLEventHandler=object, DropDownStyles=NS(TextListDropDownStyle=1, LabeledIconDropDownStyle=0),
+          CustomEventHandler=object, HTMLEventHandler=object, UserInterfaceGeneralEventHandler=object, DropDownStyles=NS(TextListDropDownStyle=1, LabeledIconDropDownStyle=0),
           Line3D=NS(classType=lambda: 'line'), Circle3D=NS(classType=lambda: 'circle'),
           Point3D=NS(create=lambda x, y, z: NS(x=x, y=y, z=z)))
 sys.modules['adsk'] = NS(core=core, fusion=NS())

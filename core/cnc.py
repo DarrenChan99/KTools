@@ -128,7 +128,7 @@ def check_tap(tap, dia, depth, holes, area, rpm=24000):
         bad.append('cuts to %.3f mm, planned %.3f mm' % (t['zmin'], -depth))
     if len(t['holes']) != len(holes):
         bad.append('%d straight holes, planned %d' % (len(t['holes']), len(holes)))
-    elif any(math.dist(a, b) > 0.05 for a, b in zip(_tidy(t['holes']), _tidy(holes))):
+    elif not _same_places(t['holes'], holes):
         bad.append('straight holes are not where the plates have them')
     if t['crashes']:
         n, line, x, y, z = t['crashes'][0]
@@ -143,8 +143,15 @@ def check_tap(tap, dia, depth, holes, area, rpm=24000):
     return bad
 
 
-def _tidy(points):
-    return sorted((round(x, 1), round(y, 1)) for x, y in points)
+def _same_places(a, b):
+    """Every point of one list has its own point of the other within 0.05 mm. Do not round to compare: -34.85 rounds either way."""
+    left = _cells(b, 1.0)
+    for x, y in a:
+        d, q = _nearest(left, 1.0, x, y)
+        if d > 0.05:
+            return False
+        left[int(q[0] // 1.0), int(q[1] // 1.0)].remove(q)
+    return True
 
 
 # ---- settings ----

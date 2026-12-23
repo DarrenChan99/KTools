@@ -14,6 +14,7 @@ from .commands.pulley_cmd import PulleyCommand
 from .commands.belt_cmd import BeltCommand
 from .commands.gear_cmd import GearCommand
 from .commands.lighten_cmd import LightenCommand
+from .commands.smooth_cmd import SmoothCommand
 from .commands.hole_cmd import SmartHoleCommand
 from .commands.standoff_cmd import StandoffCommand
 from .commands.mold_cmd import MoldCommand
@@ -26,7 +27,7 @@ from .commands.bolt_cmd import BoltPatternCommand
 
 PANEL_ID = 'KToolsPanel'
 SKETCH_DROP = 'KToolsSketchDrop'
-COMMANDS = [PulleyCommand(), BeltCommand(), GearCommand(), LightenCommand(), SmartHoleCommand(), StandoffCommand(), PartsCommand(), ReviewCommand(),
+COMMANDS = [PulleyCommand(), BeltCommand(), GearCommand(), LightenCommand(), SmoothCommand(), SmartHoleCommand(), StandoffCommand(), PartsCommand(), ReviewCommand(),
             CncCommand(), LaserCommand(), MoldCommand(), CCDistanceCommand(), BoltPatternCommand()]
 SKETCH_TOOLS = ('KToolsCCDistance', 'KToolsBolt')
 

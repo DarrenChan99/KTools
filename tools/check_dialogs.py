@@ -11,7 +11,7 @@ core = NS(CommandCreatedEventHandler=object, CommandEventHandler=object,
           GroupCommandInput=NS(cast=lambda x:x if hasattr(x,'children') else None),
           CustomEventHandler=object,DropDownStyles=NS(TextListDropDownStyle=1,LabeledIconDropDownStyle=0), Line3D=NS(classType=lambda:'line'),
           Circle3D=NS(classType=lambda:'circle'), Point3D=NS(create=lambda x,y,z:NS(x=x,y=y,z=z)), Command=NS(cast=lambda x:x))
-core.HTMLEventHandler=object
+core.HTMLEventHandler=core.UserInterfaceGeneralEventHandler=object
 sys.modules['adsk']=NS(core=core, fusion=NS())
 sys.modules['adsk.core']=core
 sys.modules['adsk.fusion']=sys.modules['adsk'].fusion
@@ -69,13 +69,13 @@ def segment(a,b):
               getPointAtParameter=lambda i:(True,core.Point3D.create(*(a,b)[i],0))))
 
 def footer(name,inputs):
-    """Every dialog ends with Auto preview (off), the Update preview button, then the info line."""
+    """Every dialog ends with Auto preview (off only where a preview is slow), the Update preview button, then the info line."""
     assert list(inputs)[-3:]==['preview','update','info'], (name,list(inputs)[-3:])
-    assert inputs['preview'].value is False and inputs['update'].value is False, name
+    assert inputs['preview'].value is (name not in ('Pulley','Herringbone Gear','Wheel Mold')) and inputs['update'].value is False, name
 
 
 ICONS={'Pulley':('bore_type','mount'),'Belt':('config',),'Herringbone Gear':('bore_type',),'Smart Hole':('fit','process'),
-       'Standoff':('part',),'Bolt Pattern':('kind','fit','process'),'Lighten':('level','output')}
+       'Standoff':('part',),'Bolt Pattern':('kind','fit','process'),'Lighten':('level','output'),'Smooth':('made','level')}
 
 def art(name,inputs):
     """Lists with pictures have one for every item, and the Update preview button has its glyph."""
@@ -371,7 +371,7 @@ def parts_library(lib):
         occ=occs[-1]
         assert log==['import'] and picked==[occ] and occ.moves==['initial'], (log,occ.moves)
         assert abs(occ.boundingBox.minPoint.x-16.4)<1e-9 and not groups and occ.component.partNumber=='1106-0009-0072'
-        assert parts.load_mine()['used']=={'1106-0009-0072':1} and sent[-1][1]['text']=='Added Square Beam 9 Hole.'
+        assert parts.load_mine()['used']=={'1106-0009-0072':1} and sent[-1][1]['text']=='Added Square Beam 9 Hole, 72 x 8 x 8 mm.'
         assert occ.component.name=='Square Beam 9 Hole' and occ.component.bRepBodies[0].appearance.name=='KTools aluminum'
         # again: a copy of the same component, not another import
         ask('1106-0009-0072')
@@ -403,7 +403,7 @@ def main():
     os.environ['KTOOLS_USER_DIR']=tempfile.mkdtemp()
     by={c.NAME:c for c in COMMANDS}
     tool_clips()
-    for name in ('Pulley','Belt','Herringbone Gear','Smart Hole','Standoff','Wheel Mold','Bolt Pattern','Centre Distance'):
+    for name in ('Pulley','Belt','Herringbone Gear','Smooth','Smart Hole','Standoff','Wheel Mold','Bolt Pattern','Centre Distance'):
         cmd=by[name]
         inputs=Inputs()
         cmd.build(None,inputs)
@@ -442,6 +442,14 @@ def main():
             cmd.changed(inputs,inputs['type'])
             assert find(inputs,'skin').isVisible and not find(inputs,'wall').isVisible and not find(inputs,'g_screws').isVisible
             assert not find(inputs,'g_insert').isVisible
+        if name=='Smooth':
+            assert inputs['info'].text=='Click the parts to smooth.' and not cmd.valid(inputs)
+            assert find(inputs,'cutter').isVisible and not inputs['bed'].isVisible
+            inputs['parts'].selectionCount=2
+            common.dd_select(inputs['made'],'3D print'); cmd.changed(inputs,inputs['made'])
+            assert cmd.valid(inputs) and inputs['bed'].isVisible and not find(inputs,'cutter').isVisible and abs(find(inputs,'outside_r').value-.1)<1e-9
+            find(inputs,'largest').value=0; cmd.changed(inputs,find(inputs,'largest'))
+            assert not cmd.valid(inputs) and 'at least 0.5 mm' in inputs['info'].text
         if name=='Smart Hole':
             for fit in [x.name for x in inputs['fit'].listItems]:
                 for x in inputs['fit'].listItems:

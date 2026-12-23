@@ -31,6 +31,10 @@ It works if:
 - Findings are listed worst first, in two levels: **Must fix** and **Look at**. The same problem on the same part, or between
   the same two components, is one line with a count.
 - Clicking a finding selects the parts and zooms to the spot. If a part has gone, the line says "Changed, check again".
+- **One by one** (2026-12-22, user request): a card above the list with Previous, Next, Next place, Ignore and Close. The parts are drawn
+  over the view in red and yellow with a blue ball on the spot, seen through what is in front (`ReviewCommand.mark`: custom graphics with
+  `CustomGraphicsShowThroughColorEffect`). Custom graphics are not saved and not in the timeline. If Fusion refuses them, the parts are
+  still selected and the card has no color key. Not run in Fusion.
 - **Ignore** on a line hides it. "3 ignored" at the bottom shows them again, each with Restore.
 - **Limits** holds the numbers from the tables below. They are saved per user, with a reset button.
 - The list is a snapshot. The panel shows when it was made; it does not update by itself.

@@ -1,8 +1,8 @@
-KTools 1.6.1    /    Kalipso 23346
+KTools 1.7.0    /    Kalipso 23346
 Fusion add-in for Windows and macOS
 
 1   Review
-Open KTools-Review-1.6.1.html in a browser. Tabs: Tools, Screens, Icons.
+Open KTools-Review-1.7.0.html in a browser. Tabs: Tools, Screens, Icons.
 
 2   Install or update
 Stop the running KTools in Scripts and Add-Ins. Keep a copy of any edited
@@ -37,13 +37,25 @@ Note the command, the inputs and the help code, and send a screenshot of
 the dialog. Logs: %USERPROFILE%\KTools\KTools.log or ~/KTools/KTools.log.
 
 5   What was checked here
-294 Python checks pass, including gear outlines (closed from root to tip
+302 Python checks pass, including gear outlines (closed from root to tip
 for 8 to 90 teeth), a pixel test that a gear pair never overlaps through
 a full tooth of rotation, centre distances that agree with the belt
 solver, and all hole fits and bolt presets. Simulated dialogs open and
 update for every command. Real Fusion features (sweep with twist,
 mirror, hole features, sketch text) have not run. Hole sizes and bolt
 presets marked "check" are starting values: print a test card first.
+
+New in 1.7.0 - quick checks
+- Smooth: click an L-shaped plate, OK. Every corner is rounded, holes are not,
+  and the timeline has one normal fillet. Then try a 3D printed part.
+  Pick an edge under Keep square: the corners at its ends stay square.
+- Parts Library: search sonic hub, click the star beside a size in the lower
+  list, search again: that size is offered first. It is also under Favorites.
+  Restart Fusion: the star is still there.
+- Smart Hole or Lighten: change a number and wait. The preview updates by
+  itself. Pulley and Herringbone Gear wait for Update preview.
+- CNC Plate: a job that stopped with "straight holes are not where the plates
+  have them" now saves its files. Air cut first.
 
 New in 1.6.1 - quick check
 - Hover over Design Review, CNC Plate and Laser Sheet: each shows its new picture.

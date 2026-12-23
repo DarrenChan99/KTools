@@ -27,7 +27,7 @@ def main():
             patch.object(cmd,'_generate') as generate:
         common._Created(cmd).notify(NS(command=command))   # the shared code makes the preview timer
         assert isinstance(cmd.queue,PreviewQueue)
-        assert not inputs['preview'].value and not cmd.wants_preview(inputs)
+        assert inputs['preview'].value and not cmd.wants_preview(inputs)      # on by itself, but nothing is picked yet
         for i in range(6):
             assert (Path(common.ROOT)/'resources'/'patterns'/str(i)/'16x16.png').exists()
         inputs['part'].selectionCount=1
@@ -47,6 +47,7 @@ def main():
             assert args.isValidResult is False          # OK always runs the full build
 
         # Auto preview off: an edit builds nothing and starts no timer
+        inputs['preview'].value=False
         tune['web'].value=4.*common.MM
         change(tune['web'])
         assert timer.call_count==0 and inputs['info'].text.endswith(common.STALE), inputs['info'].text
@@ -95,6 +96,9 @@ def main():
         assert generate.call_count==1
         bar.showBusy.assert_called_once()
         bar.hide.assert_called_once()
+        with patch.object(cmd,'execute'):            # a second preview in a row replaces the time
+            preview()
+        assert inputs['info'].text.count('Preview ')==1, inputs['info'].text
         generate.side_effect=ValueError('Check the face.')
         preview()
         assert bar.hide.call_count==2 and 'Check the face' in inputs['info'].text

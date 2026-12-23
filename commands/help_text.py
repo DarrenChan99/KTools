@@ -6,8 +6,9 @@ the setting does, when to change it, and a sensible starting value.
 """
 
 COMMON = {
-    'preview': 'Rebuilds the preview by itself after you pause typing. Off by default: on a slow computer, change '
-               'everything first and press Update preview. OK always builds the full part either way.',
+    'preview': 'Rebuilds the preview by itself after you pause typing. On for the quick tools. Off for Pulley, Herringbone Gear '
+               'and Wheel Mold, which take longer to rebuild: change everything first, then press Update preview. '
+               'Untick it on a slow computer. OK always builds the full part either way.',
     'by': 'By teeth makes one part from its tooth count. By distance makes parts that fit a centre distance and a ratio.',
     'between': 'Optional. Pick two holes, sketch circles or sketch points: KTools measures the distance and puts the parts there, centred on the first pick\'s plane.',
     'dist': 'Distance between the two centres. Gears hit it exactly. Belts have whole teeth, so the parts go to the nearest distance the belt fits; the result line says how close that is.',
@@ -20,6 +21,19 @@ COMMON = {
 }
 
 HELP = {
+    'KToolsSmooth': {
+        'parts': 'Click one or more parts. Copies of the same component change together.',
+        'made': 'Filled in from the material. Plate rounds only the corners you see from above, and never tighter than your cutter. '
+                '3D print rounds edges in every direction and makes corners larger where layers could pull apart.',
+        'level': 'How much material goes into inside corners. Default suits most parts. Higher levels are stronger and slightly heavier.',
+        'strong': 'Optional. Pick the holes, faces or edges that take the most load. Inside corners within 25 mm get a radius about 1.4 times larger.',
+        'bed': 'Optional. The face that sits on the printer. Left empty, KTools uses the largest flat face. Edges on the bed stay sharp so they print cleanly.',
+        'outside': 'Also rounds corners that stick out. This removes sharp points and a little weight; it hardly changes strength.',
+        'outside_r': 'Radius for corners that stick out: 3 mm for plates, 1 mm for prints. Small parts and corners near a hole get less.',
+        'largest': 'No inside corner gets a larger radius than this. Lower it if the fillets get in the way of other parts.',
+        'cutter': 'The bit that cuts the outline: 3.175 mm on our router. Inside corners are kept wide enough for it. Use 0 for a laser.',
+        'sharp': 'Optional. Corners round unless you pick them here. On a plate, an outline edge keeps the corners at both ends, and the top face keeps all of them.',
+    },
     'KToolsPulley': {
         'profile': 'Tooth shape. Must match your belt: HTD 5 mm for most goBILDA and REV belts, HTD 3 mm for small, light drives.',
         'teeth': 'Number of teeth around the pulley. More teeth make a bigger pulley; the result line shows the outside, pitch and root diameters.',

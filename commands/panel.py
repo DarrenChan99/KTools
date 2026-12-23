@@ -33,6 +33,18 @@ class _Fired(adsk.core.CustomEventHandler):
             self.owner.problem(self.owner.WORK, err)
 
 
+class _Closed(adsk.core.UserInterfaceGeneralEventHandler):
+    def __init__(self, owner):
+        super().__init__()
+        self.owner = owner
+
+    def notify(self, args):
+        try:
+            self.owner.closed()
+        except Exception as err:
+            self.owner.problem('closing the panel', err)
+
+
 class _Open(adsk.core.CommandCreatedEventHandler):
     def __init__(self, owner):
         super().__init__()
@@ -69,7 +81,9 @@ class PanelCommand(common.Command):
             p = palettes.add(self.PALETTE, self.NAME, page, False, True, True, self.SIZE[0], self.SIZE[1], True)
             h = _FromPanel(self)
             p.incomingFromHTML.add(h)
-            common.handlers.append(h)
+            c = _Closed(self)
+            p.closed.add(c)
+            common.handlers.extend((h, c))
             p.setMinimumSize(*self.MIN)
             p.dockingState = adsk.core.PaletteDockingStates.PaletteDockStateRight
         p.isVisible = True
@@ -113,6 +127,9 @@ class PanelCommand(common.Command):
 
     def fired(self, data):
         """The custom event."""
+
+    def closed(self):
+        """The user closed the panel. The page stays as it is and comes back with show()."""
 
     def problem(self, stage, err):
         self.say(support.explain(self.NAME, stage, err), error=True)

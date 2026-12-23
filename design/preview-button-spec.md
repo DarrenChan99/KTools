@@ -2,6 +2,10 @@
 
 Status: approved by the team lead, 2026-12-20. Target version 1.3.0.
 
+**Changed in 1.7.0 (2026-12-21) by the team lead:** Auto preview now starts **on** in the quick tools (Belt, Lighten, Smart Hole, Standoff,
+Bolt Pattern, Centre Distance) and stays off in Pulley, Herringbone Gear and Wheel Mold (`add_footer(..., auto=False)`).
+Where the text below says off by default, this replaces it.
+
 ## Why
 
 Editing a value in any KTools dialog rebuilds the part about 0.3 s after you stop typing. On the team's

@@ -28,14 +28,36 @@ function match(q,t){ // how well one typed word fits one word of a part
 }
 function index(items){
   var fam={},out=[];
-  items.forEach(function(it){it.w=norm(it.n).map(stem);it.k=norm(it.f).map(stem);it.x=norm((it.c||'')+' '+(it.v=='g'?'gobilda':'rev')).map(stem);it.sk=it.s.toLowerCase();
+  items.forEach(function(it){it.w=norm(it.n).map(stem);it.k=norm(it.f).map(stem);it.x=norm((it.c||'')+' '+(it.v=='g'?'gobilda':'rev')).map(stem);it.sk=it.s.toLowerCase();it.b=bores(it);
     var k=it.v+'|'+it.f,F=fam[k];if(!F){F=fam[k]={key:k,f:it.f,v:it.v,items:[]};out.push(F)}F.items.push(it)});
   return out;
 }
-// mine: {favorites:[family keys], used:{part number: times added}}
-function search(fams,text,vendor,mine){
-  mine=mine||{favorites:[],used:{}};var r=find(fams,text,vendor,0,mine);if(r.length>4||norm(text).length<2)return r;var have=r.map(function(x){return x.F});return r.concat(find(fams,text,vendor,1,mine).filter(function(x){return have.indexOf(x.F)<0}).slice(0,12))}
-function find(fams,text,vendor,loose,mine){
+// mine: {favorites:[family keys], sizes:[starred part numbers], used:{part number: times added by this user},
+//        team:{part number: [designs it is in, pieces]}}
+function uses(mine,s){return(mine.used[s]||0)+((mine.team||{})[s]||[0,0])[1]}
+function starred(mine,s){return(mine.sizes||[]).indexOf(s)>=0}
+function famUses(F,mine){return F.items.reduce(function(a,i){return a+uses(mine,i.s)},0)}
+// "8mm REX ID x 14mm OD" and "8mm REX Bore" are both the bore 8mmrex.
+function bores(it){return(it.n.match(/[\d.\/]+(?:mm|")\s*(?:REX|D|Hex|Round)?[\s-]*(?:ID|Bore)\b/gi)||[]).map(function(b){return b.toLowerCase().replace(/(id|bore)$/,'').replace(/round|[\s-]/g,'')})}
+// How much each bore is used over all parts, 0..1. It picks the size in families the team has not used yet.
+function boreShare(fams,mine){
+  var b={},top=0;fams.forEach(function(F){F.items.forEach(function(it){var w=Math.log2(1+uses(mine,it.s))+(starred(mine,it.s)?3:0);if(w)it.b.forEach(function(k){top=Math.max(top,b[k]=(b[k]||0)+w)})})});
+  for(var k in b)b[k]/=top;return b}
+// What a part gets on top of how well the words fit: its star, how often it is used, its bore, the shop's best sellers.
+function like(it,mine,share){
+  return 3*(it.p||0)+Math.min(4,1.5*Math.log2(1+uses(mine,it.s)))+(starred(mine,it.s)?5:0)+1.5*Math.max.apply(null,[0].concat(it.b.map(function(k){return share[k]||0})))}
+// The size to offer when none was typed. A star always wins.
+function prefer(F,mine,share){function v(i){return like(i,mine,share)+(starred(mine,i.s)?100:0)}return F.items.reduce(function(a,b){return v(b)>v(a)?b:a})}
+// Sizes for the list: starred, then most used, then in the order of F.items.
+function sizes(F,mine){return F.items.map(function(it,i){return[starred(mine,it.s)?1:0,uses(mine,it.s),i,it]}).sort(function(a,b){return b[0]-a[0]||b[1]-a[1]||a[2]-b[2]}).map(function(x){return x[3]})}
+// Families in the most designs first, then the most pieces, each with its most used size.
+function mostUsed(fams,mine){
+  function designs(F){return Math.max.apply(null,F.items.map(function(i){return((mine.team||{})[i.s]||[0])[0]}))}
+  return fams.map(function(F){return{F:F,d:designs(F),n:famUses(F,mine)}}).filter(function(x){return x.n>1}).sort(function(a,b){return b.d-a.d||b.n-a.n})
+    .map(function(x){return{F:x.F,it:x.F.items.reduce(function(a,b){return uses(mine,b.s)>uses(mine,a.s)?b:a})}})}
+function search(fams,text,vendor,mine,share){
+  mine=mine||{favorites:[],used:{}};share=share||boreShare(fams,mine);var r=find(fams,text,vendor,0,mine,share);if(r.length>4||norm(text).length<2)return r;var have=r.map(function(x){return x.F});return r.concat(find(fams,text,vendor,1,mine,share).filter(function(x){return have.indexOf(x.F)<0}).slice(0,12))}
+function find(fams,text,vendor,loose,mine,share){
   var raw=text.trim().toLowerCase(),q=norm(text).map(stem).map(function(w){return SYN[w]||w});if(!q.length)return[];
   var memo={};q.forEach(function(w){memo[w]=Object.create(null)});       // each different word is compared once per search
   function score(w,t){var m=memo[w],v=m[t];if(v===undefined)v=m[t]=Math.max(match(w,t),w=='horn'?match('spline',t)*.9:0);return v}
@@ -51,9 +73,11 @@ function find(fams,text,vendor,loose,mine){
         if(miss>(loose?q.length-1:q.length>2?1:0))return;s-=miss*12;s=s/q.length*4;
         s-=Math.max(0,it.k.length-q.length)*.35;
         if(EXTRA.test(it.n)&&!EXTRA.test(raw))s-=12;if(/^\d+$/.test(raw)&&it.w.indexOf(raw+'rpm')>=0)s+=9}
-      if(s>0){var raw0=s;s+=3*(it.p||0)+Math.min(4,1.5*Math.log2(1+(mine.used[it.s]||0)));hits.push([s,it,raw0]);if(!best||s>best[0])best=[s,it,raw0]}
+      if(s>0){var raw0=s;s+=like(it,mine,share);var pick=s+(starred(mine,it.s)?8:0);      // a star wins from use, not from a size that was typed
+        hits.push([s,it,raw0]);if(!best||pick>best[3])best=[s,it,raw0,pick]}
     });
-    if(best)out.push({F:F,s:best[0]+Math.log(F.items.length)*1.6+(mine.favorites.indexOf(F.key)>=0?5:0),it:best[1],n:hits.filter(function(h){return h[2]>=best[2]-.01}).length});
+    var u=best&&famUses(F,mine);
+    if(best)out.push({F:F,s:best[0]+Math.log(F.items.length)*1.6+(u?2+Math.min(3,.6*Math.log2(1+u)):0)+(mine.favorites.indexOf(F.key)>=0&&!starred(mine,best[1].s)?5:0),it:best[1],n:hits.filter(function(h){return h[2]>=best[2]-.01}).length});
   });
   return out.sort(function(a,b){return b.s-a.s});
 }

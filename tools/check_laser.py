@@ -20,7 +20,7 @@ class V(NS):
 
 core = NS(Point3D=NS(create=V), SurfaceTypes=NS(PlaneSurfaceType=0), PaletteDockingStates=NS(PaletteDockStateRight=1, PaletteDockStateFloating=4),
           UserInterfaceThemes=NS(DarkBlueUserInterfaceTheme=1), Line3D=NS(classType=lambda: 'line'), Circle3D=NS(classType=lambda: 'circle'), Arc3D=NS(classType=lambda: 'arc'))
-for name in ('CommandCreated', 'Command', 'InputChanged', 'ValidateInputs', 'Custom', 'HTML'):
+for name in ('CommandCreated', 'Command', 'InputChanged', 'ValidateInputs', 'Custom', 'HTML', 'UserInterfaceGeneral'):
     setattr(core, name + 'EventHandler', object)
 fusion = NS(BRepBody=NS(cast=lambda e: e if isinstance(e, Body) else None), BRepFace=NS(cast=lambda e: e if isinstance(e, Face) else None),
             Profile=NS(cast=lambda e: e if isinstance(e, Profile) else None))
@@ -118,7 +118,7 @@ ran, events, palettes = [], [], {}
 
 class Palette:
     def __init__(self, id_):
-        self.id, self.sent, self.isVisible, self.incomingFromHTML = id_, [], True, NS(add=lambda h: None)
+        self.id, self.sent, self.isVisible, self.incomingFromHTML, self.closed = id_, [], True, NS(add=lambda h: None), NS(add=lambda h: None)
 
     def sendInfoToHTML(self, action, data):
         self.sent.append((action, json.loads(data)))

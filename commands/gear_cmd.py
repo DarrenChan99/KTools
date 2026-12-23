@@ -38,7 +38,7 @@ class GearCommand(common.Command):
         g.addFloatSpinnerCommandInput('shift', 'Profile shift', '', -0.5, 1.0, 0.05, 0.0)
         common.add_angle(g, 'pressure', 'Pressure angle', 20)
 
-        common.add_footer(inputs, '', 3)
+        common.add_footer(inputs, '', 3, auto=False)
         self.changed(inputs, None)
 
     def _read(self, inputs):

@@ -39,6 +39,16 @@ def test_drill_file():
     assert cnc.check_tap(DRILL, 4, 5.39, HOLES, AREA) == []
 
 
+def test_holes_match_whatever_their_last_digit():
+    """A real plate with holes at X -34.85 was refused: the posted and the planned position rounded different ways."""
+    text = DRILL.replace('X-70.', 'X-34.85')
+    for e in (-1e-6, 1e-6):
+        plan = [(-34.85 + e, -32.27 - e), (-62 - e, -7 + e), (-34.85 - e, -16.27 + e)]
+        assert cnc.check_tap(text, 4, 5.39, plan, AREA) == []
+        assert any('not where' in p for p in cnc.check_tap(text, 4, 5.39, plan[:2] + [(-34.95, -16.27)], AREA))
+        assert any('not where' in p for p in cnc.check_tap(text, 4, 5.39, plan[:2] + plan[:1], AREA))      # one twice, one missing
+
+
 def test_contour_file():
     t = cnc.read_tap(CONTOUR)
     assert t['tabs'] == 1 and t['holes'] == []

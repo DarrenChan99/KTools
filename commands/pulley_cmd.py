@@ -38,7 +38,7 @@ class PulleyCommand(common.Command):
         common.add_bool(g, 'hub_pilot', 'Hub pilot (14 x 2.5 mm)', True)
         add_len(g, 'tol', 'Fit allowance', 0.2)
 
-        common.add_footer(inputs, '', 3)
+        common.add_footer(inputs, '', 3, auto=False)
         self.changed(inputs, None)
 
     def _read(self, inputs):

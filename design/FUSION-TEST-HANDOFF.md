@@ -88,7 +88,9 @@ Corner radius 1.8. Reinforced: 4.31 / 4.48 / 4.95. Competition: 4.88 / 5.0 / 5.4
 | L9 | Herringbone Gear 48 teeth, module 1 (defaults otherwise), then Lighten on its face | The Style list shows only Gear spokes, with its icon. The info line says "Gear found". OK gives four wide straight beams between a solid rim and the bore. On a gear with the goBILDA 16 mm holes, the beams line up with the holes and nothing bulges into the pockets. |
 | L10 | F3: pick it | The message says the part has no flat face to pocket. OK stays disabled. No crash. (A flat-ended cylinder is fine to pocket: its end is flat.) |
 | L11 | F1: Fine tune > Rib width = 2 | The message says Rib width must be at least 3.75. OK is disabled. |
-| L12 | F1: change a value with Auto preview off | Nothing rebuilds. The line says to press Update preview. Press it: outlines appear and the line ends "Preview x.x s". Tick Auto preview, change a value: it rebuilds after a pause. |
+| L12 | F1: change a value (Auto preview starts ticked) | Outlines appear after a short pause and the line ends "Preview x.x s". Untick Auto preview, change a value: nothing rebuilds and the line says to press Update preview. Press it: outlines appear. |
+| L14 | Belt, Smart Hole, Standoff, Bolt Pattern, Centre Distance: pick, then change a number three times, pausing each time | Each change previews by itself. The picks stay selected and only one preview shows. Repeat on Centre Distance while editing an existing line, then Cancel: the old line is still there |
+| L15 | Pulley and Herringbone Gear: change a number | Auto preview is unticked. Nothing rebuilds until Update preview is pressed |
 | L13 | After L2: Ctrl+Z | Note how many undo steps remove the whole Lighten result |
 
 ## Other commands (one main test each, plus the error case)
@@ -137,6 +139,8 @@ Needs internet. Write down seconds for PL2, PL3 and PL4, and a screenshot of the
 | PL4 | Add `312 rpm motor` (17 MB file) | `Yellow Jacket Motor 312 RPM`: yellow label, black gearbox, silver front. One item or one collapsed group. Time it. No new "Position" or "Timeline group" lines in KTools.log |
 | PL5 | Star two parts, restart Fusion | Both are under Favorites; recent parts are on the start page |
 | PL7 | Untick Color parts, add a part that is not in the design yet; tick it and add the part again | Plain first, then both copies colored |
+| PL8 | U1-U6 in `design/handoffs/parts-usage-handoff.md` | As written there (U1 and U2 need `config/team_parts.json`) |
+| PL9 | Add `1106-0007-0056`, `1205-0001-0003`, `1120-0001-0048`, `1400-0032-0006`. Compare the size in the panel and Inspect > Measure | 56 x 8 x 8, 43 x 12 x 6, 48 x 48 x 48, 38 x 33 x 8 mm |
 | PL6 | Wi-Fi off, add a part never used before; then one used before | A plain message in the panel; the used one still works |
 
 ## DR. Design Review (the scan ran on the real robot three times as a script; the panel has not run)
@@ -150,6 +154,8 @@ Needs internet. Write down seconds for PL2, PL3 and PL4, and a screenshot of the
 | DR5 | Ignore a line, save, close, open, Check all | The line is still ignored. Restore brings it back |
 | DR6 | Copy for Agent, paste in a text editor (Mac, then Windows) | The whole list, parts as named in Fusion. `finding-1.png` to `finding-6.png` show the first six. The view and selection come back |
 | DR7 | New design with one mistake each: two plates overlapping, 0.1 mm apart, one away from the rest, a 1 mm beam in a PLA plate, a 4.00 hole, two plates with holes 0.5 mm off | One line for each. Nothing else |
+| DR9 | Check all, then Go through them one by one. Next, Previous, Next place, Ignore, arrow keys | Each mistake is zoomed in on. First part red, second yellow, exactly on the real parts (also copies that are moved or turned), blue ball on the spot, all visible through parts in front. Selecting a part in the view still works |
+| DR10 | Close on the card; then show one again and close the panel; then show one and Check all | The colors go away each time. No new timeline step. Write down what Undo does after showing a mistake |
 | DR8 | Edit something during a check | "The design changed. Check again." |
 
 ## C. CNC Plate (single steps ran in a probe on 2026-12-21; the finished command has not)
@@ -181,6 +187,23 @@ First, without Fusion: `python3 tools/laser_sample.py`, import both files into L
 | L6 | Save DXF twice with one name. Import into LightBurn and measure a part and a hole | Two files, the second numbered. Sizes match Fusion within 0.05 mm. Preview cuts holes before outlines. |
 
 Only then a real cut: cardboard first, then a used scrap.
+
+## S. Smooth (never run in Fusion)
+
+Outside Fusion the real command ran on OpenCascade solids (`tools/check_smooth.py`). Not known until it runs here: how much tighter a
+Fusion G2 fillet is than its radius, and how often Fusion refuses a set of edges.
+
+| id | do | expect |
+|---|---|---|
+| S1 | L-shaped 3.175 mm aluminum plate, 15 mm arms, M4 holes. Smooth, click it | Made as says Plate. The preview rounds six corners, holes and rims untouched. OK adds one fillet named Smooth, with G2 edge sets. |
+| S2 | On S1, read the smallest radius of the inside fillet face (Inspect, or `evaluator.getCurvature`) | At least 1.69 mm. **Report the ratio of that radius to the fillet's radius.** The line must not say it could not measure a corner. |
+| S3 | A PLA base plate with a post on it and two screw holes. Smooth | Made as says 3D print. The post grows into the base, top edges get 1 mm, the edges on the bed and at the holes stay sharp. |
+| S4 | Change Strength, then pick a hole as Strong spot | The inside corner grows each time, unless the cutter already sets it (use Cutter diameter 0 to see it). |
+| S5 | A plate with an 8 mm REX or hex bore; a KTools gear | The bore keeps its shape and the line says shaft hole. The gear says gear teeth. |
+| S6 | Two parts at once, one of them a moved copy of a component used twice; then a part from a linked file | Both copies change. The linked part is refused with its name. |
+| S7 | A complicated printed part from the robot | It finishes in a few seconds, or says how many corners Fusion could not build. No failed fillets left in the timeline. |
+| S8 | Undo once after S1 | The part is back as it was. |
+| S9 | A thin rectangular frame plate. Smooth, then pick one top outline edge under Keep square | First all eight corners round. After the pick, the two corners at that edge's ends are square and the line says 2 left sharp: kept square by you. |
 
 ## Report
 
