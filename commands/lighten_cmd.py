@@ -9,6 +9,8 @@ from .common import MM, vreal, add_dd, add_len, dd_value
 
 from ..core import lighten  # noqa: E402
 
+ADD, FILL = 'Lighten', 'Delighten'
+POCKETING = ('material', 'level', 'mode', 'output', 'depth', 'keys', 'g_tune')     # inputs that only matter when adding pockets
 OUTPUTS = ['Sketch + through cut', 'Sketch + depth cut', 'Sketch only']
 TUNABLE = (('web', 'Rib width'), ('ring', 'Ring around holes'), ('margin', 'Border width'), ('r', 'Corner radius'))
 
@@ -35,22 +37,118 @@ def _normal(face):
     return n
 
 
-def _thickness(body, face):
-    """Distance from the face to the largest flat face that looks back at it."""
+def _height(p, face, n):
+    """How far point p is above the plane of a flat face with normal n. Negative is into the part."""
+    o = face.pointOnFace
+    return (p.x - o.x) * n.x + (p.y - o.y) * n.y + (p.z - o.z) * n.z
+
+
+def _facing(body, point=None, view=None):
+    """The flat face the user means when they pick a whole body: the one under the click, else the one they are looking at.
+    The largest face alone is often the hidden back: every face of a plain plate ties, and pockets make the front smaller.
+    body, point and view (part towards the camera) must be in the same space."""
+    best = _plate_face(body)
+    if not best:
+        return None
+    flats = [f for f in body.faces if f.geometry.surfaceType == adsk.core.SurfaceTypes.PlaneSurfaceType]
+    main = _normal(best)
+
+    def largest(n):
+        return max((f for f in flats if _normal(f).dotProduct(n) > 0.999), key=lambda f: f.area)
+    if point:
+        for f in flats:
+            n = _normal(f)
+            if abs(_height(point, f, n)) > 1e-3:
+                continue
+            ok, uv = f.evaluator.getParameterAtPoint(point)
+            if not ok or not f.evaluator.isParameterOnFace(uv):
+                continue
+            if f.area >= best.area / 4:
+                return f
+            if abs(n.dotProduct(main)) > 0.999:      # the floor of a pocket: use the side it opens to
+                return largest(n)
+            break                                    # the thin edge of a plate
+    if view:
+        towards = [f for f in flats if f.area >= best.area / 4 and abs(_normal(f).dotProduct(main)) > 0.999 and _normal(f).dotProduct(view) > 0]
+        if towards:
+            return max(towards, key=lambda f: f.area)
+    return best
+
+
+def picked_face(selection):
+    """(body, face) of a picked body or flat face, in the space of the body's own component."""
+    ent = selection.entity
+    occ = getattr(ent, 'assemblyContext', None)
+    if occ and occ.isReferencedComponent:
+        raise ValueError('This part comes from a linked file. Open that file and change it there.')
+    face = adsk.fusion.BRepFace.cast(ent)
+    if face:
+        face = _native(face)
+        return face.body, face
+    body = adsk.fusion.BRepBody.cast(ent)
+    if not body:
+        return None, None
+    try:
+        point = selection.point
+    except Exception:
+        point = None
+    try:
+        cam = common.app().activeViewport.camera
+        view = cam.target.vectorTo(cam.eye)
+    except Exception:
+        view = None
+    try:
+        face = _facing(body, point, view)
+    except Exception as exc:
+        common.support.record('KTools', 'Pick', 'Could not tell which side was clicked. Click the face itself.', str(exc))
+        face = _plate_face(body)
+    return _native(body), (_native(face) if face else None)
+
+
+def _reach(body, face, points):
+    """How deep a through cut must go, in cm: out of this wall at every point, but not into the next wall of a tube or channel.
+    None if Fusion cannot say. points: on the face, in component space."""
     n = _normal(face)
-    p = face.pointOnFace
-    best, ba = None, 0.0
+    down = adsk.core.Vector3D.create(-n.x, -n.y, -n.z)
+    skin = 1e-3                                  # start just inside, so the face itself is not a hit
+    exits, entries = [], []
+    for p in points:
+        at = adsk.core.ObjectCollection.create()
+        start = adsk.core.Point3D.create(p.x - n.x * skin, p.y - n.y * skin, p.z - n.z * skin)
+        hits = body.parentComponent.findBRepUsingRay(start, down, adsk.fusion.BRepEntityTypes.BRepFaceEntityType, -1.0, False, at)
+        ways = set()
+        for i in range(hits.count if hits else 0):
+            f = adsk.fusion.BRepFace.cast(hits.item(i))
+            d = -_height(at.item(i), face, n)
+            if f and _native(f.body) == body and d > skin:
+                ways.add(round(d, 4))
+        ways = sorted(ways)
+        if ways:
+            exits.append(ways[0])
+            entries += ways[1:]
+    if not exits:
+        return None
+    far = max(exits)
+    return far + min([0.1] + [(d - far) / 2 for d in entries if d > far + 1e-3])
+
+
+def _thickness(body, face):
+    """Distance from the face through the material to the other side: the nearest large flat face behind it that looks away."""
+    n = _normal(face)
+    behind = []
     for f in body.faces:
         if f == face or f.geometry.surfaceType != adsk.core.SurfaceTypes.PlaneSurfaceType:
             continue
         m = _normal(f)
         if m.dotProduct(n) > -0.999:
             continue
-        q = f.pointOnFace
-        d = abs((q.x - p.x) * n.x + (q.y - p.y) * n.y + (q.z - p.z) * n.z)
-        if d > 1e-6 and f.area > ba:
-            best, ba = d, f.area
-    return best / MM if best else None
+        d = -_height(f.pointOnFace, face, n)
+        if d > 1e-6:
+            behind.append((d, f.area))
+    if not behind:
+        return None
+    big = max(a for _, a in behind)
+    return min(d for d, a in behind if a >= big / 2) / MM         # a tube has the inside of this wall and the far wall
 
 
 def _curve_edge(geom, ev, to2d):
@@ -66,6 +164,14 @@ def _curve_edge(geom, ev, to2d):
         return ('A', pt(t0), pt((t0 + t1) / 2.0), pt(t1))
     ok, pts = ev.getStrokes(t0, t1, 0.002)
     return ('P', [to2d(p) for p in pts])
+
+
+def _along(segs):
+    """About ten points on a pocket outline."""
+    pts = []
+    for s in segs:
+        pts += [s[1]] if isinstance(s[1][0], (int, float)) else s[1]
+    return pts[::max(1, len(pts) // 10)]
 
 
 def _rank_face(face):
@@ -93,7 +199,7 @@ SPACED = {'Voronoi': 0.6, 'Honeycomb': 0.32}      # styles whose Spacing scales 
 
 class LightenCommand(common.Command):
     ID, NAME, ICON = 'KToolsLighten', 'Lighten', 'lighten'
-    TIP = 'Pocket a flat part automatically around its holes, tuned to your material and strength level.'
+    TIP = 'Pocket a flat part automatically around its holes, tuned to your material and strength level. Delighten makes a pocketed plate solid again.'
 
     DELAY = .30
     EDITABLE = True
@@ -110,11 +216,20 @@ class LightenCommand(common.Command):
             folder = os.path.join(common.ROOT,'resources','patterns',str(order.index(style) if style in order else 0))
             items.add(style,style==selected,folder)
 
+    def _filling(self, inputs):
+        return not self.part and dd_value(inputs.itemById('action')) == FILL
+
     def build(self, command, inputs):
+        from . import delighten                 # it uses the face helpers above
         self.cfg = lighten.load_config()
         d = self.cfg['defaults']
         tip = common.tip
-        sel = inputs.addSelectionInput('part', 'Part', 'Click a flat part, or the face to pocket')
+        action = add_dd(inputs, 'action', 'Action', [ADD, FILL], ADD, icons='action')
+        try:
+            action.toolClipFilename = os.path.join(common.ROOT, 'resources', 'options', 'action', 'delighten.png')
+        except Exception:
+            pass
+        sel = inputs.addSelectionInput('part', 'Part', 'Click the flat side of a plate')
         sel.addSelectionFilter('SolidBodies')
         sel.addSelectionFilter('PlanarFaces')
         sel.setSelectionLimits(1, 1)
@@ -131,6 +246,7 @@ class LightenCommand(common.Command):
         keys.addSelectionFilter('CircularEdges')
         keys.setSelectionLimits(0, 0)
         tip(keys, 'Optional. Key holes get a thicker ring and direct ribs to other holes.')
+        delighten.inputs_for(inputs)
         g = inputs.addGroupCommandInput('g_tune', 'Fine tune')
         g.isExpanded = False
         add_len(g.children, 'span', 'Pattern spacing', 42)
@@ -159,6 +275,7 @@ class LightenCommand(common.Command):
         for k in ('part', 'keys'):               # an edit keeps the face and key holes it was made with
             inputs.itemById(k).setSelectionLimits(0, 0)
             inputs.itemById(k).isVisible = False
+        inputs.itemById('action').isVisible = False
         super().reopen(inputs)
         self.note(inputs, 'Change any setting. The pockets are laid out again on the same face when you press OK.')
 
@@ -174,12 +291,7 @@ class LightenCommand(common.Command):
         sel = inputs.itemById('part')
         if sel.selectionCount < 1:
             return None, None
-        ent = _native(sel.selection(0).entity)
-        face = adsk.fusion.BRepFace.cast(ent)
-        if face:
-            return face.body, face
-        body = adsk.fusion.BRepBody.cast(ent)
-        return body, (_plate_face(body) if body else None)
+        return picked_face(sel.selection(0))
 
     def _defaults(self, inputs):
         P = lighten.make_params(self.cfg, dd_value(inputs.itemById('material')), dd_value(inputs.itemById('level')), self.thickness)
@@ -220,6 +332,24 @@ class LightenCommand(common.Command):
             return
         cid = ci.id if ci else ''
         if cid=='info':
+            return
+        fill = self._filling(inputs)
+        if cid == 'action':
+            for k in POCKETING:
+                inputs.itemById(k).isVisible = not fill
+            self.note(inputs, 'Click a plate with pockets.' if fill else 'Choose a flat face. Start with Sketch only to check the pockets before cutting.')
+            if not fill and inputs.itemById('part').selectionCount:
+                cid = 'part'                     # it may have been picked while filling: read it for pocketing
+        for k in ('keep', 'fill'):
+            inputs.itemById(k).isVisible = fill
+        if fill:
+            if cid in ('action', 'part', 'keep', 'fill'):
+                body, face = self._target(inputs)
+                if body:
+                    from . import delighten
+                    self.note(inputs, delighten.found(*delighten.read(inputs, body, face)))
+                elif cid != 'action':
+                    self.note(inputs, 'Click a plate with pockets.')
             return
         extra = ''
         if cid == 'part':
@@ -295,9 +425,15 @@ class LightenCommand(common.Command):
 
 
     def valid(self, inputs):
+        if self._filling(inputs):
+            return inputs.itemById('part').selectionCount == 1
         return bool(self.part or inputs.itemById('part').selectionCount == 1) and not self._issue(inputs)
 
     def execute(self, inputs, preview):
+        if self._filling(inputs):
+            from . import delighten
+            delighten.run(self, inputs, *self._target(inputs), preview)
+            return
         indicator = None
         if preview:
             self.note(inputs,'Preparing the pocket preview…')
@@ -352,7 +488,14 @@ class LightenCommand(common.Command):
         sk = comp.sketches.addWithoutEdges(face)
         if not steps:
             sk.name = 'Pockets sketch'
-        to2d = lambda p: (lambda q: (q.x / MM, q.y / MM))(sk.modelToSketchSpace(p))
+
+        def to2d(p):
+            q = sk.modelToSketchSpace(p)
+            return q.x / MM, q.y / MM
+        # The outline must lie on the sketch. If it does not, the pockets would land beside or behind the part.
+        off = abs(sk.modelToSketchSpace(face.pointOnFace).z)
+        if off > 1e-3:
+            raise ValueError('Fusion placed the sketch %.2f mm away from this face. Click the face itself, not the whole part, and try again.' % (off / MM))
 
         outer, inner = None, []
         for lp in face.loops:
@@ -400,7 +543,7 @@ class LightenCommand(common.Command):
 
         if not res['pockets']:
             common.support.record(self.NAME, mode, 'No usable pockets found. Try Voronoi on Default.', str(res['stats']))
-            raise ValueError('No usable pockets were found. Try Voronoi with Default settings or increase the pattern spacing.')
+            raise ValueError('No usable pockets were found. Try Voronoi with Default settings or increase the pattern spacing. If the part already has pockets, set Action to Delighten first.')
         if res['stats']['key_holes'] < len({tuple(round(v,3) for v in p) for p in key_pts}):
             raise ValueError('A key hole is outside this face. Choose circular hole edges on the same part.')
         if res['warnings']:
@@ -434,10 +577,19 @@ class LightenCommand(common.Command):
             n_sk = sk.xDirection.crossProduct(sk.yDirection)
             into = adsk.fusion.ExtentDirections.NegativeExtentDirection if n_sk.dotProduct(_normal(face)) > 0 \
                 else adsk.fusion.ExtentDirections.PositiveExtentDirection
-            # Through is a fixed distance longer than the whole part, not Through All: that failed with
+            # Through is a fixed distance just past this wall, not Through All: that failed with
             # "No target body" on gears and in some multi-part designs.
-            bb = body.boundingBox
-            far = bb.minPoint.distanceTo(bb.maxPoint) + 0.1 if out == OUTPUTS[0] else inputs.itemById('depth').value
+            if out == OUTPUTS[0]:
+                try:
+                    far = _reach(body, face, [sk.sketchToModelSpace(common.p3(q)) for segs in res['pockets'] for q in _along(segs)])
+                except Exception as exc:
+                    common.support.record(self.NAME, 'Through cut', 'Could not measure the wall. The cut goes through the whole part.', str(exc))
+                    far = None
+                if not far:
+                    bb = body.boundingBox
+                    far = bb.minPoint.distanceTo(bb.maxPoint) + 0.1
+            else:
+                far = inputs.itemById('depth').value
             distance = adsk.fusion.DistanceExtentDefinition.create(adsk.core.ValueInput.createByReal(far))
             ext = comp.features.extrudeFeatures
 

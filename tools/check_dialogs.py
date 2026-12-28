@@ -75,7 +75,7 @@ def footer(name,inputs):
 
 
 ICONS={'Pulley':('bore_type','mount'),'Belt':('config',),'Herringbone Gear':('bore_type',),'Smart Hole':('fit','process'),
-       'Standoff':('part',),'Bolt Pattern':('kind','fit','process'),'Lighten':('level','output'),'Smooth':('made','level')}
+       'Standoff':('part',),'Bolt Pattern':('kind','fit','process'),'Lighten':('action','level','output'),'Smooth':('made','level')}
 
 def art(name,inputs):
     """Lists with pictures have one for every item, and the Update preview button has its glyph."""
@@ -495,6 +495,14 @@ def main():
     cmd.build(None,inputs)
     footer('Lighten',inputs)
     art('Lighten',inputs)
+    # Fill pockets shows only its own two picks; going back brings everything else back
+    seen=lambda:[k for k in inputs if getattr(inputs[k],'isVisible',True)]
+    adding=seen()
+    common.dd_select(inputs['action'],'Delighten'); cmd.changed(inputs,inputs['action'])
+    assert seen()==['action','part','keep','fill','preview','update','info'] and not cmd.valid(inputs), seen()
+    assert inputs['info'].text=='Click a plate with pockets.'
+    common.dd_select(inputs['action'],'Lighten'); cmd.changed(inputs,inputs['action'])
+    assert seen()==adding and 'keep' not in adding, (seen(),adding)
     corners=[(0,0),(18,0),(18,5.6),(9.7,11.6),(0,11.6)]
     loops=[NS(isOuter=True,edges=[segment(a,b) for a,b in zip(corners,corners[1:]+corners[:1])])]
     for x,y,r in [(4.5,5.9,1.5),(9.9,8.8,0.9),(15.5,2.9,1.2)]:

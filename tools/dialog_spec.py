@@ -118,7 +118,8 @@ def lighten_part(cmd, inputs):
     face = NS(loops=loops, pointOnFace=NS(x=0, y=0, z=0), evaluator=NS(getNormalAtPoint=lambda p: (True, NS(x=0, y=0, z=1))))
     body = NS(material=NS(name='Aluminum'))
     cmd._target = lambda inputs: (body, face)
-    from KTools.commands import lighten_cmd
+    from KTools.commands import delighten, lighten_cmd
+    delighten.read = lambda inputs, body, face: ([0] * 10, [0] * 5, [])
     lighten_cmd._thickness = lambda b, f: 3.175
     inputs['part'].selectionCount = 1
     cmd.changed(inputs, inputs['part'])

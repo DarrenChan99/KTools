@@ -221,7 +221,7 @@ class Sketch(Step):
         return self.line
 
     def modelToSketchSpace(self, p):
-        return NS(x=p.x, y=p.z if self.plane == 'xz' else p.y)
+        return NS(x=p.x, y=p.z if self.plane == 'xz' else p.y, z=0)
 
     @property
     def profiles(self):
@@ -479,7 +479,7 @@ def lighten_edit(cmd):
                  material=NS(name='Aluminum 6061'), physicalProperties=NS(mass=1, volume=1))
     pts = [(0, 0), (12, 0), (12, 6), (0, 6)]
     edges = [cd.segment(pts[i], pts[(i + 1) % 4]) for i in range(4)]
-    face = Thing(entityToken='FACE', body=body, loops=[NS(isOuter=True, edges=edges)])
+    face = Thing(entityToken='FACE', body=body, pointOnFace=cd.Vec(0, 0, 0), loops=[NS(isOuter=True, edges=edges)])
     body.faces = [face]
 
     def find(token):

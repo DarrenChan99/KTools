@@ -54,7 +54,7 @@ FTC team 23346, Kalipso, around goBILDA and REV hardware.
 <td width="50%" valign="top">
 <img src="resources/lighten/toolclip@2x.png" alt="Lighten" width="100%">
 <h3><img src="resources/lighten/32x32@2x.png" alt="" width="28" height="28" align="top"> Lighten</h3>
-<p>Pockets a flat part around its holes, with rib and border sizes set for your material and thickness.</p>
+<p>Pockets a flat part around its holes, with rib and border sizes set for your material and thickness. <b>Delighten</b> in the same window makes any pocketed plate solid again.</p>
 </td>
 </tr>
 <tr>
@@ -113,6 +113,13 @@ FTC team 23346, Kalipso, around goBILDA and REV hardware.
 </td>
 </tr>
 </table>
+
+### Add pockets, or take them away
+
+Click the side of a plate and Lighten pockets it. Set **Action** to **Delighten** and the plate is solid again, with its screw,
+bearing and shaft holes still open. That also works on plates KTools did not make. These are real results from the add-in's own code:
+
+<img src="design/readme/lighten-results.png" alt="A plate, the same plate with pockets, and filled again; a tube with only the clicked wall pocketed; an imported plate with pockets, before and after Delighten" width="100%">
 
 ### Lighten patterns
 

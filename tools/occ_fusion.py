@@ -1,4 +1,4 @@
-"""Just enough of Fusion's solid API on real OpenCascade solids to run commands/smooth_cmd.py outside Fusion.
+"""Just enough of Fusion's solid API on real OpenCascade solids to run Smooth, Lighten and Delighten outside Fusion.
 
     pip install cadquery-ocp
 
@@ -11,20 +11,23 @@ from types import SimpleNamespace as NS
 
 from OCP.BRep import BRep_Tool
 from OCP.BRepAdaptor import BRepAdaptor_Curve, BRepAdaptor_Surface
-from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut, BRepAlgoAPI_Fuse
-from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeFace, BRepBuilderAPI_MakePolygon
+from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut, BRepAlgoAPI_Defeaturing, BRepAlgoAPI_Fuse
+from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeEdge, BRepBuilderAPI_MakeFace, BRepBuilderAPI_MakePolygon, BRepBuilderAPI_MakeWire
 from OCP.BRepCheck import BRepCheck_Analyzer
+from OCP.BRepClass import BRepClass_FaceClassifier
 from OCP.BRepClass3d import BRepClass3d_SolidClassifier
 from OCP.BRepFilletAPI import BRepFilletAPI_MakeFillet
 from OCP.BRepGProp import BRepGProp
 from OCP.BRepPrimAPI import BRepPrimAPI_MakeCylinder, BRepPrimAPI_MakePrism
+from OCP.BRepTools import BRepTools
+from OCP.GC import GC_MakeArcOfCircle
 from OCP.GeomAbs import GeomAbs_Circle, GeomAbs_Cone, GeomAbs_Cylinder, GeomAbs_Line, GeomAbs_Plane
 from OCP.GeomLProp import GeomLProp_SLProps
 from OCP.GProp import GProp_GProps
 from OCP.IntCurvesFace import IntCurvesFace_ShapeIntersector
 from OCP.ShapeAnalysis import ShapeAnalysis_Surface
 from OCP.ShapeUpgrade import ShapeUpgrade_UnifySameDomain
-from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE, TopAbs_IN, TopAbs_REVERSED, TopAbs_SOLID, TopAbs_VERTEX
+from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE, TopAbs_IN, TopAbs_ON, TopAbs_REVERSED, TopAbs_SOLID, TopAbs_VERTEX, TopAbs_WIRE
 from OCP.TopExp import TopExp, TopExp_Explorer
 from OCP.TopoDS import TopoDS
 from OCP.gp import gp_Ax2, gp_Dir, gp_Lin, gp_Pnt, gp_Vec
@@ -43,6 +46,12 @@ class P(object):
 
     def copy(self):
         return P(self.x, self.y, self.z)
+
+    def dotProduct(self, o):
+        return self.x * o.x + self.y * o.y + self.z * o.z
+
+    def crossProduct(self, o):
+        return P(self.y * o.z - self.z * o.y, self.z * o.x - self.x * o.z, self.x * o.y - self.y * o.x)
 
     def transformBy(self, m):
         self.x, self.y, self.z = self.x + m.t[0], self.y + m.t[1], self.z + m.t[2]
@@ -93,9 +102,32 @@ class Face(object):
         return NS(surfaceType=0 if t == GeomAbs_Plane else 9)
 
     @property
+    def entityToken(self):
+        p, n = self.pointOnFace, self.getNormalAtPoint(self.pointOnFace)[1]
+        return 'face|%s|%r|%r|%r|%r' % (self.body.name, n.x, n.y, n.z, p.dotProduct(n))
+
+    @property
+    def loops(self):
+        outer, out = BRepTools.OuterWire_s(self.shape), []
+        x = TopExp_Explorer(self.shape, TopAbs_WIRE)
+        while x.More():
+            out.append(NS(isOuter=x.Current().IsSame(outer), edges=self._edges(x.Current())))
+            x.Next()
+        return out
+
+    def getParameterAtPoint(self, p):
+        return True, p                           # the point itself stands in for its (u, v)
+
+    def isParameterOnFace(self, p):
+        return BRepClass_FaceClassifier(self.shape, gp_Pnt(p.x, p.y, p.z), 1e-6).State() in (TopAbs_IN, TopAbs_ON)
+
+    @property
     def edges(self):
+        return self._edges(self.shape)
+
+    def _edges(self, shape):
         m = TopTools_IndexedMapOfShape()
-        TopExp.MapShapes_s(self.shape, TopAbs_EDGE, m)
+        TopExp.MapShapes_s(shape, TopAbs_EDGE, m)
         real = self.body.real = self.body.real or {e.tempId: e for e in self.body.edges}
         return [real[k] for k in (self.body.em.FindIndex(m.FindKey(i)) for i in range(1, m.Extent() + 1)) if k in real]
 
@@ -256,7 +288,8 @@ class Placed(object):
 class Component(object):
     def __init__(self, body):
         self.body = body
-        self.features = NS(filletFeatures=Fillets(body))
+        self.features = NS(filletFeatures=Fillets(body), deleteFaceFeatures=Deletes(body), extrudeFeatures=Cuts(body))
+        self.sketches = NS(addWithoutEdges=lambda face: Sketch(face))
 
     def findBRepUsingRay(self, p, d, kind, tol, visible, pts):
         hit = self.body.rays
@@ -266,6 +299,79 @@ class Component(object):
             out.add(self.body.face_like(hit.Face(i)))
             pts.add(_p(hit.Pnt(i)))
         return out
+
+
+class Sketch(object):
+    """An empty sketch on a flat face. common.draw_loops is replaced by draw() below."""
+    skew = 0.0                                   # cm: imitate Fusion putting the sketch off the face
+
+    def __init__(self, face):
+        self.o, n = face.pointOnFace, face.getNormalAtPoint(face.pointOnFace)[1]
+        self.xDirection = P(0, n.z, -n.y) if abs(n.x) < .7 else P(-n.z, 0, n.x)
+        self.yDirection = n.crossProduct(self.xDirection)
+        self.n, self.loops, self.profiles = n, [], Bag()
+
+    def draw(self, loops):
+        self.loops = list(loops)
+        self.profiles[:] = [NS(sketch=self, profileLoops=NS(count=1)) for _ in self.loops]
+
+    def modelToSketchSpace(self, p):
+        q = P(p.x - self.o.x, p.y - self.o.y, p.z - self.o.z)
+        return P(q.dotProduct(self.xDirection), q.dotProduct(self.yDirection), q.dotProduct(self.n) + self.skew)
+
+    def sketchToModelSpace(self, q):
+        u, v = self.xDirection, self.yDirection
+        return P(*(getattr(self.o, k) + getattr(u, k) * q.x + getattr(v, k) * q.y for k in 'xyz'))
+
+    def solid(self, segs, depth):
+        """One pocket outline (mm) pushed into the part by depth (cm)."""
+        at = lambda p: (lambda q: gp_Pnt(q.x, q.y, q.z))(self.sketchToModelSpace(P(p[0] / 10, p[1] / 10)))
+        w = BRepBuilderAPI_MakeWire()
+        for s in segs:
+            if s[0] == 'L':
+                w.Add(BRepBuilderAPI_MakeEdge(at(s[1]), at(s[2])).Edge())
+            elif s[0] == 'A':
+                w.Add(BRepBuilderAPI_MakeEdge(GC_MakeArcOfCircle(at(s[1]), at(s[2]), at(s[3])).Value()).Edge())
+            else:
+                for a, b in zip(s[1], s[1][1:]):
+                    w.Add(BRepBuilderAPI_MakeEdge(at(a), at(b)).Edge())
+        return BRepPrimAPI_MakePrism(BRepBuilderAPI_MakeFace(w.Wire()).Face(), gp_Vec(*(-getattr(self.n, k) * depth for k in 'xyz'))).Shape()
+
+
+class Cuts(object):
+    def __init__(self, body):
+        self.body, self.depths = body, []
+
+    def createInput(self, profiles, op):
+        inp = NS(sketch=profiles[0].sketch, participantBodies=[])
+        inp.setOneSideExtent = lambda depth, way: vars(inp).update(depth=depth, way=way)
+        return inp
+
+    def add(self, inp):
+        assert inp.way == 'negative', 'a sketch on a face cuts against its normal'
+        self.depths.append(inp.depth)
+        self.body._set(cut(self.body.shape, *[inp.sketch.solid(s, inp.depth) for s in inp.sketch.loops]))
+        return NS(name='', healthState=0, errorOrWarningMessage='')
+
+
+class Deletes(object):
+    def __init__(self, body):
+        self.body, self.made, self.refuse = body, 0, lambda faces: False
+
+    def add(self, faces):
+        assert all(f.body is self.body and self.body.fm.Contains(f.shape) for f in faces), 'a stale face was used'
+        if self.refuse(faces):
+            raise RuntimeError('3 : the body cannot be healed')
+        mk = BRepAlgoAPI_Defeaturing()
+        mk.SetShape(self.body.shape)
+        for f in faces:
+            mk.AddFaceToRemove(f.shape)
+        mk.Build()
+        if not mk.IsDone() or not BRepCheck_Analyzer(mk.Shape()).IsValid():
+            raise RuntimeError('3 : the body cannot be healed')
+        self.body._set(_clean(mk.Shape()))
+        self.made += 1
+        return NS(name='', healthState=0, errorOrWarningMessage='')
 
 
 class Fillets(object):
@@ -323,12 +429,23 @@ def install(bodies):
     fusion.PointContainment = NS(PointInsidePointContainment=0)
     fusion.BRepEntityTypes = NS(BRepFaceEntityType=1)
     fusion.BRepFace = NS(cast=lambda f: f if isinstance(f, Face) else None)
+    fusion.Sketch = NS(cast=lambda s: s if isinstance(s, Sketch) else None)
+    fusion.BRepBody = NS(cast=lambda b: b if isinstance(b, Body) else None)
+    fusion.FeatureOperations = NS(CutFeatureOperation='cut')
+    fusion.ExtentDirections = NS(PositiveExtentDirection='positive', NegativeExtentDirection='negative')
+    fusion.DistanceExtentDefinition = NS(create=lambda v: v)
+    core.ValueInput = NS(createByReal=lambda v: v, createByString=lambda v: v)
     fusion.BRepEdge = NS(cast=lambda e: e if isinstance(e, Edge) else None)
     fusion.SurfaceContinuityTypes = NS(TangentSurfaceContinuityType=1, CurvatureSurfaceContinuityType=2)
     fusion.FeatureHealthStates = NS(HealthyFeatureHealthState=0)
     by = {b.name: b for b in bodies}
 
     def find(token):
+        if token.startswith('face|'):            # the largest face still on that plane, as Fusion finds a face after other steps
+            name, *q = token.split('|')[1:]
+            b, h, n = by[name], float(q[3]), P(*map(float, q[:3]))
+            on = [f for f in b.faces if f.geometry.surfaceType == 0 and abs(f.pointOnFace.dotProduct(n) - h) < 1e-6 and f.getNormalAtPoint(f.pointOnFace)[1].dotProduct(n) > .999]
+            return sorted(on, key=lambda f: -f.area)[:1]
         name, i = token.rsplit(':', 1)
         return [next(e for e in by[name].edges if e.tempId == int(i))]
     return NS(findEntityByToken=find, rootComponent=NS(bRepBodies=[b for b in bodies if not b.occ],

@@ -2,6 +2,19 @@
 
 Downloads are on the [releases page](https://github.com/DarrenChan99/KTools/releases).
 
+## 1.8.0
+
+Tested on real solids outside Fusion. The changes have not been run inside Fusion yet, so try them in a copy of your design.
+
+- New: **Delighten**, under **Action** in the Lighten window. Click a pocketed plate and it is solid again. Screw, bearing and
+  shaft holes and slots stay open. It works on any plate, also imported ones, and on both sides. See the [guide](design/GUIDE.md#delighten).
+- **Lighten** pockets the side you click. Clicking a whole part used to pick its largest face, which was often the hidden back, so the
+  pockets looked as if they were on the wrong plane.
+- Lighten's through cut stops after the wall you clicked. On a tube or channel it used to cut the far side too, and the thickness shown
+  was the size of the whole tube.
+- Lighten stops with a message if Fusion places the sketch away from the face, and for parts from linked files.
+- Smart Hole measures the wall thickness of tubes and channels the same way.
+
 ## 1.7.0
 
 Tested outside Fusion. The new parts of this version have not been run inside Fusion yet, so try them in a copy of your design.

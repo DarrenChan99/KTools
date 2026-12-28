@@ -12,7 +12,7 @@ A Fusion (Autodesk Fusion 360) Python add-in for FTC team 23346 (Kalipso). Fourt
 | Pulley | Solid tab > KTools | HTD 3/5 mm pulley, filleted teeth, flanges, bore, goBILDA hub holes |
 | Belt | Solid tab > KTools | Timing belt around 2 or 3 pulleys and idlers, as one body; can build from a Centre Distance line |
 | Herringbone Gear | Solid tab > KTools | Whole herringbone gear in one command, optional mating gear placed in mesh |
-| Lighten | Solid tab > KTools | Automatic pockets on a flat part, by material and strength level, several pattern styles |
+| Lighten | Solid tab > KTools | Automatic pockets on a flat part, by material and strength level, several pattern styles. Action: Delighten makes any plate solid again |
 | Smooth | Solid tab > KTools | Fillets on every corner of plates and prints, each sized for its strength and weight |
 | Smart Hole | Solid tab > KTools | Hole sized by fastener, fit and process; remembers each user's sizes |
 | Standoff | Solid tab > KTools | goBILDA 1501 standoffs or 1106 square beam between two plates, by part number, jointed in place |
@@ -221,6 +221,13 @@ PLA/PETG; plates mostly 3.175 mm, some 2.6 mm. goBILDA hardware first, REV secon
   in searches and sizes (`design/parts-library-spec.md`). `config/team_parts.json` was made by a Fusion agent from two of five
   planned robots (`design/handoffs/parts-usage-handoff.md`); piece counts of motors and pods are too high, the ranking is usable. U1-U6 are not done. Checks: `tools/check_search.cjs`, `tests/test_parts.py`,
   `tests/test_team_parts.py`; the panel was also clicked through in Chrome, not in Fusion's Chromium 122.
+- **1.8.0** (released 2026-12-27, not run in Fusion): **Lighten picks and Delighten.** Users saw pockets on the wrong plane. Cause: picking a whole body used the
+  largest flat face (`_plate_face`), so a plain plate gave its bottom and a pocketed plate always its back. `picked_face` in
+  `commands/lighten_cmd.py` now uses the click point (`Selection.point`), then the camera, then the largest face. `_reach` measures the wall
+  with rays so a through cut spares the far wall of a tube; `_thickness` takes the nearest large face behind (Smart Hole uses it too).
+  Known gap: Lighten does not see blind holes or pockets on the far side, so a through cut can run into them.
+  Delighten is an Action in the Lighten dialog, not a button (user: keep it compact). `commands/delighten.py` deletes pocket faces and lets Fusion heal (`deleteFaceFeatures`), all in one step, else one by one.
+  `tools/check_delighten.py` runs both actions on OpenCascade solids; pictures come from `design/art-src/delighten_art.py` and `lighten_results.py`. Not run in Fusion: tests L16-L18 and D1-D5.
 
 ## Not verified
 
@@ -285,6 +292,7 @@ python3 tools/check_dialogs.py      # builds every dialog with simulated Fusion 
 python3 tools/check_laser.py        # Laser Sheet from picks to a saved DXF, stand-in Fusion
 node tools/check_laser.cjs          # Laser Sheet: 200 random sheets packed by the panel, checked by core/laser.py
 python3 tools/check_cnc.py         # CNC Plate from picked plates to saved files, stand-in Fusion
+python3 tools/check_delighten.py   # Lighten and Delighten on real solids; needs cadquery-ocp
 python3 tools/check_smooth.py      # Smooth command on real solids; needs cadquery-ocp
 python3 tools/check_mold.py        # Wheel Mold command on real solids; needs manifold3d
 cd tools && python3 check_live.py   # preview timer and event handling

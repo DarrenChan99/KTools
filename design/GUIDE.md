@@ -159,6 +159,8 @@ from memory: measure the part before cutting.
 
 ## Lighten
 
+Click the side you want pocketed. If you pick the whole part, KTools uses the side you clicked, or the side facing you when you pick it in the browser. A through cut goes through the wall you clicked and stops before the next one, so the far side of a tube or channel is not touched.
+
 Select a flat face and choose a thumbnail; the preview follows by itself. The first result is Sketch only. The preview always shows pocket outlines only; OK cuts them as Result says (through cut or depth cut). Cancel discards the preview. With Auto preview ticked, style changes preview immediately and numeric edits wait 300 ms after the last edit. The time to compute the pockets is additional. The Fusion status bar shows activity while the preview is calculated. If the timer cannot be set up, Fusion's normal immediate previews still work.
 
 The estimate assumes uniform solid stock. Removed grams equal pocket area in mm² times cut depth in mm times density in g/cm³ divided by 1,000. The percentage is relative to the selected face extruded by the detected plate thickness. Sketch only shows the potential savings from a through cut. A depth cut scales the mass percentage by depth divided by thickness. Verify thickness and density on stepped, hollow or printed parts. Fine tune lets you change the preset density. Material and part selection reset it. The preset densities are estimates, especially for hardboard and printed stock. Unknown thickness suppresses unavailable estimates.
@@ -183,6 +185,21 @@ Select a planar face, verify the material, then choose a pattern. Use Staggered 
 Choose Default, Reinforced or Competition. Default sets the minimum rib, ring, border and corner radius values for the selected material and thickness. For 3.175 mm aluminum these are 3.75, 4, 4.5 and 1.8 mm respectively. Changing the part, material or level refreshes preset dimensions. Switching styles resets pattern spacing. Check the resulting area each time, as moving the cells may change how many fit.
 
 Under Fine tune, adjust dimensions, spacing, extra cutter clearance and minimum opening area. Set the area to zero for automatic filtering. Select key holes to expose extra ring and rib controls. Preview the result before cutting. Holes and slots can block small pockets. When a contour fails verification the add-in may retry, then leave the area solid and report it. Settings in config/materials.json are starting points. Check fastener access, cutter diameter and loads separately.
+
+### Delighten
+
+Set **Action** to **Delighten** to make a pocketed plate solid again. Click the plate and press OK. It works on any plate,
+also one that was imported or pocketed by hand, and fills pockets on both sides.
+
+![Real results: a plate, pockets added, pockets filled; a tube with one wall pocketed; an imported plate before and after Delighten](readme/lighten-results.png)
+
+- Round holes, slots and small hex or square shaft holes stay open. A screw hole in a pocket floor also stays.
+- **Keep open**: click a wall or floor of a pocket or window that must stay, such as a cable opening.
+- **Also fill**: click the wall of a round hole or slot to fill it too.
+- Pockets that run out through the side of the plate cannot be filled. The result line says so.
+
+The result is one Delete Face step named Delighten. Delete it in the timeline to get the pockets back. To change the pockets instead,
+double-click the Lighten icon.
 
 ## Smooth
 

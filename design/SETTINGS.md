@@ -144,7 +144,7 @@ Create a herringbone gear from its teeth, or a matching pair from a centre dista
 
 ## Lighten
 
-Pocket a flat part automatically around its holes, tuned to your material and strength level.
+Pocket a flat part automatically around its holes, tuned to your material and strength level. Delighten makes a pocketed plate solid again.
 
 ![Rib, ring, border and corner sizes on a pocketed corner](img/dg4.png)
 
@@ -152,13 +152,16 @@ Pocket a flat part automatically around its holes, tuned to your material and st
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| **Part** |  | Click the flat part to lighten, or the exact face to pocket. Holes already in the part are found automatically. |
+| **Action** | Lighten | Lighten pockets a plate. Delighten makes a pocketed plate solid again. It works on any plate, made by KTools or not, and on both sides. Screw, bearing and shaft holes and slots stay open. |
+| **Part** |  | Click the side to pocket. Clicking the whole part uses the side you clicked. Holes already in the part are found automatically. |
 | **Material** | Aluminum | Sets the minimum rib, ring and border sizes for that material and stock thickness. Filled in from the body material when it is known. |
 | **Strength** | Default | How much material to keep. Default is the lightest, Reinforced keeps more, and Competition keeps the most meat around holes and between pockets. |
 | **Style** | Bearing anchors | Pocket pattern. Truss makes triangles between holes; Voronoi and Staggered are organic; Honeycomb repeats one hexagon. The list is sorted best first for this part. A gear face gets only Gear spokes: four wide beams between a solid rim and the hub. |
-| **Result** | Sketch only | Sketch only draws the pockets so you can check them first. Sketch + through cut also cuts them out; Sketch + depth cut pockets to the depth below. |
+| **Result** | Sketch only | Sketch only draws the pockets so you can check them first. Sketch + through cut also cuts them out of the wall you clicked, not the far wall of a tube; Sketch + depth cut pockets to the depth below. |
 | **Pocket depth** | 1.587 mm | How deep the pockets go with Sketch + depth cut. Leave at least 1 mm of floor under them. |
 | **Key holes** |  | Optional. Pick bearing, shaft or main mounting holes: they get a thicker ring and direct ribs to the other holes. |
+| **Keep open** |  | Optional. Click a wall or floor of each pocket or window that must stay. |
+| **Also fill** |  | Optional. Click the wall of a round hole or slot that should be filled too, such as a round lightening hole. |
 | **Auto preview** | On | Rebuilds the preview by itself after you pause typing. On for the quick tools. Off for Pulley, Herringbone Gear and Wheel Mold, which take longer to rebuild: change everything first, then press Update preview. Untick it on a slow computer. OK always builds the full part either way. |
 | **Update preview** |  | Shows a quick preview of the current settings. Gears preview with straight teeth, belts without teeth, and Lighten as pocket outlines; OK builds the full part. |
 

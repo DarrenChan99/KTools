@@ -1,8 +1,8 @@
-KTools 1.7.0    /    Kalipso 23346
+KTools 1.8.0    /    Kalipso 23346
 Fusion add-in for Windows and macOS
 
 1   Review
-Open KTools-Review-1.7.0.html in a browser. Tabs: Tools, Screens, Icons.
+Open KTools-Review-1.8.0.html in a browser. Tabs: Tools, Screens, Icons.
 
 2   Install or update
 Stop the running KTools in Scripts and Add-Ins. Keep a copy of any edited
@@ -37,13 +37,21 @@ Note the command, the inputs and the help code, and send a screenshot of
 the dialog. Logs: %USERPROFILE%\KTools\KTools.log or ~/KTools/KTools.log.
 
 5   What was checked here
-302 Python checks pass, including gear outlines (closed from root to tip
+244 Python checks pass, including gear outlines (closed from root to tip
 for 8 to 90 teeth), a pixel test that a gear pair never overlaps through
 a full tooth of rotation, centre distances that agree with the belt
 solver, and all hole fits and bolt presets. Simulated dialogs open and
 update for every command. Real Fusion features (sweep with twist,
 mirror, hole features, sketch text) have not run. Hole sizes and bolt
 presets marked "check" are starting values: print a test card first.
+
+New in 1.8.0 - quick checks (use a copy of a design)
+- Lighten: click the top of a plate, then the bottom. The outlines appear on
+  the side you clicked. Repeat on a part that was moved and turned.
+- Lighten, through cut on a square tube: only the clicked wall is cut.
+- Lighten, Action = Delighten: click a pocketed plate. It is
+  solid again and its screw holes are still there. Delete the Delighten step
+  in the timeline: the pockets are back.
 
 New in 1.7.0 - quick checks
 - Smooth: click an L-shaped plate, OK. Every corner is rounded, holes are not,

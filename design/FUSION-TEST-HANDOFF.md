@@ -91,6 +91,9 @@ Corner radius 1.8. Reinforced: 4.31 / 4.48 / 4.95. Competition: 4.88 / 5.0 / 5.4
 | L12 | F1: change a value (Auto preview starts ticked) | Outlines appear after a short pause and the line ends "Preview x.x s". Untick Auto preview, change a value: nothing rebuilds and the line says to press Update preview. Press it: outlines appear. |
 | L14 | Belt, Smart Hole, Standoff, Bolt Pattern, Centre Distance: pick, then change a number three times, pausing each time | Each change previews by itself. The picks stay selected and only one preview shows. Repeat on Centre Distance while editing an existing line, then Cancel: the old line is still there |
 | L15 | Pulley and Herringbone Gear: change a number | Auto preview is unticked. Nothing rebuilds until Update preview is pressed |
+| L16 | F1 fresh: click the top of the plate, then repeat clicking the bottom. Then pick the body in the browser | Outlines appear on the side that was clicked. From the browser: the side facing you |
+| L17 | F1 inside a component that was moved and turned, and a second copy of it: Lighten each side | Outlines lie on the clicked face, inside its edges. No "away from this face" message |
+| L18 | A 40 x 40 x 2 mm tube: Lighten one side, through cut | Says 2.00 mm thick. Only that wall is cut |
 | L13 | After L2: Ctrl+Z | Note how many undo steps remove the whole Lighten result |
 
 ## Other commands (one main test each, plus the error case)
@@ -187,6 +190,18 @@ First, without Fusion: `python3 tools/laser_sample.py`, import both files into L
 | L6 | Save DXF twice with one name. Import into LightBurn and measure a part and a hole | Two files, the second numbered. Sizes match Fusion within 0.05 mm. Preview cuts holes before outlines. |
 
 Only then a real cut: cardboard first, then a used scrap.
+
+## D. Delighten (never run in Fusion)
+
+Lighten with Action = Delighten.
+
+| id | steps | expect |
+|---|---|---|
+| D1 | F1 after a Lighten through cut. Lighten again, Action = Delighten, click the plate, OK | Only Part, Keep open and Also fill show. The preview shows a solid plate. All holes stay. Volume equals the plate before Lighten. One timeline step named Delighten |
+| D2 | Same after a 1.5 mm depth cut, clicking the back | Same result |
+| D3 | An imported STEP plate with pockets | Pockets filled, round holes, slots and hex bores open |
+| D4 | D1 with one pocket under Keep open and one screw hole under Also fill | That pocket stays, that hole is gone |
+| D5 | Delete the Delighten step in the timeline | The pockets are back |
 
 ## S. Smooth (never run in Fusion)
 

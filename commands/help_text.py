@@ -92,11 +92,15 @@ HELP = {
         'backlash': 'Total play between meshing teeth, taken off each tooth. 0.1 to 0.2 mm for prints so they do not bind.',
     },
     'KToolsLighten': {
-        'part': 'Click the flat part to lighten, or the exact face to pocket. Holes already in the part are found automatically.',
+        'action': 'Lighten pockets a plate. Delighten makes a pocketed plate solid again. It works on any plate, made by KTools or not, and on both sides. '
+                  'Screw, bearing and shaft holes and slots stay open.',
+        'keep': 'Optional. Click a wall or floor of each pocket or window that must stay.',
+        'fill': 'Optional. Click the wall of a round hole or slot that should be filled too, such as a round lightening hole.',
+        'part': 'Click the side to pocket. Clicking the whole part uses the side you clicked. Holes already in the part are found automatically.',
         'material': 'Sets the minimum rib, ring and border sizes for that material and stock thickness. Filled in from the body material when it is known.',
         'level': 'How much material to keep. Default is the lightest, Reinforced keeps more, and Competition keeps the most meat around holes and between pockets.',
         'mode': 'Pocket pattern. Truss makes triangles between holes; Voronoi and Staggered are organic; Honeycomb repeats one hexagon. The list is sorted best first for this part. A gear face gets only Gear spokes: four wide beams between a solid rim and the hub.',
-        'output': 'Sketch only draws the pockets so you can check them first. Sketch + through cut also cuts them out; Sketch + depth cut pockets to the depth below.',
+        'output': 'Sketch only draws the pockets so you can check them first. Sketch + through cut also cuts them out of the wall you clicked, not the far wall of a tube; Sketch + depth cut pockets to the depth below.',
         'depth': 'How deep the pockets go with Sketch + depth cut. Leave at least 1 mm of floor under them.',
         'keys': 'Optional. Pick bearing, shaft or main mounting holes: they get a thicker ring and direct ribs to the other holes.',
         'span': 'Distance between pattern cells. Smaller makes more, smaller pockets; larger makes fewer, bigger ones. 40 to 45 mm suits a typical arm.',
